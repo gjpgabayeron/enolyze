@@ -1,0 +1,27 @@
+# Review routing. Paths are matched against the repo root.
+#
+# TODO: replace the model and backend entries with @joseph and @vince once their
+# GitHub handles are confirmed. Every path currently routes to the repo owner so
+# a PR never ends up in an unowned queue.
+
+* @gjpgabayeron
+
+# Model layer
+/ml/ @gjpgabayeron
+/artifacts/ @gjpgabayeron
+/notebooks/ @gjpgabayeron
+/outputs/ @gjpgabayeron
+
+# Backend
+/app/ @gjpgabayeron
+/tests/ @gjpgabayeron
+/schemas/ @gjpgabayeron
+/openapi.json @gjpgabayeron
+
+# Frontend and developer experience
+/web/ @gjpgabayeron
+/.github/ @gjpgabayeron
+/scripts/ @gjpgabayeron
+
+# Docs and decisions are shared: no single reviewer.
+/docs/ @gjpgabayeron @gjpgabayeron

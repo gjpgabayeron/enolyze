@@ -1,0 +1,150 @@
+# Enolyze
+
+A wine-chemistry "what-if" score simulator. Pick a typical red or white, move one
+parameter, and see how far the expected quality score moves — with an honest error
+band, per-parameter contributions, and no causal claims anywhere in the UI.
+
+> **Status: scaffold.** The contract, mock scorer, and SPA shell are in place.
+> The fitted model does not exist yet, so the app runs on a deterministic
+> surrogate. Everything below tells you how to run it and how to plug the real
+> model in without touching the frontend.
+
+## Stack
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| Backend | FastAPI, Python 3.12, pydantic v2 | one process, three endpoints, artifacts loaded once at startup |
+| Frontend | React 19 + Vite + TypeScript + Tailwind v4 | small, no component library, no state library |
+| Types | generated from committed `openapi.json` | hand-written response types always drift |
+| Python env | `uv` with a pinned 3.12 interpreter | identical locally and in the image, regardless of host Python |
+| Deploy | one Railway service, one Dockerfile | one URL, no CORS, no second failure mode at demo time |
+
+## Quickstart
+
+Prerequisites: [`uv`](https://docs.astral.sh/uv/), Node 24+, pnpm 12+. Docker only for the
+production image.
+
+```bash
+# terminal 1 — API on http://localhost:8000 with the mock scorer
+uv sync
+uv run uvicorn app.main:app --reload
+
+# terminal 2 — SPA on http://localhost:5173 (proxies /api to :8000)
+cd web
+pnpm install
+pnpm dev
+```
+
+Open <http://localhost:5173>. The API docs are at <http://localhost:8000/docs>.
+
+To run the production shape locally — one process serving the built SPA *and* the API:
+
+```bash
+cd web && pnpm build && cd ..
+uv run uvicorn app.main:app --port 8000   # http://localhost:8000
+```
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `uv run uvicorn app.main:app --reload` | API with auto-reload, mock scorer |
+| `uv run pytest` | contract, attribution, and warning tests |
+| `uv run ruff check .` / `uv run ruff format .` | lint / format |
+| `uv run python scripts/export_contract.py` | rewrite `openapi.json` + `schemas/*.schema.json` |
+| `uv run python scripts/export_contract.py --check` | fail if those files are stale (CI does this) |
+| `cd web && pnpm dev` | Vite dev server on :5173 |
+| `cd web && pnpm gen:api` | regenerate `src/api/schema.d.ts` from `openapi.json` |
+| `cd web && pnpm typecheck` | `tsc --noEmit` |
+| `cd web && pnpm build` | typecheck + production bundle into `web/dist` |
+| `docker build -t enolyze .` | production image (SPA + API) |
+
+## Layout
+
+```text
+app/            FastAPI: routes, contract schemas, mock scorer, warnings, attribution
+tests/          pytest: contract shapes, §10 acceptance cases, every warning code
+scripts/        export_contract.py (openapi + JSON Schema), later fetch_data.py
+schemas/        committed JSON Schema per response — the contract test fixture
+openapi.json    generated; the frontend's type source
+web/            React + Vite + TypeScript SPA
+docs/           project-spec.md (source of truth), adr/, course requirements
+artifacts/      model.joblib, model_meta.json, baselines.json — model-owned
+ml/             training pipeline — model-owned (empty for now)
+data/           raw UCI CSVs — model-owned (empty for now)
+notebooks/      EDA notebook — model-owned (empty for now)
+outputs/        generated EDA tables and figures (gitignored)
+```
+
+`GLOSSARY.md` at the root fixes the vocabulary (`template`, `baseline score`,
+`reference model`, `variant`, `contribution`) so the three of us name the same
+things the same way.
+
+## The contract is generated, never hand-written
+
+`app/schemas.py` is the only source of truth for JSON shapes. After changing it:
+
+```bash
+uv run python scripts/export_contract.py     # openapi.json + schemas/
+cd web && pnpm gen:api                       # src/api/schema.d.ts
+```
+
+Commit all three outputs. CI fails if they disagree with the code, and the
+frontend does not compile if the shape moves — which is the point.
+
+## Mock mode vs. real artifacts
+
+`MOCK_MODE=1` (the default locally) uses a deterministic linear surrogate:
+smooth, artifact-free, and shaped exactly like a real response. It is what the
+frontend is developed against and what the contract tests run on. It is **not** a
+model; the UI shows a `mock model` badge whenever it is active.
+
+`MOCK_MODE=0` loads the real artifacts. The model owner must produce, in `artifacts/`:
+
+| File | Contents |
+| --- | --- |
+| `model.joblib` | the fitted pipeline (joblib) |
+| `model_meta.json` | exactly spec §5.1 — including `metrics` and `dataset` |
+| `baselines.json` | `{ "ranges": { "red": { "<key>": {min,p05,p95,max} }, "white": … }, "baselines": { "red": {id,name,source,values}, "white": … } }` |
+
+Startup fails loudly if any of them is missing — the app will not serve numbers it
+cannot attribute.
+
+## Deployment (Railway)
+
+One service, built from the `Dockerfile`, deployed on push to `main`.
+
+1. New project → Deploy from GitHub repo → `enolyze`.
+2. Railway picks up `railway.json`: Dockerfile builder, healthcheck `/api/health`.
+3. Environment variables:
+   - `MOCK_MODE` — `1` until the model lands, then `0`.
+   - `ARTIFACT_DIR` — `artifacts`.
+   - `ALLOWED_ORIGINS` — leave empty in production; the SPA is same-origin.
+   - `PORT` is injected by Railway; the container already reads it.
+4. Generate a public domain and use **that** as the submission link.
+
+The build needs no secrets and no database. `MOCK_MODE=0` with missing artifacts
+fails the healthcheck, which is deliberate: a half-deployed model is worse than a
+red deploy.
+
+## Tests and CI
+
+`.github/workflows/ci.yml` runs on every PR:
+
+- backend: `ruff format --check`, `ruff check`, `pytest`, contract-drift check
+- frontend: frozen `pnpm install`, type regeneration diff, `tsc`, `vite build`
+
+Branch protection on `main` is a team convention — open a PR for every milestone in
+spec §9 so `main` always runs.
+
+## Decisions
+
+- `docs/adr/0001-single-service-deployment.md`
+- `docs/adr/0002-generated-types-from-openapi.md`
+- `docs/adr/0003-about-the-model-lives-in-baselines.md`
+
+## Open question
+
+Score precision: spec §6.3/§10.9 say "never present beyond 0.1", §8.2 says two
+decimals. The UI currently renders one decimal (`web/src/lib/format.ts`,
+`SCORE_DECIMALS`). Flip it in one place if the team decides otherwise.
