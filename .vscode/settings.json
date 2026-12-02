@@ -34,7 +34,7 @@
     "editor.defaultFormatter": "esbenp.prettier-vscode",
     "editor.wordWrap": "on"
   },
-  "tailwindCSS.experimental.classRegex": [["className=\\{?\"([^\"]*)", "([^\"\\s]+)"]],
+  "tailwindCSS.files.exclude": ["**/node_modules/**", "**/dist/**"],
   "search.exclude": {
     "**/node_modules": true,
     "**/.venv": true,

@@ -7,6 +7,9 @@ import tailwindcss from '@tailwindcss/vite';
 // FastAPI serves web/dist (ADR 0001).
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // One .env at the repo root serves the API and the SPA, so VITE_* and MOCK_MODE
+  // never drift between two files.
+  envDir: '..',
   server: {
     port: 5173,
     proxy: {

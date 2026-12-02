@@ -29,6 +29,10 @@ pnpm install          # one workspace install (root + web)
 pnpm dev              # API on :8000 (mock) and SPA on :5173, side by side
 ```
 
+Copy `.env.example` to `.env` if you need to change `MOCK_MODE`, `ARTIFACT_DIR`, or
+`ALLOWED_ORIGINS`; the defaults work untouched. The same file feeds the API and Vite,
+so there is no second env file to keep in sync.
+
 Open <http://localhost:5173>. The API docs are at <http://localhost:8000/docs>.
 
 Prefer separate terminals? `pnpm dev:api` and `pnpm dev:web`.

@@ -23,5 +23,5 @@
 /.github/ @gjpgabayeron
 /scripts/ @gjpgabayeron
 
-# Docs and decisions are shared: no single reviewer.
-/docs/ @gjpgabayeron @gjpgabayeron
+# Docs and decisions stay a shared review: no single owner is required.
+/docs/ @gjpgabayeron

@@ -32,7 +32,9 @@ pydantic==2.14.4
 pydantic-core==2.50.5
     # via pydantic
 python-dotenv==1.2.4
-    # via uvicorn
+    # via
+    #   enolyze
+    #   uvicorn
 pyyaml==6.0.4
     # via uvicorn
 starlette==1.10.0

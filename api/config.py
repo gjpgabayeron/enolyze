@@ -1,8 +1,8 @@
 """Runtime configuration, read once at import time (spec §7).
 
-Deliberately dependency-free: three environment variables do not justify a
-settings library, and reading ``os.environ`` directly keeps the deployed
-container's behaviour identical to a local ``uv run``.
+``.env`` is loaded from the repo root if it exists; real environment variables always
+win, so Railway's settings cannot be shadowed by a developer's local file. Everything
+else is plain ``os.environ`` — three variables do not justify a settings library.
 """
 
 from __future__ import annotations
@@ -11,7 +11,12 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
+
+# override=False: a value exported in the shell (or injected by Railway) beats .env.
+load_dotenv(REPO_ROOT / ".env", override=False)
 
 _TRUE = {"1", "true", "yes", "on"}
 
