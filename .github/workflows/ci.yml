@@ -63,3 +63,13 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # The Dockerfile is the only supported deploy path, so a broken one must
+      # fail here and not on Railway at demo time.
+      - name: Build the deploy image
+        run: docker build --tag enolyze:ci .
