@@ -19,10 +19,10 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.bundle import Bundle, load_bundle
-from app.config import settings
-from app.errors import ApiError
-from app.schemas import (
+from api.bundle import Bundle, load_bundle
+from api.config import settings
+from api.errors import ApiError
+from api.schemas import (
     SCHEMA_VERSION,
     BaselinesMeta,
     BaselinesResponse,
@@ -33,8 +33,8 @@ from app.schemas import (
     SimulateRequest,
     SimulateResponse,
 )
-from app.simulation import coerce_features, simulate, validate_wine_type
-from app.vocabulary import WINE_TYPES, display_order
+from api.simulation import coerce_features, simulate, validate_wine_type
+from api.vocabulary import WINE_TYPES, display_order
 
 logger = logging.getLogger("enolyze")
 

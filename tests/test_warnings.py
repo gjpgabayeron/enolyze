@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from app.mock import MOCK_RANGES, MOCK_TEMPLATES
-from app.schemas import FeatureRange
-from app.warnings import evaluate
+from api.mock import MOCK_RANGES, MOCK_TEMPLATES
+from api.schemas import FeatureRange
+from api.warnings import evaluate
 
 
 def ranges(wine: str = "red") -> dict[str, FeatureRange]:

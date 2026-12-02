@@ -76,7 +76,7 @@ export default function App() {
         <h1 className="text-lg font-semibold">Enolyze could not start</h1>
         <p className="mt-2 text-sm text-stone-600">{loadError}</p>
         <p className="mt-4 rounded-lg bg-stone-100 px-3 py-2 font-mono text-xs text-stone-700">
-          uv run uvicorn app.main:app --reload
+          uv run uvicorn api.main:app --reload
         </p>
       </main>
     );

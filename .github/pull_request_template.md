@@ -4,7 +4,7 @@
 
 ## Contract impact
 
-- [ ] No change to `app/schemas.py` (no `schema_version` bump needed)
+- [ ] No change to `api/schemas.py` (no `schema_version` bump needed)
 - [ ] Contract changed → `schema_version` bumped, `scripts/export_contract.py` run, `pnpm gen:api` run
 
 ## Checklist

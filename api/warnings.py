@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from app.schemas import FeatureRange, WarningOut
-from app.vocabulary import FEATURES
+from api.schemas import FeatureRange, WarningOut
+from api.vocabulary import FEATURES
 
 # --- Derived-property approximations -----------------------------------------
 # TODO(model): replace these hand-set constants with coefficients fitted on the

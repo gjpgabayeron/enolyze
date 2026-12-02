@@ -10,12 +10,12 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
-from app.artifacts import ArtifactMissingError, ArtifactScorer
-from app.config import Settings
-from app.mock import MOCK_RANGES, MOCK_TEMPLATES, MockScorer
-from app.protocols import Scorer
-from app.schemas import FeatureRange, TemplateOut
-from app.vocabulary import FEATURE_KEYS, WINE_TYPES
+from api.artifacts import ArtifactMissingError, ArtifactScorer
+from api.config import Settings
+from api.mock import MOCK_RANGES, MOCK_TEMPLATES, MockScorer
+from api.protocols import Scorer
+from api.schemas import FeatureRange, TemplateOut
+from api.vocabulary import FEATURE_KEYS, WINE_TYPES
 
 
 @dataclass(frozen=True, slots=True)

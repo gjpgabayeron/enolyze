@@ -1,6 +1,6 @@
 """The seam the model layer plugs into.
 
-Nothing in ``app/`` imports an estimator (spec §6.5). This module is the only
+Nothing in ``api/`` imports an estimator (spec §6.5). This module is the only
 place that knows an artifact exists, and it refuses to start rather than guess
 if the files are missing.
 """
@@ -12,8 +12,8 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from app.schemas import Dataset, Metrics, Uncertainty
-from app.vocabulary import FEATURE_KEYS
+from api.schemas import Dataset, Metrics, Uncertainty
+from api.vocabulary import FEATURE_KEYS
 
 
 class ArtifactMissingError(RuntimeError):

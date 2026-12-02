@@ -1,7 +1,7 @@
 """Boundary between the HTTP layer and whatever scores a wine.
 
 The backend never touches an estimator (spec §6.5); it only sees this protocol.
-Today the only implementation is :class:`app.mock.MockScorer`; the model owner
+Today the only implementation is :class:`api.mock.MockScorer`; the model owner
 adds an artifact-backed one without changing a single route.
 """
 
@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Protocol, runtime_checkable
 
-from app.schemas import Dataset, Metrics, Uncertainty
+from api.schemas import Dataset, Metrics, Uncertainty
 
 
 @runtime_checkable

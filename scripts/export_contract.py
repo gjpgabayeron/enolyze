@@ -15,8 +15,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app.main import app  # noqa: E402
-from app.schemas import (  # noqa: E402
+from api.main import app  # noqa: E402
+from api.schemas import (  # noqa: E402
     BaselinesResponse,
     ErrorResponse,
     HealthResponse,

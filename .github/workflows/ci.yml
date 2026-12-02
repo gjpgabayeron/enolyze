@@ -36,9 +36,6 @@ jobs:
 
   frontend:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
     steps:
       - uses: actions/checkout@v7
 
@@ -50,18 +47,21 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-          cache-dependency-path: web/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Install (frozen lockfile)
         run: pnpm install --frozen-lockfile
 
       - name: Types are generated, not written
+        working-directory: web
         run: pnpm gen:api && git diff --exit-code -- src/api/schema.d.ts
 
       - name: Typecheck
+        working-directory: web
         run: pnpm typecheck
 
       - name: Build
+        working-directory: web
         run: pnpm build
 
   image:

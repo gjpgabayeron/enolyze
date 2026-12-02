@@ -3,7 +3,7 @@ import type { components } from './api/schema';
 /**
  * Every type here is generated from the committed `openapi.json` (ADR 0002).
  * Never hand-write a response shape: run `pnpm gen:api` after changing
- * `app/schemas.py`, and let the compiler point at what broke.
+ * `api/schemas.py`, and let the compiler point at what broke.
  */
 type Schemas = components['schemas'];
 

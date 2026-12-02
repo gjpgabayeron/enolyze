@@ -12,17 +12,17 @@ from collections.abc import Mapping
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
-from app.errors import ApiError, missing_feature, non_finite, unknown_feature, unknown_wine_type
-from app.protocols import Scorer
-from app.schemas import (
+from api.errors import ApiError, missing_feature, non_finite, unknown_feature, unknown_wine_type
+from api.protocols import Scorer
+from api.schemas import (
     SCHEMA_VERSION,
     Band,
     Contribution,
     FeatureRange,
     SimulateResponse,
 )
-from app.vocabulary import FEATURE_BY_KEY, FEATURE_KEYS, WINE_TYPES, decimals_for
-from app.warnings import evaluate
+from api.vocabulary import FEATURE_BY_KEY, FEATURE_KEYS, WINE_TYPES, decimals_for
+from api.warnings import evaluate
 
 
 def quantize(value: float, ndigits: int) -> float:

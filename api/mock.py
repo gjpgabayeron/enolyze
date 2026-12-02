@@ -14,8 +14,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
-from app.schemas import Dataset, Metrics, Uncertainty
-from app.vocabulary import FEATURE_KEYS, WINE_TYPES
+from api.schemas import Dataset, Metrics, Uncertainty
+from api.vocabulary import FEATURE_KEYS, WINE_TYPES
 
 MOCK_VARIANT = "mock_linear_surrogate"
 MOCK_MODEL_VERSION = "mock-2026-12-02"
@@ -126,7 +126,7 @@ MOCK_TEMPLATES: dict[str, dict[str, object]] = {
 
 
 class MockScorer:
-    """Smooth deterministic surrogate implementing :class:`app.protocols.Scorer`."""
+    """Smooth deterministic surrogate implementing :class:`api.protocols.Scorer`."""
 
     variant = MOCK_VARIANT
     model_version = MOCK_MODEL_VERSION

@@ -1,0 +1,20 @@
+{
+  "name": "enolyze",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Wine chemistry what-if score simulator (CS105 final project)",
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"pnpm dev:api\" \"pnpm dev:web\"",
+    "dev:api": "uv run uvicorn api.main:app --reload --port 8000",
+    "dev:web": "pnpm --filter @enolyze/web dev",
+    "build": "pnpm --filter @enolyze/web build",
+    "typecheck": "pnpm --filter @enolyze/web typecheck",
+    "gen:api": "pnpm --filter @enolyze/web gen:api",
+    "format": "pnpm --filter @enolyze/web format",
+    "test": "uv run pytest",
+    "lint": "uv run ruff check ."
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}

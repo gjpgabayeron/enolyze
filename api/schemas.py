@@ -96,7 +96,7 @@ class SimulateRequest(BaseModel):
 
     A ``dict[str, float]`` annotation would let pydantic reject a missing key as
     a generic 422 and hide which contract error to return. Validation of key
-    membership, finiteness and vocabulary happens in ``app/simulation.py`` so the
+    membership, finiteness and vocabulary happens in ``api/simulation.py`` so the
     error codes stay exactly those of spec §5.6.
     """
 

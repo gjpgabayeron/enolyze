@@ -25,56 +25,58 @@ Prerequisites: [`uv`](https://docs.astral.sh/uv/), Node 24+, pnpm 12+. Docker on
 production image.
 
 ```bash
-# terminal 1 — API on http://localhost:8000 with the mock scorer
-uv sync
-uv run uvicorn app.main:app --reload
-
-# terminal 2 — SPA on http://localhost:5173 (proxies /api to :8000)
-cd web
-pnpm install
-pnpm dev
+pnpm install          # one workspace install (root + web)
+pnpm dev              # API on :8000 (mock) and SPA on :5173, side by side
 ```
 
 Open <http://localhost:5173>. The API docs are at <http://localhost:8000/docs>.
 
+Prefer separate terminals? `pnpm dev:api` and `pnpm dev:web`.
+
 To run the production shape locally — one process serving the built SPA *and* the API:
 
 ```bash
-cd web && pnpm build && cd ..
-uv run uvicorn app.main:app --port 8000   # http://localhost:8000
+pnpm build
+uv run uvicorn api.main:app --port 8000   # http://localhost:8000
 ```
 
 ## Commands
 
 | Command | Does |
 | --- | --- |
-| `uv run uvicorn app.main:app --reload` | API with auto-reload, mock scorer |
+| `pnpm dev` | API (:8000, mock) + SPA (:5173) together |
+| `pnpm dev:api` / `pnpm dev:web` | one of them |
 | `uv run pytest` | contract, attribution, and warning tests |
 | `uv run ruff check .` / `uv run ruff format .` | lint / format |
 | `uv run python scripts/export_contract.py` | rewrite `openapi.json` + `schemas/*.schema.json` |
 | `uv run python scripts/export_contract.py --check` | fail if those files are stale (CI does this) |
-| `cd web && pnpm dev` | Vite dev server on :5173 |
-| `cd web && pnpm gen:api` | regenerate `src/api/schema.d.ts` from `openapi.json` |
-| `cd web && pnpm typecheck` | `tsc --noEmit` |
-| `cd web && pnpm build` | typecheck + production bundle into `web/dist` |
+| `pnpm gen:api` | regenerate `web/src/api/schema.d.ts` from `openapi.json` |
+| `pnpm typecheck` | `tsc --noEmit` in `web/` |
+| `pnpm build` | typecheck + production bundle into `web/dist` |
 | `docker build -t enolyze .` | production image (SPA + API) |
 
 ## Layout
 
 ```text
-app/            FastAPI: routes, contract schemas, mock scorer, warnings, attribution
-tests/          pytest: contract shapes, §10 acceptance cases, every warning code
-scripts/        export_contract.py (openapi + JSON Schema), later fetch_data.py
-schemas/        committed JSON Schema per response — the contract test fixture
-openapi.json    generated; the frontend's type source
-web/            React + Vite + TypeScript SPA
-docs/           project-spec.md (source of truth), adr/, course requirements
-artifacts/      model.joblib, model_meta.json, baselines.json — model-owned
-ml/             training pipeline — model-owned (empty for now)
-data/           raw UCI CSVs — model-owned (empty for now)
-notebooks/      EDA notebook — model-owned (empty for now)
-outputs/        generated EDA tables and figures (gitignored)
+package.json          pnpm workspace root: one install, one lockfile, dev scripts
+pnpm-workspace.yaml   workspace members (web)
+api/                  FastAPI: routes, contract schemas, mock scorer, warnings, attribution
+web/                  @enolyze/web — React + Vite + TypeScript SPA
+tests/                pytest: contract shapes, §10 acceptance cases, every warning code
+scripts/              export_contract.py, later fetch_data.py
+schemas/              committed JSON Schema per response — the contract test fixture
+openapi.json          generated; the frontend's type source
+docs/                 project-spec.md (source of truth), adr/, course requirements
+artifacts/            model.joblib, model_meta.json, baselines.json — model-owned
+ml/                   training pipeline — model-owned (empty for now)
+data/                 raw UCI CSVs — model-owned (empty for now)
+notebooks/            EDA notebook — model-owned (empty for now)
+outputs/              generated EDA tables and figures (gitignored)
 ```
+
+`api/` and `ml/` are separate on purpose: `ml/` trains and writes `artifacts/`, `api/`
+only ever reads `artifacts/` and never imports a training module. That is the whole
+separation of concerns; the directory names are just a reminder.
 
 `GLOSSARY.md` at the root fixes the vocabulary (`template`, `baseline score`,
 `reference model`, `variant`, `contribution`) so the three of us name the same
@@ -82,11 +84,11 @@ things the same way.
 
 ## The contract is generated, never hand-written
 
-`app/schemas.py` is the only source of truth for JSON shapes. After changing it:
+`api/schemas.py` is the only source of truth for JSON shapes. After changing it:
 
 ```bash
 uv run python scripts/export_contract.py     # openapi.json + schemas/
-cd web && pnpm gen:api                       # src/api/schema.d.ts
+pnpm gen:api                                 # web/src/api/schema.d.ts
 ```
 
 Commit all three outputs. CI fails if they disagree with the code, and the

@@ -5,8 +5,8 @@ from collections.abc import Iterator
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import create_app
-from app.mock import MOCK_TEMPLATES
+from api.main import create_app
+from api.mock import MOCK_TEMPLATES
 
 
 @pytest.fixture(scope="session")

@@ -1,13 +1,13 @@
 """Contract errors (spec §5.6).
 
 Every failure the client can cause has a stable ``code``; nothing else may reach
-the wire. The generic exception handler in :mod:`app.main` maps anything
+the wire. The generic exception handler in :mod:`api.main` maps anything
 unexpected to ``INTERNAL`` so a stack trace never leaves the process.
 """
 
 from __future__ import annotations
 
-from app.schemas import ErrorDetail, ErrorResponse
+from api.schemas import ErrorDetail, ErrorResponse
 
 
 class ApiError(Exception):

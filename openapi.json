@@ -472,7 +472,7 @@
           "features"
         ],
         "title": "SimulateRequest",
-        "description": "Bodies arrive untyped on purpose.\n\nA ``dict[str, float]`` annotation would let pydantic reject a missing key as\na generic 422 and hide which contract error to return. Validation of key\nmembership, finiteness and vocabulary happens in ``app/simulation.py`` so the\nerror codes stay exactly those of spec §5.6."
+        "description": "Bodies arrive untyped on purpose.\n\nA ``dict[str, float]`` annotation would let pydantic reject a missing key as\na generic 422 and hide which contract error to return. Validation of key\nmembership, finiteness and vocabulary happens in ``api/simulation.py`` so the\nerror codes stay exactly those of spec §5.6."
       },
       "SimulateResponse": {
         "properties": {

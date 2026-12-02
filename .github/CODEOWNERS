@@ -13,7 +13,7 @@
 /outputs/ @gjpgabayeron
 
 # Backend
-/app/ @gjpgabayeron
+/api/ @gjpgabayeron
 /tests/ @gjpgabayeron
 /schemas/ @gjpgabayeron
 /openapi.json @gjpgabayeron

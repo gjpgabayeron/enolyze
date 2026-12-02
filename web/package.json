@@ -1,5 +1,5 @@
 {
-  "name": "enolyze-web",
+  "name": "@enolyze/web",
   "private": true,
   "version": "0.1.0",
   "type": "module",

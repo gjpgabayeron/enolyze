@@ -1,6 +1,6 @@
 # Frontend types are generated from OpenAPI, not from the JSON Schemas
 
-`openapi.json` (produced by FastAPI from `app/schemas.py`) is the source for
+`openapi.json` (produced by FastAPI from `api/schemas.py`) is the source for
 `web/src/api/schema.d.ts` via `openapi-typescript`; the `schemas/*.schema.json` files
 exist only as contract-test fixtures.
 
