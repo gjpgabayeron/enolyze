@@ -83,7 +83,7 @@ These are the ones that cost a day when they are broken.
 - **`api/` never imports `ml/`.** The model ships as `artifacts/`; the runtime reads
   files. An estimator import in the API is a bug, not a shortcut.
 - **Commit messages are one line:** `type(scope): subject`. No body, no footer.
-  Scopes: `api web ml contract tests docs ci deps repo`. Enforced by commitlint.
+  Scopes: `api web ml contract tests docs adr ci deps repo`. Enforced by commitlint.
 - **Mock mode must always work.** `MOCK_MODE=1` is the frontend's dev target and the
   contract fixture; breaking it blocks two people, not one.
 - **No causal language and no fake precision** in UI copy. The forbidden words are in

@@ -10,7 +10,7 @@ reads chronologically. The commit column is the commit that first added the file
 
 | # | Title | Status | Decided | Commit |
 | --- | --- | --- | --- | --- |
-| [0001](0001-single-service-deployment.md) | One service on Railway, not two | accepted | 2026-12-02 | 3095966 |
-| [0002](0002-generated-types-from-openapi.md) | Frontend types are generated from OpenAPI, not from the JSON Schemas | accepted | 2026-12-02 | 3095966 |
-| [0003](0003-about-the-model-lives-in-baselines.md) | "About the Model" data rides on `/api/baselines`, not a fourth endpoint | accepted | 2026-12-02 | 3095966 |
-| [0004](0004-adrs-are-numbered-by-merge-order.md) | ADRs are numbered by merge order and indexed from git | accepted | 2026-12-02 | pending |
+| [0001](0001-single-service-deployment.md) | One service on Railway, not two | accepted | 2026-12-02 | 94513f0 |
+| [0002](0002-generated-types-from-openapi.md) | Frontend types are generated from OpenAPI, not from the JSON Schemas | accepted | 2026-12-02 | 94513f0 |
+| [0003](0003-about-the-model-lives-in-baselines.md) | "About the Model" data rides on `/api/baselines`, not a fourth endpoint | accepted | 2026-12-02 | 94513f0 |
+| [0004](0004-adrs-are-numbered-by-merge-order.md) | ADRs are numbered by merge order and indexed from git | accepted | 2026-12-02 | bf26b24 |
