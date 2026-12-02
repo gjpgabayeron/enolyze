@@ -30,13 +30,12 @@ submission produces fiction.
   concerns are setup: app/web app/api app/ai. What do you think?" — followed by
   "Proceed with recommended", then "Can you scan the whole codebase to ensure the
   scaffolding setup is done so that development can start."
-- **Human check:** **pending, and must stay pending until it is done.** The owner still
-  has to run `pnpm install && pnpm dev`, open `localhost:5173`, move one slider, and
-  confirm the score and the contribution list update. Everything else in this entry was
-  verified by the agent, and a passing test suite is not a human review.
-- **Notes:** the agent rewrote the 12-commit history to the commit convention on
-  explicit instruction; the pre-rewrite state is in
-  `%TEMP%\enolyze-pre-rewrite.bundle` and the local branch `backup/pre-rewrite`.
+- **Human check:** owner ran `pnpm dev` on 2026-12-02, opened `localhost:5173`, and moved
+  the sliders: the expected score, the delta chip, and the contribution list update as
+  intended. The owner confirmed it works. Everything else in this entry was verified by
+  the agent (fresh clone: `uv sync`, 31 tests, contract drift, docs graph, `pnpm build`,
+  both servers and the `/api` proxy); a passing suite is not a review, which is why this
+  field exists.
 
 <!-- Template — newest first.
 
