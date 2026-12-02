@@ -82,6 +82,22 @@ separation of concerns; the directory names are just a reminder.
 `reference model`, `variant`, `contribution`) so the three of us name the same
 things the same way.
 
+## Working in this repo
+
+`AGENTS.md` is the operating manual — the same five beats for humans and agents:
+sharpen → spec → ADR → ticket → build.
+
+| Artifact                       | Where                                       |
+| ------------------------------ | ------------------------------------------- |
+| Contract (frozen)              | `docs/project-spec.md`                      |
+| Milestone specs                | `docs/specs/`                               |
+| Decisions                      | `docs/adr/` + generated `docs/adr/INDEX.md` |
+| Work items                     | `docs/tickets/`                             |
+| AI use evidence for the report | `docs/ai-use-log.md`                        |
+
+`pnpm docs:check` validates the ADR index and the ticket graph; CI runs it on every
+push.
+
 ## The contract is generated, never hand-written
 
 `api/schemas.py` is the only source of truth for JSON shapes. After changing it:

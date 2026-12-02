@@ -10,6 +10,6 @@ export default {
   'web/**/*.{ts,tsx,css,md}': ['prettier --write'],
   'web/**/*.json': ['prettier --write'],
   '.github/**/*.{yml,yaml,md}': ['prettier --write'],
-  '{README,GLOSSARY}.md': ['prettier --write'],
+  '{README,GLOSSARY,AGENTS}.md': ['prettier --write'],
   '*.py': ['uv run ruff check --fix --no-respect-gitignore', 'uv run ruff format'],
 };

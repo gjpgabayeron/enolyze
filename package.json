@@ -12,6 +12,8 @@
     "gen:api": "pnpm --filter @enolyze/web gen:api",
     "format": "prettier --write . && uv run ruff format .",
     "format:check": "prettier --check . && uv run ruff format --check .",
+    "docs:index": "uv run python scripts/adr_index.py",
+    "docs:check": "uv run python scripts/adr_index.py --check && uv run python scripts/tickets_check.py",
     "test": "uv run pytest",
     "lint": "uv run ruff check .",
     "commitlint": "commitlint",
