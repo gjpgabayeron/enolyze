@@ -1,0 +1,28 @@
+{
+  "properties": {
+    "status": {
+      "title": "Status",
+      "type": "string"
+    },
+    "model_version": {
+      "title": "Model Version",
+      "type": "string"
+    },
+    "variant": {
+      "title": "Variant",
+      "type": "string"
+    },
+    "mock": {
+      "title": "Mock",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "status",
+    "model_version",
+    "variant",
+    "mock"
+  ],
+  "title": "HealthResponse",
+  "type": "object"
+}

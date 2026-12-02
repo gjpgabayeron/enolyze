@@ -1,0 +1,75 @@
+"""The contract's own tests: shapes, schema conformance, endpoint surface."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import jsonschema
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def committed_schema(name: str) -> dict:
+    return json.loads((ROOT / "schemas" / f"{name}.schema.json").read_text(encoding="utf-8"))
+
+
+def test_health(client: TestClient) -> None:
+    body = client.get("/api/health").json()
+    assert body["status"] == "ok"
+    assert body["mock"] is True
+    assert body["variant"]
+    jsonschema.validate(body, committed_schema("health"))
+
+
+def test_exactly_three_endpoints() -> None:
+    paths = set(app.openapi()["paths"])
+    assert paths == {"/api/health", "/api/baselines", "/api/simulate"}
+
+
+def test_baselines_matches_committed_schema(client: TestClient) -> None:
+    response = client.get("/api/baselines")
+    assert response.status_code == 200
+    jsonschema.validate(response.json(), committed_schema("baselines"))
+
+
+def test_baselines_is_enough_to_render_the_ui(client: TestClient) -> None:
+    body = client.get("/api/baselines").json()
+
+    assert body["schema_version"] == "1.1"
+    assert body["wine_types"] == ["red", "white"]
+    assert len(body["features"]) == 11
+
+    groups = [feature["group"] for feature in body["features"]]
+    assert groups == sorted(groups, key=["acidity", "protection", "body", "structure"].index)
+
+    for feature in body["features"]:
+        for wine in ("red", "white"):
+            band = feature["ranges"][wine]
+            assert band["min"] <= band["p05"] < band["p95"] <= band["max"], feature["key"]
+
+    for wine in ("red", "white"):
+        template = body["baselines"][wine]
+        assert len(template["values"]) == 11
+        assert template["source"] == "representative_row"
+
+    meta = body["meta"]
+    assert meta["metrics"]["rmse"] > 0
+    assert meta["dataset"]["citation"]
+    assert meta["dataset"]["url"].startswith("https://")
+    assert meta["metrics"]["n_test"] > 0
+
+
+def test_unknown_path_is_a_contract_error(client: TestClient) -> None:
+    response = client.get("/api/nope")
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "BAD_REQUEST"
+
+
+@pytest.mark.parametrize("name", ["baselines", "simulate", "health", "error"])
+def test_committed_schemas_exist(name: str) -> None:
+    assert committed_schema(name)["type"] == "object"

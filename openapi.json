@@ -1,0 +1,693 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Enolyze",
+    "description": "Wine chemistry what-if score simulator. Contract: docs/project-spec.md",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "contract"
+        ],
+        "summary": "Health",
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/baselines": {
+      "get": {
+        "tags": [
+          "contract"
+        ],
+        "summary": "Baselines",
+        "operationId": "baselines_api_baselines_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaselinesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/simulate": {
+      "post": {
+        "tags": [
+          "contract"
+        ],
+        "summary": "Simulate Route",
+        "operationId": "simulate_route_api_simulate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Band": {
+        "properties": {
+          "residual_std": {
+            "type": "number",
+            "title": "Residual Std"
+          },
+          "band_90": {
+            "type": "number",
+            "title": "Band 90"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          }
+        },
+        "type": "object",
+        "required": [
+          "residual_std",
+          "band_90",
+          "low",
+          "high",
+          "method"
+        ],
+        "title": "Band"
+      },
+      "BaselinesMeta": {
+        "properties": {
+          "variant": {
+            "type": "string",
+            "title": "Variant"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/Dataset"
+          },
+          "uncertainty": {
+            "$ref": "#/components/schemas/Uncertainty"
+          },
+          "modeled_features": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Modeled Features"
+          },
+          "readonly_features": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Readonly Features"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variant",
+          "model_version",
+          "metrics",
+          "dataset",
+          "uncertainty",
+          "modeled_features",
+          "readonly_features"
+        ],
+        "title": "BaselinesMeta"
+      },
+      "BaselinesResponse": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version"
+          },
+          "wine_types": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Wine Types"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureOut"
+            },
+            "type": "array",
+            "title": "Features"
+          },
+          "baselines": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TemplateOut"
+            },
+            "type": "object",
+            "title": "Baselines"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/BaselinesMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schema_version",
+          "wine_types",
+          "features",
+          "baselines",
+          "meta"
+        ],
+        "title": "BaselinesResponse"
+      },
+      "Contribution": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "title": "Feature"
+          },
+          "baseline": {
+            "type": "number",
+            "title": "Baseline"
+          },
+          "current": {
+            "type": "number",
+            "title": "Current"
+          },
+          "value_delta": {
+            "type": "number",
+            "title": "Value Delta"
+          },
+          "contribution": {
+            "type": "number",
+            "title": "Contribution"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ],
+            "title": "Direction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feature",
+          "baseline",
+          "current",
+          "value_delta",
+          "contribution",
+          "direction"
+        ],
+        "title": "Contribution"
+      },
+      "Dataset": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "license": {
+            "type": "string",
+            "title": "License"
+          },
+          "n_rows_raw": {
+            "type": "integer",
+            "title": "N Rows Raw"
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "source",
+          "url",
+          "license",
+          "n_rows_raw",
+          "citation"
+        ],
+        "title": "Dataset",
+        "description": "Provenance for the \"About the Model\" page (spec §8, course requirement)."
+      },
+      "FeatureOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "step": {
+            "type": "number",
+            "title": "Step"
+          },
+          "decimals": {
+            "type": "integer",
+            "title": "Decimals"
+          },
+          "modeled": {
+            "type": "boolean",
+            "title": "Modeled"
+          },
+          "ranges": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FeatureRange"
+            },
+            "type": "object",
+            "title": "Ranges",
+            "description": "Keyed by wine type."
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "unit",
+          "group",
+          "step",
+          "decimals",
+          "modeled",
+          "ranges"
+        ],
+        "title": "FeatureOut"
+      },
+      "FeatureRange": {
+        "properties": {
+          "min": {
+            "type": "number",
+            "title": "Min"
+          },
+          "p05": {
+            "type": "number",
+            "title": "P05"
+          },
+          "p95": {
+            "type": "number",
+            "title": "P95"
+          },
+          "max": {
+            "type": "number",
+            "title": "Max"
+          }
+        },
+        "type": "object",
+        "required": [
+          "min",
+          "p05",
+          "p95",
+          "max"
+        ],
+        "title": "FeatureRange",
+        "description": "Observed bounds for one feature within one wine type."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "variant": {
+            "type": "string",
+            "title": "Variant"
+          },
+          "mock": {
+            "type": "boolean",
+            "title": "Mock"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "model_version",
+          "variant",
+          "mock"
+        ],
+        "title": "HealthResponse"
+      },
+      "Metrics": {
+        "properties": {
+          "rmse": {
+            "type": "number",
+            "title": "Rmse"
+          },
+          "mae": {
+            "type": "number",
+            "title": "Mae"
+          },
+          "spearman": {
+            "type": "number",
+            "title": "Spearman"
+          },
+          "r2": {
+            "type": "number",
+            "title": "R2"
+          },
+          "n_test": {
+            "type": "integer",
+            "title": "N Test"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rmse",
+          "mae",
+          "spearman",
+          "r2",
+          "n_test"
+        ],
+        "title": "Metrics"
+      },
+      "SimulateRequest": {
+        "properties": {
+          "wine_type": {
+            "type": "string",
+            "title": "Wine Type"
+          },
+          "baseline": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Baseline"
+          },
+          "features": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Features"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wine_type",
+          "baseline",
+          "features"
+        ],
+        "title": "SimulateRequest",
+        "description": "Bodies arrive untyped on purpose.\n\nA ``dict[str, float]`` annotation would let pydantic reject a missing key as\na generic 422 and hide which contract error to return. Validation of key\nmembership, finiteness and vocabulary happens in ``app/simulation.py`` so the\nerror codes stay exactly those of spec §5.6."
+      },
+      "SimulateResponse": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "title": "Schema Version"
+          },
+          "model_version": {
+            "type": "string",
+            "title": "Model Version"
+          },
+          "variant": {
+            "type": "string",
+            "title": "Variant"
+          },
+          "wine_type": {
+            "type": "string",
+            "title": "Wine Type"
+          },
+          "baseline_score": {
+            "type": "number",
+            "title": "Baseline Score"
+          },
+          "simulated_score": {
+            "type": "number",
+            "title": "Simulated Score"
+          },
+          "delta": {
+            "type": "number",
+            "title": "Delta"
+          },
+          "uncertainty": {
+            "$ref": "#/components/schemas/Band"
+          },
+          "contributions": {
+            "items": {
+              "$ref": "#/components/schemas/Contribution"
+            },
+            "type": "array",
+            "title": "Contributions"
+          },
+          "interaction_residual": {
+            "type": "number",
+            "title": "Interaction Residual"
+          },
+          "extreme_features": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Extreme Features"
+          },
+          "out_of_range_features": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Out Of Range Features"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/WarningOut"
+            },
+            "type": "array",
+            "title": "Warnings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schema_version",
+          "model_version",
+          "variant",
+          "wine_type",
+          "baseline_score",
+          "simulated_score",
+          "delta",
+          "uncertainty",
+          "contributions",
+          "interaction_residual",
+          "extreme_features",
+          "out_of_range_features",
+          "warnings"
+        ],
+        "title": "SimulateResponse"
+      },
+      "TemplateOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Values",
+            "description": "All 11 canonical keys."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "source",
+          "values"
+        ],
+        "title": "TemplateOut"
+      },
+      "Uncertainty": {
+        "properties": {
+          "residual_std": {
+            "type": "number",
+            "title": "Residual Std"
+          },
+          "band_90": {
+            "type": "number",
+            "title": "Band 90"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          }
+        },
+        "type": "object",
+        "required": [
+          "residual_std",
+          "band_90",
+          "method"
+        ],
+        "title": "Uncertainty"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "WarningOut": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "warn",
+              "info"
+            ],
+            "title": "Severity"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Features"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "message",
+          "features"
+        ],
+        "title": "WarningOut"
+      }
+    }
+  }
+}

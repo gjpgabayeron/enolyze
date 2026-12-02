@@ -1,0 +1,196 @@
+{
+  "$defs": {
+    "Band": {
+      "properties": {
+        "residual_std": {
+          "title": "Residual Std",
+          "type": "number"
+        },
+        "band_90": {
+          "title": "Band 90",
+          "type": "number"
+        },
+        "low": {
+          "title": "Low",
+          "type": "number"
+        },
+        "high": {
+          "title": "High",
+          "type": "number"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        }
+      },
+      "required": [
+        "residual_std",
+        "band_90",
+        "low",
+        "high",
+        "method"
+      ],
+      "title": "Band",
+      "type": "object"
+    },
+    "Contribution": {
+      "properties": {
+        "feature": {
+          "title": "Feature",
+          "type": "string"
+        },
+        "baseline": {
+          "title": "Baseline",
+          "type": "number"
+        },
+        "current": {
+          "title": "Current",
+          "type": "number"
+        },
+        "value_delta": {
+          "title": "Value Delta",
+          "type": "number"
+        },
+        "contribution": {
+          "title": "Contribution",
+          "type": "number"
+        },
+        "direction": {
+          "enum": [
+            "up",
+            "down"
+          ],
+          "title": "Direction",
+          "type": "string"
+        }
+      },
+      "required": [
+        "feature",
+        "baseline",
+        "current",
+        "value_delta",
+        "contribution",
+        "direction"
+      ],
+      "title": "Contribution",
+      "type": "object"
+    },
+    "WarningOut": {
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "warn",
+            "info"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "features": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Features",
+          "type": "array"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "message",
+        "features"
+      ],
+      "title": "WarningOut",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "model_version": {
+      "title": "Model Version",
+      "type": "string"
+    },
+    "variant": {
+      "title": "Variant",
+      "type": "string"
+    },
+    "wine_type": {
+      "title": "Wine Type",
+      "type": "string"
+    },
+    "baseline_score": {
+      "title": "Baseline Score",
+      "type": "number"
+    },
+    "simulated_score": {
+      "title": "Simulated Score",
+      "type": "number"
+    },
+    "delta": {
+      "title": "Delta",
+      "type": "number"
+    },
+    "uncertainty": {
+      "$ref": "#/$defs/Band"
+    },
+    "contributions": {
+      "items": {
+        "$ref": "#/$defs/Contribution"
+      },
+      "title": "Contributions",
+      "type": "array"
+    },
+    "interaction_residual": {
+      "title": "Interaction Residual",
+      "type": "number"
+    },
+    "extreme_features": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Extreme Features",
+      "type": "array"
+    },
+    "out_of_range_features": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Out Of Range Features",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "$ref": "#/$defs/WarningOut"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "model_version",
+    "variant",
+    "wine_type",
+    "baseline_score",
+    "simulated_score",
+    "delta",
+    "uncertainty",
+    "contributions",
+    "interaction_residual",
+    "extreme_features",
+    "out_of_range_features",
+    "warnings"
+  ],
+  "title": "SimulateResponse",
+  "type": "object"
+}

@@ -1,0 +1,297 @@
+{
+  "$defs": {
+    "BaselinesMeta": {
+      "properties": {
+        "variant": {
+          "title": "Variant",
+          "type": "string"
+        },
+        "model_version": {
+          "title": "Model Version",
+          "type": "string"
+        },
+        "metrics": {
+          "$ref": "#/$defs/Metrics"
+        },
+        "dataset": {
+          "$ref": "#/$defs/Dataset"
+        },
+        "uncertainty": {
+          "$ref": "#/$defs/Uncertainty"
+        },
+        "modeled_features": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Modeled Features",
+          "type": "array"
+        },
+        "readonly_features": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Readonly Features",
+          "type": "array"
+        }
+      },
+      "required": [
+        "variant",
+        "model_version",
+        "metrics",
+        "dataset",
+        "uncertainty",
+        "modeled_features",
+        "readonly_features"
+      ],
+      "title": "BaselinesMeta",
+      "type": "object"
+    },
+    "Dataset": {
+      "description": "Provenance for the \"About the Model\" page (spec §8, course requirement).",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "license": {
+          "title": "License",
+          "type": "string"
+        },
+        "n_rows_raw": {
+          "title": "N Rows Raw",
+          "type": "integer"
+        },
+        "citation": {
+          "title": "Citation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "source",
+        "url",
+        "license",
+        "n_rows_raw",
+        "citation"
+      ],
+      "title": "Dataset",
+      "type": "object"
+    },
+    "FeatureOut": {
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "group": {
+          "title": "Group",
+          "type": "string"
+        },
+        "step": {
+          "title": "Step",
+          "type": "number"
+        },
+        "decimals": {
+          "title": "Decimals",
+          "type": "integer"
+        },
+        "modeled": {
+          "title": "Modeled",
+          "type": "boolean"
+        },
+        "ranges": {
+          "additionalProperties": {
+            "$ref": "#/$defs/FeatureRange"
+          },
+          "description": "Keyed by wine type.",
+          "title": "Ranges",
+          "type": "object"
+        }
+      },
+      "required": [
+        "key",
+        "label",
+        "unit",
+        "group",
+        "step",
+        "decimals",
+        "modeled",
+        "ranges"
+      ],
+      "title": "FeatureOut",
+      "type": "object"
+    },
+    "FeatureRange": {
+      "description": "Observed bounds for one feature within one wine type.",
+      "properties": {
+        "min": {
+          "title": "Min",
+          "type": "number"
+        },
+        "p05": {
+          "title": "P05",
+          "type": "number"
+        },
+        "p95": {
+          "title": "P95",
+          "type": "number"
+        },
+        "max": {
+          "title": "Max",
+          "type": "number"
+        }
+      },
+      "required": [
+        "min",
+        "p05",
+        "p95",
+        "max"
+      ],
+      "title": "FeatureRange",
+      "type": "object"
+    },
+    "Metrics": {
+      "properties": {
+        "rmse": {
+          "title": "Rmse",
+          "type": "number"
+        },
+        "mae": {
+          "title": "Mae",
+          "type": "number"
+        },
+        "spearman": {
+          "title": "Spearman",
+          "type": "number"
+        },
+        "r2": {
+          "title": "R2",
+          "type": "number"
+        },
+        "n_test": {
+          "title": "N Test",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rmse",
+        "mae",
+        "spearman",
+        "r2",
+        "n_test"
+      ],
+      "title": "Metrics",
+      "type": "object"
+    },
+    "TemplateOut": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "values": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "All 11 canonical keys.",
+          "title": "Values",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "source",
+        "values"
+      ],
+      "title": "TemplateOut",
+      "type": "object"
+    },
+    "Uncertainty": {
+      "properties": {
+        "residual_std": {
+          "title": "Residual Std",
+          "type": "number"
+        },
+        "band_90": {
+          "title": "Band 90",
+          "type": "number"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        }
+      },
+      "required": [
+        "residual_std",
+        "band_90",
+        "method"
+      ],
+      "title": "Uncertainty",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "wine_types": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Wine Types",
+      "type": "array"
+    },
+    "features": {
+      "items": {
+        "$ref": "#/$defs/FeatureOut"
+      },
+      "title": "Features",
+      "type": "array"
+    },
+    "baselines": {
+      "additionalProperties": {
+        "$ref": "#/$defs/TemplateOut"
+      },
+      "title": "Baselines",
+      "type": "object"
+    },
+    "meta": {
+      "$ref": "#/$defs/BaselinesMeta"
+    }
+  },
+  "required": [
+    "schema_version",
+    "wine_types",
+    "features",
+    "baselines",
+    "meta"
+  ],
+  "title": "BaselinesResponse",
+  "type": "object"
+}
