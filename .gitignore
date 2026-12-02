@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+web/dist/
+web/.vite/
+*.tsbuildinfo
+.pnpm-store/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Generated locally, committed only when regenerated on purpose
+outputs/
+figures/
+*.log
+*.tmp
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Local artefacts from experiments that must never be committed
+ml/.cache/
+runs/
