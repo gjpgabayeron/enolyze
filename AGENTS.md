@@ -11,6 +11,22 @@ Read in this order:
    these words.
 3. This file — how work moves from idea to merged commit.
 
+## Permissions
+
+Agents work locally. The remote is the user's.
+
+- **Never `git push`** — not `main`, not a branch, not a tag — unless the user explicitly
+  asks for a push in the current session. "Commit the change" is not permission to push.
+- **Never rewrite shared history**: no `--force`, `--force-with-lease`, `filter-branch`,
+  or rebasing pushed commits, unless a separate instruction names that exact operation.
+- **Never mutate the remote through `gh`**: creating or editing repositories, releases,
+  secrets, branch protection, issues, or pull requests. Read-only (`gh run list`,
+  `gh pr view`) is fine.
+- If a task seems to need a push, finish the work, show the exact command, and ask.
+
+Creating a commit is fine. Amending your own unpushed commit is fine. Anything that
+changes what other people can see needs a yes first.
+
 ## 1. The pipeline
 
 Every change that is not a typo goes through the same five beats:
