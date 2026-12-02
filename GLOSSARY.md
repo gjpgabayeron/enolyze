@@ -1,7 +1,7 @@
 # Enolyze
 
 A tool for exploring how a wine's measured chemistry relates to its expected quality
-score. It is a model-sensitivity explorer: it shows *associations inside a dataset*,
+score. It is a model-sensitivity explorer: it shows _associations inside a dataset_,
 never causes, and never a recommendation.
 
 ## Language
@@ -36,7 +36,7 @@ The change in expected score between the template and the current slider values.
 _Avoid_: difference, improvement
 
 **Value delta**
-The change in a single slider's *input value* — chemical units, not score points. It
+The change in a single slider's _input value_ — chemical units, not score points. It
 frequently has the opposite sign to that slider's contribution.
 _Avoid_: delta, change
 

@@ -32,9 +32,7 @@ export default function App() {
       })
       .catch((cause: unknown) => {
         if (cancelled) return;
-        setLoadError(
-          cause instanceof Error ? cause.message : 'Could not load the model contract.',
-        );
+        setLoadError(cause instanceof Error ? cause.message : 'Could not load the model contract.');
       });
     return () => {
       cancelled = true;
@@ -83,7 +81,9 @@ export default function App() {
   }
 
   if (!meta || !baseline || !values) {
-    return <main className="px-4 py-16 text-center text-sm text-stone-500">Loading the model…</main>;
+    return (
+      <main className="px-4 py-16 text-center text-sm text-stone-500">Loading the model…</main>
+    );
   }
 
   const template = meta.baselines[wineType];
@@ -113,7 +113,8 @@ export default function App() {
             <div>
               <h2 className="text-sm font-semibold">Baseline</h2>
               <p className="text-xs text-stone-500">
-                {template?.name ?? 'Typical wine'} — adjust any parameter and watch the estimate move.
+                {template?.name ?? 'Typical wine'} — adjust any parameter and watch the estimate
+                move.
               </p>
             </div>
             <button
@@ -155,12 +156,7 @@ export default function App() {
         </section>
 
         <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
-          <ScorePanel
-            result={result}
-            labels={labels}
-            pending={pending}
-            error={simulationError}
-          />
+          <ScorePanel result={result} labels={labels} pending={pending} error={simulationError} />
           <AboutModel meta={meta} health={health} />
         </div>
       </main>

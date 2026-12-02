@@ -35,7 +35,9 @@ export function ScorePanel({ result, labels, pending, error }: Props) {
       className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm"
     >
       <header className="flex items-center justify-between">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-stone-500">Expected score</h2>
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+          Expected score
+        </h2>
         <span className={pending ? 'text-xs text-teal-700' : 'text-xs text-stone-400'}>
           {pending ? 'updating…' : 'settled'}
         </span>

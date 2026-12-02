@@ -10,11 +10,19 @@
     "build": "pnpm --filter @enolyze/web build",
     "typecheck": "pnpm --filter @enolyze/web typecheck",
     "gen:api": "pnpm --filter @enolyze/web gen:api",
-    "format": "pnpm --filter @enolyze/web format",
+    "format": "prettier --write . && uv run ruff format .",
+    "format:check": "prettier --check . && uv run ruff format --check .",
     "test": "uv run pytest",
-    "lint": "uv run ruff check ."
+    "lint": "uv run ruff check .",
+    "commitlint": "commitlint",
+    "prepare": "husky"
   },
   "devDependencies": {
-    "concurrently": "^10.0.7"
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "concurrently": "^10.0.7",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.1"
   }
 }

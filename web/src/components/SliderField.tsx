@@ -70,7 +70,9 @@ export function SliderField({ feature, range, value, baseline, onChange }: Props
 
       <div className="mt-1 flex justify-between text-[11px] text-stone-500">
         <span>{formatFeature(range.min, feature.decimals)}</span>
-        <span>{changed ? `baseline ${formatFeature(baseline, feature.decimals)}` : 'typical range'}</span>
+        <span>
+          {changed ? `baseline ${formatFeature(baseline, feature.decimals)}` : 'typical range'}
+        </span>
         <span>{formatFeature(range.max, feature.decimals)}</span>
       </div>
     </div>

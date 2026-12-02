@@ -11,13 +11,13 @@ band, per-parameter contributions, and no causal claims anywhere in the UI.
 
 ## Stack
 
-| Layer | Choice | Why |
-| --- | --- | --- |
-| Backend | FastAPI, Python 3.12, pydantic v2 | one process, three endpoints, artifacts loaded once at startup |
-| Frontend | React 19 + Vite + TypeScript + Tailwind v4 | small, no component library, no state library |
-| Types | generated from committed `openapi.json` | hand-written response types always drift |
-| Python env | `uv` with a pinned 3.12 interpreter | identical locally and in the image, regardless of host Python |
-| Deploy | one Railway service, one Dockerfile | one URL, no CORS, no second failure mode at demo time |
+| Layer      | Choice                                     | Why                                                            |
+| ---------- | ------------------------------------------ | -------------------------------------------------------------- |
+| Backend    | FastAPI, Python 3.12, pydantic v2          | one process, three endpoints, artifacts loaded once at startup |
+| Frontend   | React 19 + Vite + TypeScript + Tailwind v4 | small, no component library, no state library                  |
+| Types      | generated from committed `openapi.json`    | hand-written response types always drift                       |
+| Python env | `uv` with a pinned 3.12 interpreter        | identical locally and in the image, regardless of host Python  |
+| Deploy     | one Railway service, one Dockerfile        | one URL, no CORS, no second failure mode at demo time          |
 
 ## Quickstart
 
@@ -33,7 +33,7 @@ Open <http://localhost:5173>. The API docs are at <http://localhost:8000/docs>.
 
 Prefer separate terminals? `pnpm dev:api` and `pnpm dev:web`.
 
-To run the production shape locally — one process serving the built SPA *and* the API:
+To run the production shape locally — one process serving the built SPA _and_ the API:
 
 ```bash
 pnpm build
@@ -42,18 +42,18 @@ uv run uvicorn api.main:app --port 8000   # http://localhost:8000
 
 ## Commands
 
-| Command | Does |
-| --- | --- |
-| `pnpm dev` | API (:8000, mock) + SPA (:5173) together |
-| `pnpm dev:api` / `pnpm dev:web` | one of them |
-| `uv run pytest` | contract, attribution, and warning tests |
-| `uv run ruff check .` / `uv run ruff format .` | lint / format |
-| `uv run python scripts/export_contract.py` | rewrite `openapi.json` + `schemas/*.schema.json` |
-| `uv run python scripts/export_contract.py --check` | fail if those files are stale (CI does this) |
-| `pnpm gen:api` | regenerate `web/src/api/schema.d.ts` from `openapi.json` |
-| `pnpm typecheck` | `tsc --noEmit` in `web/` |
-| `pnpm build` | typecheck + production bundle into `web/dist` |
-| `docker build -t enolyze .` | production image (SPA + API) |
+| Command                                            | Does                                                     |
+| -------------------------------------------------- | -------------------------------------------------------- |
+| `pnpm dev`                                         | API (:8000, mock) + SPA (:5173) together                 |
+| `pnpm dev:api` / `pnpm dev:web`                    | one of them                                              |
+| `uv run pytest`                                    | contract, attribution, and warning tests                 |
+| `uv run ruff check .` / `uv run ruff format .`     | lint / format                                            |
+| `uv run python scripts/export_contract.py`         | rewrite `openapi.json` + `schemas/*.schema.json`         |
+| `uv run python scripts/export_contract.py --check` | fail if those files are stale (CI does this)             |
+| `pnpm gen:api`                                     | regenerate `web/src/api/schema.d.ts` from `openapi.json` |
+| `pnpm typecheck`                                   | `tsc --noEmit` in `web/`                                 |
+| `pnpm build`                                       | typecheck + production bundle into `web/dist`            |
+| `docker build -t enolyze .`                        | production image (SPA + API)                             |
 
 ## Layout
 
@@ -103,11 +103,11 @@ model; the UI shows a `mock model` badge whenever it is active.
 
 `MOCK_MODE=0` loads the real artifacts. The model owner must produce, in `artifacts/`:
 
-| File | Contents |
-| --- | --- |
-| `model.joblib` | the fitted pipeline (joblib) |
-| `model_meta.json` | exactly spec §5.1 — including `metrics` and `dataset` |
-| `baselines.json` | `{ "ranges": { "red": { "<key>": {min,p05,p95,max} }, "white": … }, "baselines": { "red": {id,name,source,values}, "white": … } }` |
+| File              | Contents                                                                                                                           |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `model.joblib`    | the fitted pipeline (joblib)                                                                                                       |
+| `model_meta.json` | exactly spec §5.1 — including `metrics` and `dataset`                                                                              |
+| `baselines.json`  | `{ "ranges": { "red": { "<key>": {min,p05,p95,max} }, "white": … }, "baselines": { "red": {id,name,source,values}, "white": … } }` |
 
 Startup fails loudly if any of them is missing — the app will not serve numbers it
 cannot attribute.
@@ -138,6 +138,33 @@ red deploy.
 
 Branch protection on `main` is a team convention — open a PR for every milestone in
 spec §9 so `main` always runs.
+
+## Commits and formatting
+
+Commit messages are one line, always:
+
+```
+type(scope): subject
+```
+
+Scopes are frozen to `api`, `web`, `ml`, `contract`, `tests`, `docs`, `ci`, `deps`,
+`repo`; types are the conventional set (`feat`, `fix`, `refactor`, `docs`, `test`,
+`ci`, `chore`, `perf`, `build`). No body and no footer — `commitlint` rejects both, so
+`git log --oneline` stays a scannable index. The _why_ belongs in the PR description or
+an ADR.
+
+Enforced twice: `.husky/commit-msg` on every local commit, and a CI job that lints every
+commit on a pull request.
+
+Formatting is enforced twice as well:
+
+- **On save** — `.vscode/settings.json` maps TypeScript/JSON/Markdown to Prettier and
+  Python to Ruff, with `editor.formatOnSave`. Open the repo in VS Code and accept the
+  recommended extensions.
+- **On commit** — `lint-staged` runs Prettier and `ruff format` over what you staged, so
+  a teammate without format-on-save still lands clean commits.
+
+`pnpm format` rewrites the whole repo; `pnpm format:check` is what CI would fail on.
 
 ## Decisions
 
