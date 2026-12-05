@@ -20,6 +20,35 @@ submission produces fiction.
 
 ## Log
 
+### 2026-12-05 — data-prelims PR write-up and branch review
+
+- **Agent / model:** opencode / deepseek-v4.1-flash
+- **Task:** no ticket; review `data-prelims` against `dev`, draft the PR title and
+  description, and audit the branch against `AGENTS.md`
+- **Prompt:** "I'm creating a pull request from data-prelims to dev branch. Write me a
+  pull request title and description"
+- **Human check:** owner reviewed the draft and corrected the agent's account of the
+  notebook work — the agent had credited itself with analysis that was the owner's.
+  Agent checks: `uv run pytest` 31 passed; `ruff format --check` and `ruff check` fail
+  in `ml/`; dedupe counts (red 1,599→1,359, white 4,898→3,961) re-derived independently
+  from the CSVs with Python's `csv` module, not `ml/data.py`; `artifacts/baselines.json`
+  matches `sha256:617b582a306cb8ab`.
+
+### 2026-12-05 — notebook cleanup and ml modules
+
+- **Agent / model:** opencode / deepseek-v4.1-flash
+- **Task:** no ticket or spec; the owner wrote the Phase 1–3 notebook plans and most of
+  the cells. AI assisted with validation, reordering, and cleanup for presentation, then
+  translated the workflow into `ml/config.py`, `ml/data.py`, `ml/baselines.py`, and
+  `ml/splits.py` and generated `artifacts/baselines.json`.
+- **Prompt:** "write the related .py files in /ml based on my workflow in my notebooks".
+  The earlier notebook pass was prompted to validate, reorder, and clean up the notebooks
+  for presentation; exact wording was not preserved.
+- **Human check:** owner ran the generated modules and confirmed their output matched the
+  notebooks — dedupe counts, baseline rows, and slider ranges against notebook 02, and
+  fold counts and split hash against notebook 03. The analysis and most of the writing
+  are the owner's, so the owner can explain every cell and every module.
+
 ### 2026-12-02 — repository scaffold and agentic workflow
 
 - **Agent / model:** opencode / deepseek-v4.1-flash
