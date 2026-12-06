@@ -20,6 +20,30 @@ submission produces fiction.
 
 ## Log
 
+### 2026-12-06 — phase 5 screening and experiment log
+
+- **Agent / model:** opencode / deepseek-v4.1-flash
+- **Task:** no ticket; build `ml/screening.py` with the frozen 5A/5B/5C grids, the
+  0.01 promotion band, experiment-log writer, and shortlist export, expand
+  `ml/pipelines.py` with the screening model factories, and add notebook 05.
+- **Prompt:** not preserved verbatim; the request was to build the Phase 5 screen
+  from the notebook 05 workflow and write every run to `artifacts/experiments.csv`.
+- **Human check:** owner checked notebook 05's committed outputs against the log —
+  48 runs, 25 development folds, split hash `sha256:ceb41cb47d02ffce`, and the
+  three family champions in `phase5_shortlist.json`. Selection plan A, the 0.01
+  band, and the sealed holdout are the owner's calls.
+
+### 2026-12-05 — phase 4 feature engineering helpers
+
+- **Agent / model:** opencode / deepseek-v4.1-flash
+- **Task:** no ticket; turn the notebook 04 workflow into `ml/features.py`,
+  `ml/metrics.py`, `ml/pipelines.py`, and `ml/diagnostics.py`.
+- **Prompt:** not preserved verbatim; the request was to lift the notebook 04
+  analysis into reusable modules without changing the notebook's results.
+- **Human check:** owner ran notebook 04 against the modules and confirmed the
+  derived-feature tables, VIF, permutation importance, and PDP directions matched
+  the notebook. The owner wrote the notebook workflow and can explain each helper.
+
 ### 2026-12-05 — data-prelims PR write-up and branch review
 
 - **Agent / model:** opencode / deepseek-v4.1-flash
