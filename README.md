@@ -75,7 +75,7 @@ artifacts/            model.joblib, model_meta.json, baselines.json — model-ow
 ml/                   training pipeline, handoff docs, inference requirements — model-owned
 data/                 raw UCI CSVs — model-owned
 notebooks/            phase notebooks — model-owned
-outputs/              phase reports and figures — model-owned
+outputs/              phase reports and figures — model-owned (gitignored)
 ```
 
 `api/` and `ml/` are separate on purpose: `ml/` trains and writes `artifacts/`, `api/`
@@ -123,19 +123,19 @@ model; the UI shows a `mock model` badge whenever it is active.
 
 `MOCK_MODE=0` loads the real artifacts. The model owner has provided:
 
-| File              | Contents                                                                                                                           |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| File              | Contents                                                                                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `model.joblib`    | a dict containing the fitted `ExtraTreesRegressor`, model feature order, API feature order, `is_red` rule, training row count, and sklearn version |
-| `model_meta.json` | contract metadata: `variant = "pooled_is_red"`, holdout metrics, dataset block, uncertainty, modeled/readonly features, and `baselines_version` |
-| `baselines.json`  | `schema_version`, `baselines_version`, `wine_types`, `features` metadata/ranges, and `baselines` profiles                          |
+| `model_meta.json` | contract metadata: `variant = "pooled_is_red"`, holdout metrics, dataset block, uncertainty, modeled/readonly features, and `baselines_version`    |
+| `baselines.json`  | `schema_version`, `baselines_version`, `wine_types`, `features` metadata/ranges, and `baselines` profiles                                          |
 
 The final model is one pooled ExtraTrees using all 11 chemistry features plus
 `is_red`. It has no derived features and no log1p transformation.
 
-| Evaluation | RMSE | MAE | R² |
-|---|---:|---:|---:|
-| 25-fold development CV | 0.6880 ± 0.0100 | 0.5252 | 0.3919 |
-| Holdout (1,064 rows) | **0.6646** | **0.5112** | **0.4151** |
+| Evaluation             |            RMSE |        MAE |         R² |
+| ---------------------- | --------------: | ---------: | ---------: |
+| 25-fold development CV | 0.6880 ± 0.0100 |     0.5252 |     0.3919 |
+| Holdout (1,064 rows)   |      **0.6646** | **0.5112** | **0.4151** |
 
 Holdout Spearman ρ: 0.6618. Holdout bias: +0.0011.
 
