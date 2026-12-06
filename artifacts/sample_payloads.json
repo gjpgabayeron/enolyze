@@ -1,0 +1,40 @@
+[
+  {
+    "name": "typical_red",
+    "wine_type": "red",
+    "features": {
+      "fixed_acidity": 8.3,
+      "volatile_acidity": 0.61,
+      "citric_acid": 0.3,
+      "residual_sugar": 2.1,
+      "chlorides": 0.084,
+      "free_sulfur_dioxide": 11.0,
+      "total_sulfur_dioxide": 50.0,
+      "density": 0.9972,
+      "ph": 3.4,
+      "sulphates": 0.61,
+      "alcohol": 10.2
+    },
+    "expected_predicted_quality": 6.0,
+    "tolerance": 1e-06
+  },
+  {
+    "name": "typical_white",
+    "wine_type": "white",
+    "features": {
+      "fixed_acidity": 6.8,
+      "volatile_acidity": 0.26,
+      "citric_acid": 0.32,
+      "residual_sugar": 7.0,
+      "chlorides": 0.041,
+      "free_sulfur_dioxide": 38.0,
+      "total_sulfur_dioxide": 118.0,
+      "density": 0.9939,
+      "ph": 3.25,
+      "sulphates": 0.52,
+      "alcohol": 10.8
+    },
+    "expected_predicted_quality": 6.0,
+    "tolerance": 1e-06
+  }
+]

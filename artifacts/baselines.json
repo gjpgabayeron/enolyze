@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "baselines_version": "sha256:617b582a306cb8ab",
+  "baselines_version": "sha256:4a98b4b72178bccd",
   "wine_types": [
     "red",
     "white"
@@ -158,7 +158,7 @@
     },
     {
       "key": "free_sulfur_dioxide",
-      "label": "Free SO₂",
+      "label": "Free SO\u2082",
       "unit": "mg/L",
       "group": "protection",
       "step": 1.0,
@@ -188,7 +188,7 @@
     },
     {
       "key": "total_sulfur_dioxide",
-      "label": "Total SO₂",
+      "label": "Total SO\u2082",
       "unit": "mg/L",
       "group": "protection",
       "step": 1.0,
@@ -219,7 +219,7 @@
     {
       "key": "density",
       "label": "Density",
-      "unit": "g/cm³",
+      "unit": "g/cm\u00b3",
       "group": "structure",
       "step": 0.0001,
       "decimals": 5,
@@ -249,7 +249,7 @@
     {
       "key": "ph",
       "label": "pH",
-      "unit": "—",
+      "unit": "\u2014",
       "group": "acidity",
       "step": 0.01,
       "decimals": 2,
@@ -378,10 +378,10 @@
     }
   },
   "meta": {
-    "stage": "phase2",
-    "baselines_version": "sha256:617b582a306cb8ab",
+    "stage": "phase7_final",
+    "baselines_version": "sha256:4a98b4b72178bccd",
     "range_source": "deduplicated data",
-    "review_basis": "fixed high-tail thresholds",
+    "review_basis": "dataset-derived high-tail ranges",
     "margin_fraction": 0.1,
     "note": "Ranges and baselines only. modeled/readonly and model metrics are merged from model_meta.json by the API."
   }
