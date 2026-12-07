@@ -20,6 +20,33 @@ submission produces fiction.
 
 ## Log
 
+### 2026-12-06 — phase 7 final evaluation
+
+- **Agent / model:** opencode / deepseek-v4.1-flash
+- **Task:** no ticket; add `ml/final.py` (feature simplification, train/validation
+  gap, learning and validation curves, permutation importance, one-shot holdout)
+  and notebook 07.
+- **Prompt:** not preserved verbatim; the request was to freeze the Phase 6 model,
+  test the three drop candidates, and run the holdout once.
+- **Human check:** owner checked notebook 07's outputs — the simplification check
+  kept the full 12-feature set, and the one-shot holdout scored RMSE 0.6646,
+  MAE 0.5112, R² 0.4151 on 1,064 rows. The 0.01 simplification band and the
+  free-SO2 protection are the owner's calls.
+
+### 2026-12-06 — phase 6 nested tuning
+
+- **Agent / model:** opencode / deepseek-v4.1-flash
+- **Task:** no ticket; add `ml/tuning.py` (5×5 nested CV for ET/XGB/SVR with
+  feature-set and log1p inside the inner search), `FeatureBuilder` in
+  `ml/features.py`, the `min_samples_split` hook in `ml/pipelines.py`, and
+  notebook 06.
+- **Prompt:** not preserved verbatim; the request was to tune the three Phase 5
+  finalists with nested CV and apply the 0.01 parsimony rule.
+- **Human check:** owner checked notebook 06's outputs — outer-fold hash
+  `sha256:353947bb8f0079fc`, tuned ET 0.6851 vs 5C 0.6880, gain 0.00285 below
+  the band, so the 5C champion was retained. The parsimony rule is the owner's
+  call.
+
 ### 2026-12-06 — phase 5 screening and experiment log
 
 - **Agent / model:** opencode / deepseek-v4.1-flash

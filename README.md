@@ -4,10 +4,10 @@ A wine-chemistry "what-if" score simulator. Pick a typical red or white, move on
 parameter, and see how far the expected quality score moves — with an honest error
 band, per-parameter contributions, and no causal claims anywhere in the UI.
 
-> **Status: scaffold.** The contract, mock scorer, and SPA shell are in place.
-> The fitted model does not exist yet, so the app runs on a deterministic
-> surrogate. Everything below tells you how to run it and how to plug the real
-> model in without touching the frontend.
+> **Status: model delivered.** The contract, mock scorer, SPA shell, and final
+> ExtraTrees artifacts are in place. The app can run with `MOCK_MODE=0`.
+> The deterministic surrogate remains available for frontend development and
+> contract tests.
 
 ## Stack
 
@@ -72,10 +72,10 @@ schemas/              committed JSON Schema per response — the contract test f
 openapi.json          generated; the frontend's type source
 docs/                 project-spec.md (source of truth), adr/, course requirements
 artifacts/            model.joblib, model_meta.json, baselines.json — model-owned
-ml/                   training pipeline — model-owned (empty for now)
-data/                 raw UCI CSVs — model-owned (empty for now)
-notebooks/            EDA notebook — model-owned (empty for now)
-outputs/              generated EDA tables and figures (gitignored)
+ml/                   training pipeline, handoff docs, inference requirements — model-owned
+data/                 raw UCI CSVs — model-owned
+notebooks/            phase notebooks — model-owned
+outputs/              phase reports and figures — model-owned (gitignored)
 ```
 
 `api/` and `ml/` are separate on purpose: `ml/` trains and writes `artifacts/`, `api/`
@@ -121,16 +121,30 @@ smooth, artifact-free, and shaped exactly like a real response. It is what the
 frontend is developed against and what the contract tests run on. It is **not** a
 model; the UI shows a `mock model` badge whenever it is active.
 
-`MOCK_MODE=0` loads the real artifacts. The model owner must produce, in `artifacts/`:
+`MOCK_MODE=0` loads the real artifacts. The model owner has provided:
 
-| File              | Contents                                                                                                                           |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `model.joblib`    | the fitted pipeline (joblib)                                                                                                       |
-| `model_meta.json` | exactly spec §5.1 — including `metrics` and `dataset`                                                                              |
-| `baselines.json`  | `{ "ranges": { "red": { "<key>": {min,p05,p95,max} }, "white": … }, "baselines": { "red": {id,name,source,values}, "white": … } }` |
+| File              | Contents                                                                                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `model.joblib`    | a dict containing the fitted `ExtraTreesRegressor`, model feature order, API feature order, `is_red` rule, training row count, and sklearn version |
+| `model_meta.json` | contract metadata: `variant = "pooled_is_red"`, holdout metrics, dataset block, uncertainty, modeled/readonly features, and `baselines_version`    |
+| `baselines.json`  | `schema_version`, `baselines_version`, `wine_types`, `features` metadata/ranges, and `baselines` profiles                                          |
 
-Startup fails loudly if any of them is missing — the app will not serve numbers it
-cannot attribute.
+The final model is one pooled ExtraTrees using all 11 chemistry features plus
+`is_red`. It has no derived features and no log1p transformation.
+
+| Evaluation             |            RMSE |        MAE |         R² |
+| ---------------------- | --------------: | ---------: | ---------: |
+| 25-fold development CV | 0.6880 ± 0.0100 |     0.5252 |     0.3919 |
+| Holdout (1,064 rows)   |      **0.6646** | **0.5112** | **0.4151** |
+
+Holdout Spearman ρ: 0.6618. Holdout bias: +0.0011.
+
+The model is high-variance and data-limited, and it shows mean reversion at
+extreme quality scores. It is not causal and is not a replacement for sensory or
+regulatory evaluation.
+
+Startup fails loudly if any of the three artifacts is missing — the app will not
+serve numbers it cannot attribute.
 
 ## Deployment (Railway)
 
@@ -139,7 +153,7 @@ One service, built from the `Dockerfile`, deployed on push to `main`.
 1. New project → Deploy from GitHub repo → `enolyze`.
 2. Railway picks up `railway.json`: Dockerfile builder, healthcheck `/api/health`.
 3. Environment variables:
-   - `MOCK_MODE` — `1` until the model lands, then `0`.
+   - `MOCK_MODE` — `0` after the model artifacts are installed.
    - `ARTIFACT_DIR` — `artifacts`.
    - `ALLOWED_ORIGINS` — leave empty in production; the SPA is same-origin.
    - `PORT` is injected by Railway; the container already reads it.
@@ -192,8 +206,7 @@ Formatting is enforced twice as well:
 - `docs/adr/0002-generated-types-from-openapi.md`
 - `docs/adr/0003-about-the-model-lives-in-baselines.md`
 
-## Open question
+## Score precision
 
-Score precision: spec §6.3/§10.9 say "never present beyond 0.1", §8.2 says two
-decimals. The UI currently renders one decimal (`web/src/lib/format.ts`,
-`SCORE_DECIMALS`). Flip it in one place if the team decides otherwise.
+Resolved: the API returns a raw continuous float; the UI displays **one decimal**.
+The backend and model do not round the prediction.

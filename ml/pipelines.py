@@ -93,12 +93,14 @@ def make_extra_trees(
     max_depth=None,
     min_samples_leaf=1,
     max_features=1.0,
+    min_samples_split=2,
 ):
     return ExtraTreesRegressor(
         n_estimators=n_estimators,
         max_depth=max_depth,
         min_samples_leaf=min_samples_leaf,
         max_features=max_features,
+        min_samples_split=min_samples_split,
         random_state=SEED,
         n_jobs=1,
     )
