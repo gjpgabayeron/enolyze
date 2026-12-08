@@ -9,7 +9,7 @@ from sklearn.linear_model import Lasso, LinearRegression, Ridge
 from sklearn.neighbors import KNeighborsRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.svm import NuSVR, SVR
+from sklearn.svm import SVR, NuSVR
 from sklearn.tree import DecisionTreeRegressor
 
 try:
@@ -22,46 +22,60 @@ SEED = 42
 
 # --- Reference models -------------------------------------------------------
 
+
 def make_dummy():
     return DummyRegressor(strategy="mean")
 
 
 def make_linear():
-    return Pipeline([
-        ("scale", StandardScaler()),
-        ("model", LinearRegression()),
-    ])
+    return Pipeline(
+        [
+            ("scale", StandardScaler()),
+            ("model", LinearRegression()),
+        ]
+    )
 
 
 def make_ridge(alpha=1.0):
-    return Pipeline([
-        ("scale", StandardScaler()),
-        ("model", Ridge(alpha=alpha)),
-    ])
+    return Pipeline(
+        [
+            ("scale", StandardScaler()),
+            ("model", Ridge(alpha=alpha)),
+        ]
+    )
 
 
 def make_lasso(alpha=0.001):
-    return Pipeline([
-        ("scale", StandardScaler()),
-        ("model", Lasso(alpha=alpha, max_iter=20000, random_state=SEED)),
-    ])
+    return Pipeline(
+        [
+            ("scale", StandardScaler()),
+            ("model", Lasso(alpha=alpha, max_iter=20000, random_state=SEED)),
+        ]
+    )
 
 
 # --- Neighbors --------------------------------------------------------------
 
+
 def make_knn(n_neighbors=15, weights="uniform", p=2):
-    return Pipeline([
-        ("scale", StandardScaler()),
-        ("model", KNeighborsRegressor(
-            n_neighbors=n_neighbors,
-            weights=weights,
-            p=p,
-            n_jobs=1,
-        )),
-    ])
+    return Pipeline(
+        [
+            ("scale", StandardScaler()),
+            (
+                "model",
+                KNeighborsRegressor(
+                    n_neighbors=n_neighbors,
+                    weights=weights,
+                    p=p,
+                    n_jobs=1,
+                ),
+            ),
+        ]
+    )
 
 
 # --- Trees ------------------------------------------------------------------
+
 
 def make_tree(max_depth=None, min_samples_leaf=1, max_features=1.0):
     return DecisionTreeRegressor(
@@ -107,6 +121,7 @@ def make_extra_trees(
 
 
 # --- Boosting ---------------------------------------------------------------
+
 
 def make_gradient_boosting(
     n_estimators=200,
@@ -165,21 +180,27 @@ def make_xgboost(
 
 # --- Kernel support vector machines ----------------------------------------
 
+
 def make_svr(C=3.0, epsilon=0.1, gamma="scale"):
-    return Pipeline([
-        ("scale", StandardScaler()),
-        ("model", SVR(C=C, epsilon=epsilon, gamma=gamma)),
-    ])
+    return Pipeline(
+        [
+            ("scale", StandardScaler()),
+            ("model", SVR(C=C, epsilon=epsilon, gamma=gamma)),
+        ]
+    )
 
 
 def make_nusvr(nu=0.5, C=3.0, gamma="scale"):
-    return Pipeline([
-        ("scale", StandardScaler()),
-        ("model", NuSVR(nu=nu, C=C, gamma=gamma)),
-    ])
+    return Pipeline(
+        [
+            ("scale", StandardScaler()),
+            ("model", NuSVR(nu=nu, C=C, gamma=gamma)),
+        ]
+    )
 
 
 # --- Phase 4 diagnostic model ----------------------------------------------
+
 
 def make_diagnostic_rf():
     return RandomForestRegressor(

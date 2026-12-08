@@ -21,13 +21,10 @@ def load_raw(data_dir=DEFAULT_DATA_DIR):
 
 def clean_data(combined):
     """Drop exact duplicate rows within a wine type."""
-    return (
-        combined.drop_duplicates(
-            subset=FEATURES + [TARGET, TYPE],
-            keep="first",
-        )
-        .reset_index(drop=True)
-    )
+    return combined.drop_duplicates(
+        subset=[*FEATURES, TARGET, TYPE],
+        keep="first",
+    ).reset_index(drop=True)
 
 
 def load_clean(data_dir=DEFAULT_DATA_DIR):

@@ -7,7 +7,6 @@ import joblib
 import numpy as np
 import pandas as pd
 
-
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "artifacts"
 
@@ -38,13 +37,12 @@ def main():
     assert model_meta["monotonic_cst"] == {}
 
     estimator = artifact["estimator"]
-    api_to_model = dict(zip(artifact["api_feature_order"], artifact["feature_order"][:11]))
+    api_to_model = dict(
+        zip(artifact["api_feature_order"], artifact["feature_order"][:11], strict=False)
+    )
 
     for sample in samples:
-        row = {
-            api_to_model[key]: sample["features"][key]
-            for key in artifact["api_feature_order"]
-        }
+        row = {api_to_model[key]: sample["features"][key] for key in artifact["api_feature_order"]}
         row["is_red"] = 1 if sample["wine_type"] == "red" else 0
         frame = pd.DataFrame([row])[artifact["feature_order"]]
         prediction = float(estimator.predict(frame)[0])

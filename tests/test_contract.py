@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import jsonschema
 import pytest
 from fastapi.testclient import TestClient
 
+import api.main as main_module
 from api.main import app
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -68,6 +70,21 @@ def test_unknown_path_is_a_contract_error(client: TestClient) -> None:
     response = client.get("/api/nope")
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "BAD_REQUEST"
+
+
+def test_api_routes_are_not_swallowed_by_the_spa_mount(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "index.html").write_text("<html></html>", encoding="utf-8")
+    monkeypatch.setattr(
+        main_module, "settings", replace(main_module.settings, web_dist_dir=tmp_path)
+    )
+
+    with TestClient(main_module.create_app()) as client:
+        assert client.get("/api/health").status_code == 200
+        assert client.get("/api/nope").status_code == 404
+        # Wrong method on a real route must be 405, not a static 404.
+        assert client.get("/api/simulate").status_code == 405
 
 
 @pytest.mark.parametrize("name", ["baselines", "simulate", "health", "error"])

@@ -12,7 +12,7 @@ The app expects a dict artifact, not a bare sklearn estimator.
 
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import joblib
@@ -25,8 +25,7 @@ from ml.data import load_clean
 from ml.final import load_final_config, make_final_pipeline
 from ml.metrics import metrics
 from ml.pipelines import make_extra_trees
-from ml.splits import make_dev_folds, make_holdout
-
+from ml.splits import make_holdout
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "artifacts"
@@ -46,7 +45,7 @@ API_TO_MODEL = {
     "alcohol": "alcohol",
 }
 API_FEATURE_ORDER = list(API_TO_MODEL)
-MODEL_FEATURE_ORDER = FEATURES + ["is_red"]
+MODEL_FEATURE_ORDER = [*FEATURES, "is_red"]
 
 
 def content_hash(payload):
@@ -57,9 +56,8 @@ def content_hash(payload):
 def main():
     clean = load_clean(DATA)
     dev_idx, hold_idx = make_holdout(clean)
-    folds = make_dev_folds(clean, dev_idx)
 
-    X = clean[FEATURES + ["is_red"]]
+    X = clean[[*FEATURES, "is_red"]]
     y = clean[TARGET]
     X_dev = X.iloc[dev_idx].reset_index(drop=True)
     y_dev = y.iloc[dev_idx].reset_index(drop=True)
@@ -67,7 +65,7 @@ def main():
     hold_X = hold_frame[MODEL_FEATURE_ORDER]
     y_hold = hold_frame[TARGET]
 
-    payload, params = load_final_config(ART / "phase6_shortlist.json")
+    _payload, params = load_final_config(ART / "phase6_shortlist.json")
 
     # Verify that a direct 12-column estimator matches the Phase 7 pipeline.
     pipeline = make_final_pipeline(params)
@@ -88,12 +86,19 @@ def main():
     residual_std = float(np.std(residual, ddof=0))
     band_90 = float(1.645 * residual_std)
     print("holdout metrics:", {k: round(v, 6) for k, v in holdout_metrics.items()})
-    print("spearman:", round(spearman, 6), "residual_std:", round(residual_std, 6), "band_90:", round(band_90, 6))
+    print(
+        "spearman:",
+        round(spearman, 6),
+        "residual_std:",
+        round(residual_std, 6),
+        "band_90:",
+        round(band_90, 6),
+    )
 
     # Deployment artifact: refit the direct estimator on all cleaned rows.
     deployed = make_extra_trees(**params)
     deployed.fit(X, y)
-    trained_rows = int(len(clean))
+    trained_rows = len(clean)
     print("trained_rows:", trained_rows)
 
     artifact = {
@@ -125,7 +130,10 @@ def main():
         "range_source": "deduplicated data",
         "review_basis": "dataset-derived high-tail ranges",
         "margin_fraction": 0.1,
-        "note": "Ranges and baselines only. modeled/readonly and model metrics are merged from model_meta.json by the API.",
+        "note": (
+            "Ranges and baselines only. modeled/readonly and model metrics are "
+            "merged from model_meta.json by the API."
+        ),
     }
     (ART / "baselines.json").write_text(
         json.dumps(baselines, indent=2),
@@ -133,7 +141,7 @@ def main():
     )
     print("baselines_version:", baselines_version)
 
-    model_version = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    model_version = datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
     model_meta = {
         "schema_version": "1.1",
         "model_version": model_version,
@@ -146,7 +154,7 @@ def main():
             "mae": float(holdout_metrics["mae"]),
             "spearman": spearman,
             "r2": float(holdout_metrics["r2"]),
-            "n_test": int(len(hold_idx)),
+            "n_test": len(hold_idx),
         },
         "dataset": {
             "name": "Wine Quality (UCI)",
@@ -154,10 +162,15 @@ def main():
             "url": "https://archive.ics.uci.edu/dataset/186/wine+quality",
             "license": "CC BY 4.0",
             "n_rows_raw": 6497,
-            "n_rows_clean": int(len(clean)),
-            "n_development": int(len(dev_idx)),
-            "n_holdout": int(len(hold_idx)),
-            "citation": "Cortez, P., Cerdeira, A., Almeida, F., Matos, T., & Reis, J. (2009). Modeling wine preferences by data mining from physicochemical properties. Decision Support Systems, 47(4), 547-553. https://doi.org/10.1016/j.dss.2009.05.016",
+            "n_rows_clean": len(clean),
+            "n_development": len(dev_idx),
+            "n_holdout": len(hold_idx),
+            "citation": (
+                "Cortez, P., Cerdeira, A., Almeida, F., Matos, T., & Reis, J. (2009). "
+                "Modeling wine preferences by data mining from physicochemical properties. "
+                "Decision Support Systems, 47(4), 547-553. "
+                "https://doi.org/10.1016/j.dss.2009.05.016"
+            ),
         },
         "uncertainty": {
             "residual_std": residual_std,
@@ -179,22 +192,28 @@ def main():
     samples = []
     for wine_type in ["red", "white"]:
         baseline = baselines["baselines"][wine_type]["values"]
-        api_features = {
-            api_key: float(baseline[api_key])
-            for api_key in API_FEATURE_ORDER
-        }
-        row = pd.DataFrame([{
-            **{model_key: api_features[api_key] for api_key, model_key in API_TO_MODEL.items()},
-            "is_red": 1 if wine_type == "red" else 0,
-        }])[MODEL_FEATURE_ORDER]
+        api_features = {api_key: float(baseline[api_key]) for api_key in API_FEATURE_ORDER}
+        row = pd.DataFrame(
+            [
+                {
+                    **{
+                        model_key: api_features[api_key]
+                        for api_key, model_key in API_TO_MODEL.items()
+                    },
+                    "is_red": 1 if wine_type == "red" else 0,
+                }
+            ]
+        )[MODEL_FEATURE_ORDER]
         expected = float(deployed.predict(row)[0])
-        samples.append({
-            "name": f"typical_{wine_type}",
-            "wine_type": wine_type,
-            "features": api_features,
-            "expected_predicted_quality": expected,
-            "tolerance": 1e-6,
-        })
+        samples.append(
+            {
+                "name": f"typical_{wine_type}",
+                "wine_type": wine_type,
+                "features": api_features,
+                "expected_predicted_quality": expected,
+                "tolerance": 1e-6,
+            }
+        )
         print(f"{wine_type} baseline prediction: {expected:.6f}")
 
     (ART / "sample_payloads.json").write_text(

@@ -64,8 +64,14 @@ def load_bundle(settings: Settings) -> Bundle:
             "Run with MOCK_MODE=1, or have the model owner produce artifacts/ first."
         )
     payload = json.loads(path.read_text(encoding="utf-8"))
+    # baselines.json nests ranges per feature; flatten to the wine -> key shape
+    # _ranges owns so both mock and artifact modes go through the same check.
+    ranges = {
+        wine: {feature["key"]: feature["ranges"][wine] for feature in payload["features"]}
+        for wine in WINE_TYPES
+    }
     return Bundle(
         scorer=ArtifactScorer.load(settings.artifact_dir),
-        ranges=_ranges(payload["ranges"]),
+        ranges=_ranges(ranges),
         templates=_templates(payload["baselines"]),
     )

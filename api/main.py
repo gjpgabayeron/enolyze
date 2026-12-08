@@ -15,7 +15,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse, Response
+from fastapi.routing import APIRoute
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -82,6 +83,9 @@ def create_app() -> FastAPI:
     @app.exception_handler(RequestValidationError)
     async def _schema_error(_: Request, exc: RequestValidationError) -> JSONResponse:
         first = exc.errors()[0] if exc.errors() else {}
+        # Unparseable JSON is a malformed body, not a schema failure (spec 5.6).
+        if first.get("type") == "json_invalid":
+            return _error(400, "BAD_REQUEST", "Malformed JSON body.")
         loc = [str(part) for part in first.get("loc", ()) if part != "body"]
         return _error(
             422, "SCHEMA", "Request body failed schema validation.", ".".join(loc) or None
@@ -168,6 +172,29 @@ def create_app() -> FastAPI:
             elapsed_ms,
         )
         return result
+
+    # Keep /api/* away from the SPA mount: a mount at "/" matches every GET,
+    # so a wrong-method GET /api/simulate would become a static 404, not 405.
+    api_methods = {
+        route.path: set(route.methods or ())
+        for route in app.routes
+        if isinstance(route, APIRoute) and route.path.startswith("/api/")
+    }
+
+    @app.api_route(
+        "/api/{path:path}",
+        methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        include_in_schema=False,
+    )
+    def api_fallback(path: str, request: Request) -> Response:
+        key = "/api/" + path.rstrip("/")
+        allowed = api_methods.get(key)
+        if allowed is None:
+            return _error(404, "BAD_REQUEST", "Not found.")
+        if request.method in allowed:
+            # Only a trailing slash can reach here; keep Starlette's redirect.
+            return RedirectResponse(url=key, status_code=307)
+        return _error(405, "BAD_REQUEST", "Method not allowed.")
 
     _mount_frontend(app)
     return app

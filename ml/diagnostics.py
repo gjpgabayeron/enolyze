@@ -33,14 +33,14 @@ def permutation_importance_cv(estimator, X, y, folds, n_repeats=10, seed=42):
             random_state=seed,
             scoring="neg_root_mean_squared_error",
         )
-        rows.append(
-            pd.Series(result.importances_mean, index=X.columns, name=f"fold_{i}")
-        )
+        rows.append(pd.Series(result.importances_mean, index=X.columns, name=f"fold_{i}"))
     importance = pd.concat(rows, axis=1)
-    return pd.DataFrame({
-        "mean": importance.mean(axis=1),
-        "std": importance.std(axis=1),
-    }).sort_values("mean", ascending=False)
+    return pd.DataFrame(
+        {
+            "mean": importance.mean(axis=1),
+            "std": importance.std(axis=1),
+        }
+    ).sort_values("mean", ascending=False)
 
 
 def pdp_directions(estimator, X, features, grid_resolution=20):
@@ -56,22 +56,21 @@ def pdp_directions(estimator, X, features, grid_resolution=20):
         grid = np.asarray(result["grid_values"][0])
         average = np.asarray(result["average"][0])
         corr = float(np.corrcoef(grid, average)[0, 1]) if len(grid) > 1 else 0.0
-        rows.append({
-            "feature": feature,
-            "direction": "up" if corr >= 0 else "down",
-            "grid_min": float(grid.min()),
-            "grid_max": float(grid.max()),
-            "pred_min": float(average.min()),
-            "pred_max": float(average.max()),
-        })
+        rows.append(
+            {
+                "feature": feature,
+                "direction": "up" if corr >= 0 else "down",
+                "grid_min": float(grid.min()),
+                "grid_max": float(grid.max()),
+                "pred_min": float(average.min()),
+                "pred_max": float(average.max()),
+            }
+        )
     return pd.DataFrame(rows)
 
 
 def inference_audit():
-    rows = [
-        {"feature": feature, "source": "user input", "note": ""}
-        for feature in FEATURES
-    ]
+    rows = [{"feature": feature, "source": "user input", "note": ""} for feature in FEATURES]
     rows += [
         {"feature": feature, "source": "computed", "note": formula}
         for feature, formula in DERIVED_FORMULAS.items()

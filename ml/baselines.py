@@ -112,12 +112,10 @@ PHYSICAL = {
 def representative_row(frame):
     """Phase 1 representative row: nearest the median in median/IQR space."""
     med = frame[FEATURES].median()
-    iqr = (
-        frame[FEATURES].quantile(0.75) - frame[FEATURES].quantile(0.25)
-    ).replace(0, np.nan)
+    iqr = (frame[FEATURES].quantile(0.75) - frame[FEATURES].quantile(0.25)).replace(0, np.nan)
     z = (frame[FEATURES] - med) / iqr
-    dist = (z ** 2).sum(axis=1)
-    return frame.loc[dist.idxmin(), FEATURES + [TARGET]]
+    dist = (z**2).sum(axis=1)
+    return frame.loc[dist.idxmin(), [*FEATURES, TARGET]]
 
 
 def track_bounds(lo, hi, physical):
@@ -183,10 +181,7 @@ def build_baselines(clean):
             "id": f"typical_{t}",
             "name": "Typical Vinho Verde Red" if t == "red" else "Typical Vinho Verde White",
             "source": "representative_row_post_dedupe",
-            "values": {
-                API_KEY[f]: round(float(row[f]), 6)
-                for f in FEATURES
-            },
+            "values": {API_KEY[f]: round(float(row[f]), 6) for f in FEATURES},
             "reference_quality": int(row[TARGET]),
         }
 
