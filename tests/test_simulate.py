@@ -162,6 +162,17 @@ def test_schema_error_when_the_body_is_wrong(client: TestClient) -> None:
     assert response.json()["error"]["code"] == "SCHEMA"
 
 
+def test_malformed_json_is_a_bad_request(client: TestClient) -> None:
+    response = client.post(
+        "/api/simulate",
+        content='{"wine_type": "red",',
+        headers={"content-type": "application/json"},
+    )
+
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "BAD_REQUEST"
+
+
 def test_band_surrounds_the_simulated_score(client: TestClient) -> None:
     baseline = template("white")
     features = dict(baseline)
