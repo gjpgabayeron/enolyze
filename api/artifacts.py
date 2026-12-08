@@ -54,7 +54,13 @@ class ArtifactScorer:
             raise ArtifactMissingError("joblib is required to load model.joblib.") from exc
 
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
-        return cls(joblib.load(model_path), meta)
+        artifact = joblib.load(model_path)
+        if not isinstance(artifact, dict) or "estimator" not in artifact:
+            raise ArtifactMissingError(
+                "model.joblib is not the app-ready artifact dict from spec 6.5 "
+                "(missing 'estimator')."
+            )
+        return cls(artifact["estimator"], meta)
 
     def _row(self, wine_type: str, features: Mapping[str, float]) -> list[float]:
         missing = [key for key in FEATURE_KEYS if key not in features]
