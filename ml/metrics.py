@@ -12,11 +12,9 @@ SCORING = {
 def metrics(y_true, y_pred):
     err = np.asarray(y_pred) - np.asarray(y_true)
     return {
-        "rmse": float(np.sqrt(np.mean(err ** 2))),
+        "rmse": float(np.sqrt(np.mean(err**2))),
         "mae": float(np.mean(np.abs(err))),
-        "r2": float(
-            1 - np.sum(err ** 2) / np.sum((np.asarray(y_true) - np.mean(y_true)) ** 2)
-        ),
+        "r2": float(1 - np.sum(err**2) / np.sum((np.asarray(y_true) - np.mean(y_true)) ** 2)),
     }
 
 

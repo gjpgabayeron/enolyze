@@ -5,7 +5,7 @@ log1p are treated as part of the inner search, not as post-hoc tests.
 """
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -86,21 +86,27 @@ FIVE_C_CONFIGS = {
 
 def make_tuning_pipeline(model_name):
     if model_name == "ET":
-        return Pipeline([
-            ("features", FeatureBuilder()),
-            ("model", make_extra_trees()),
-        ])
+        return Pipeline(
+            [
+                ("features", FeatureBuilder()),
+                ("model", make_extra_trees()),
+            ]
+        )
     if model_name == "XGB":
-        return Pipeline([
-            ("features", FeatureBuilder()),
-            ("model", make_xgboost()),
-        ])
+        return Pipeline(
+            [
+                ("features", FeatureBuilder()),
+                ("model", make_xgboost()),
+            ]
+        )
     if model_name == "SVR":
-        return Pipeline([
-            ("features", FeatureBuilder()),
-            ("scale", StandardScaler()),
-            ("model", SVR()),
-        ])
+        return Pipeline(
+            [
+                ("features", FeatureBuilder()),
+                ("scale", StandardScaler()),
+                ("model", SVR()),
+            ]
+        )
     raise ValueError(f"unknown model: {model_name}")
 
 
@@ -175,10 +181,12 @@ def dev_folds(folds, dev_idx):
     position = {int(idx): i for i, idx in enumerate(dev_idx)}
     converted = []
     for train_idx, test_idx in folds:
-        converted.append((
-            np.array([position[int(i)] for i in train_idx], dtype=int),
-            np.array([position[int(i)] for i in test_idx], dtype=int),
-        ))
+        converted.append(
+            (
+                np.array([position[int(i)] for i in train_idx], dtype=int),
+                np.array([position[int(i)] for i in test_idx], dtype=int),
+            )
+        )
     return converted
 
 
@@ -225,14 +233,16 @@ def nested_evaluate(
         fold_metrics = metrics(y.iloc[test_idx], prediction)
         best_params = dict(search.best_params_)
 
-        records.append({
-            "outer_fold": fold,
-            "feature_set": _selected_feature_set(best_params),
-            "log1p": _selected_log1p(best_params),
-            "inner_rmse": float(-search.best_score_),
-            "params_json": _json_params(best_params),
-            **fold_metrics,
-        })
+        records.append(
+            {
+                "outer_fold": fold,
+                "feature_set": _selected_feature_set(best_params),
+                "log1p": _selected_log1p(best_params),
+                "inner_rmse": float(-search.best_score_),
+                "params_json": _json_params(best_params),
+                **fold_metrics,
+            }
+        )
 
     fold_frame = pd.DataFrame(records)
 
@@ -274,7 +284,7 @@ def nested_evaluate(
         "mae_std": float(fold_frame["mae"].std(ddof=0)),
         "r2_mean": float(fold_frame["r2"].mean()),
         "r2_std": float(fold_frame["r2"].std(ddof=0)),
-        "n_folds": int(len(fold_frame)),
+        "n_folds": len(fold_frame),
         "feature_set_counts": fold_frame["feature_set"].value_counts().to_dict(),
         "log1p_counts": fold_frame["log1p"].value_counts().to_dict(),
     }
@@ -312,12 +322,14 @@ def evaluate_feature_sets(
             pipeline.set_params(features__log1p=log1p_fixed)
 
         result = evaluate_cv(pipeline, X_dev, y_dev, folds, n_jobs=n_jobs)
-        rows.append({
-            "model": model_name,
-            "feature_set": feature_set,
-            "log1p": log1p_fixed or "none",
-            **result,
-        })
+        rows.append(
+            {
+                "model": model_name,
+                "feature_set": feature_set,
+                "log1p": log1p_fixed or "none",
+                **result,
+            }
+        )
 
     out = pd.DataFrame(rows)
     base = out.loc[out["feature_set"] == "base", "rmse_mean"].iloc[0]
@@ -344,12 +356,14 @@ def evaluate_log1p(
             features__log1p=option,
         )
         result = evaluate_cv(pipeline, X_dev, y_dev, folds, n_jobs=n_jobs)
-        rows.append({
-            "model": model_name,
-            "feature_set": feature_set,
-            "log1p": option,
-            **result,
-        })
+        rows.append(
+            {
+                "model": model_name,
+                "feature_set": feature_set,
+                "log1p": option,
+                **result,
+            }
+        )
 
     out = pd.DataFrame(rows)
     best = out["rmse_mean"].min()
@@ -360,15 +374,17 @@ def evaluate_log1p(
 def compare_models(results):
     rows = []
     for result in results:
-        rows.append({
-            "model": result["model"],
-            "family": result["family"],
-            "feature_set": result["final_feature_set"],
-            "log1p": result["final_log1p"],
-            **result["summary"],
-            "cv25_rmse": result["cv25"]["rmse_mean"],
-            "cv25_rmse_std": result["cv25"]["rmse_std"],
-        })
+        rows.append(
+            {
+                "model": result["model"],
+                "family": result["family"],
+                "feature_set": result["final_feature_set"],
+                "log1p": result["final_log1p"],
+                **result["summary"],
+                "cv25_rmse": result["cv25"]["rmse_mean"],
+                "cv25_rmse_std": result["cv25"]["rmse_std"],
+            }
+        )
 
     out = pd.DataFrame(rows)
     out["delta_vs_best"] = out["rmse_mean"] - out["rmse_mean"].min()
@@ -418,9 +434,7 @@ def apply_parsimony(
     n_jobs=-1,
 ):
     """Retain the 5C champion when tuning does not clear the 0.01 band."""
-    selected_result = next(
-        result for result in results if result["model"] == selected_model
-    )
+    selected_result = next(result for result in results if result["model"] == selected_model)
     tuned_rmse = selected_result["summary"]["rmse_mean"]
     five_c_rmse = FIVE_C_RMSE[selected_model]
     gain = five_c_rmse - tuned_rmse
@@ -458,12 +472,14 @@ def apply_parsimony(
             "cv25": cv25,
         }
 
-    final.update({
-        "tuned_rmse": tuned_rmse,
-        "five_c_rmse": five_c_rmse,
-        "gain": gain,
-        "use_tuned": use_tuned,
-    })
+    final.update(
+        {
+            "tuned_rmse": tuned_rmse,
+            "five_c_rmse": five_c_rmse,
+            "gain": gain,
+            "use_tuned": use_tuned,
+        }
+    )
     return final
 
 
@@ -490,97 +506,107 @@ def make_experiment_rows(
     parsimony=None,
     timestamp=None,
 ):
-    stamp = timestamp or datetime.now(timezone.utc).isoformat(timespec="seconds")
+    stamp = timestamp or datetime.now(UTC).isoformat(timespec="seconds")
     rows = []
 
     def add(row):
-        rows.append({
-            "run_id": f"p6-{len(rows) + 1:03d}",
-            "timestamp": stamp,
-            **row,
-        })
+        rows.append(
+            {
+                "run_id": f"p6-{len(rows) + 1:03d}",
+                "timestamp": stamp,
+                **row,
+            }
+        )
 
     # Per-outer-fold selected configurations.
     for result in results:
         for record in result["fold_records"].itertuples(index=False):
-            add({
-                "phase": PHASE,
-                "stage": "nested_tuning",
-                "family": result["family"],
-                "variant": MODEL_LABEL[result["model"]],
-                "model": MODEL_LABEL[result["model"]],
-                "params": record.params_json,
-                "features": record.feature_set,
-                "n_folds": 1,
-                "rmse_mean": record.rmse,
-                "rmse_std": 0.0,
-                "mae_mean": record.mae,
-                "mae_std": 0.0,
-                "r2_mean": record.r2,
-                "r2_std": 0.0,
-                "delta_vs_best": np.nan,
-                "promoted": False,
-                "notes": (
-                    f"outer fold {record.outer_fold}; 5x5 nested CV; "
-                    f"inner RMSE {record.inner_rmse:.4f}; log1p={record.log1p}"
-                ),
-            })
+            add(
+                {
+                    "phase": PHASE,
+                    "stage": "nested_tuning",
+                    "family": result["family"],
+                    "variant": MODEL_LABEL[result["model"]],
+                    "model": MODEL_LABEL[result["model"]],
+                    "params": record.params_json,
+                    "features": record.feature_set,
+                    "n_folds": 1,
+                    "rmse_mean": record.rmse,
+                    "rmse_std": 0.0,
+                    "mae_mean": record.mae,
+                    "mae_std": 0.0,
+                    "r2_mean": record.r2,
+                    "r2_std": 0.0,
+                    "delta_vs_best": np.nan,
+                    "promoted": False,
+                    "notes": (
+                        f"outer fold {record.outer_fold}; 5x5 nested CV; "
+                        f"inner RMSE {record.inner_rmse:.4f}; log1p={record.log1p}"
+                    ),
+                }
+            )
 
     # Final model comparison.
     final_params = {r["model"]: r["final_params"] for r in results}
     for record in comparison.itertuples(index=False):
-        add({
-            "phase": PHASE,
-            "stage": "model_comparison",
-            "family": record.family,
-            "variant": MODEL_LABEL[record.model],
-            "model": MODEL_LABEL[record.model],
-            "params": _json_params(final_params[record.model]),
-            "features": record.feature_set,
-            "n_folds": 5,
-            "rmse_mean": record.rmse_mean,
-            "rmse_std": record.rmse_std,
-            "mae_mean": record.mae_mean,
-            "mae_std": record.mae_std,
-            "r2_mean": record.r2_mean,
-            "r2_std": record.r2_std,
-            "delta_vs_best": record.delta_vs_best,
-            "promoted": False,
-            "notes": (
-                "5x5 nested CV outer estimate; refit on full development"
-                + ("; selected family" if record.selected else "")
-            ),
-        })
+        add(
+            {
+                "phase": PHASE,
+                "stage": "model_comparison",
+                "family": record.family,
+                "variant": MODEL_LABEL[record.model],
+                "model": MODEL_LABEL[record.model],
+                "params": _json_params(final_params[record.model]),
+                "features": record.feature_set,
+                "n_folds": 5,
+                "rmse_mean": record.rmse_mean,
+                "rmse_std": record.rmse_std,
+                "mae_mean": record.mae_mean,
+                "mae_std": record.mae_std,
+                "r2_mean": record.r2_mean,
+                "r2_std": record.r2_std,
+                "delta_vs_best": record.delta_vs_best,
+                "promoted": False,
+                "notes": (
+                    "5x5 nested CV outer estimate; refit on full development"
+                    + ("; selected family" if record.selected else "")
+                ),
+            }
+        )
 
     # Final parsimony decision.
     if parsimony is not None:
-        add({
-            "phase": PHASE,
-            "stage": "parsimony_check",
-            "family": parsimony["family"],
-            "variant": f"{MODEL_LABEL[parsimony['model']]} final",
-            "model": MODEL_LABEL[parsimony["model"]],
-            "params": _json_params({
-                **parsimony["params"],
-                "features__feature_set": parsimony["feature_set"],
-                "features__log1p": parsimony["log1p"],
-            }),
-            "features": parsimony["feature_set"],
-            "n_folds": 25,
-            "rmse_mean": parsimony["cv25"]["rmse_mean"],
-            "rmse_std": parsimony["cv25"]["rmse_std"],
-            "mae_mean": parsimony["cv25"]["mae_mean"],
-            "mae_std": parsimony["cv25"]["mae_std"],
-            "r2_mean": parsimony["cv25"]["r2_mean"],
-            "r2_std": parsimony["cv25"]["r2_std"],
-            "delta_vs_best": np.nan,
-            "promoted": True,
-            "notes": (
-                f"tuned {parsimony['tuned_rmse']:.4f} vs 5C "
-                f"{parsimony['five_c_rmse']:.4f}; gain {parsimony['gain']:.4f}; "
-                f"retained {parsimony['source']}"
-            ),
-        })
+        add(
+            {
+                "phase": PHASE,
+                "stage": "parsimony_check",
+                "family": parsimony["family"],
+                "variant": f"{MODEL_LABEL[parsimony['model']]} final",
+                "model": MODEL_LABEL[parsimony["model"]],
+                "params": _json_params(
+                    {
+                        **parsimony["params"],
+                        "features__feature_set": parsimony["feature_set"],
+                        "features__log1p": parsimony["log1p"],
+                    }
+                ),
+                "features": parsimony["feature_set"],
+                "n_folds": 25,
+                "rmse_mean": parsimony["cv25"]["rmse_mean"],
+                "rmse_std": parsimony["cv25"]["rmse_std"],
+                "mae_mean": parsimony["cv25"]["mae_mean"],
+                "mae_std": parsimony["cv25"]["mae_std"],
+                "r2_mean": parsimony["cv25"]["r2_mean"],
+                "r2_std": parsimony["cv25"]["r2_std"],
+                "delta_vs_best": np.nan,
+                "promoted": True,
+                "notes": (
+                    f"tuned {parsimony['tuned_rmse']:.4f} vs 5C "
+                    f"{parsimony['five_c_rmse']:.4f}; gain {parsimony['gain']:.4f}; "
+                    f"retained {parsimony['source']}"
+                ),
+            }
+        )
 
     # Fixed-config feature-set effects.
     for record in feature_effects.itertuples(index=False):
@@ -591,25 +617,27 @@ def make_experiment_rows(
         }
         logged["features__feature_set"] = record.feature_set
         logged["features__log1p"] = record.log1p
-        add({
-            "phase": PHASE,
-            "stage": "feature_test",
-            "family": MODEL_FAMILY[record.model],
-            "variant": f"{MODEL_LABEL[record.model]} feature set",
-            "model": MODEL_LABEL[record.model],
-            "params": _json_params(logged),
-            "features": record.feature_set,
-            "n_folds": 25,
-            "rmse_mean": record.rmse_mean,
-            "rmse_std": record.rmse_std,
-            "mae_mean": record.mae_mean,
-            "mae_std": record.mae_std,
-            "r2_mean": record.r2_mean,
-            "r2_std": record.r2_std,
-            "delta_vs_best": record.delta_vs_base,
-            "promoted": False,
-            "notes": "fixed tuned config; 25 development folds; delta vs base",
-        })
+        add(
+            {
+                "phase": PHASE,
+                "stage": "feature_test",
+                "family": MODEL_FAMILY[record.model],
+                "variant": f"{MODEL_LABEL[record.model]} feature set",
+                "model": MODEL_LABEL[record.model],
+                "params": _json_params(logged),
+                "features": record.feature_set,
+                "n_folds": 25,
+                "rmse_mean": record.rmse_mean,
+                "rmse_std": record.rmse_std,
+                "mae_mean": record.mae_mean,
+                "mae_std": record.mae_std,
+                "r2_mean": record.r2_mean,
+                "r2_std": record.r2_std,
+                "delta_vs_best": record.delta_vs_base,
+                "promoted": False,
+                "notes": "fixed tuned config; 25 development folds; delta vs base",
+            }
+        )
 
     # SVR log1p comparison.
     for record in log1p_results.itertuples(index=False):
@@ -620,24 +648,26 @@ def make_experiment_rows(
         }
         logged["features__feature_set"] = record.feature_set
         logged["features__log1p"] = record.log1p
-        add({
-            "phase": PHASE,
-            "stage": "feature_test",
-            "family": MODEL_FAMILY[record.model],
-            "variant": "SVR log1p",
-            "model": MODEL_LABEL[record.model],
-            "params": _json_params(logged),
-            "features": record.feature_set,
-            "n_folds": 25,
-            "rmse_mean": record.rmse_mean,
-            "rmse_std": record.rmse_std,
-            "mae_mean": record.mae_mean,
-            "mae_std": record.mae_std,
-            "r2_mean": record.r2_mean,
-            "r2_std": record.r2_std,
-            "delta_vs_best": record.delta_vs_best,
-            "promoted": False,
-            "notes": "SVR log1p test; fixed tuned config; 25 development folds",
-        })
+        add(
+            {
+                "phase": PHASE,
+                "stage": "feature_test",
+                "family": MODEL_FAMILY[record.model],
+                "variant": "SVR log1p",
+                "model": MODEL_LABEL[record.model],
+                "params": _json_params(logged),
+                "features": record.feature_set,
+                "n_folds": 25,
+                "rmse_mean": record.rmse_mean,
+                "rmse_std": record.rmse_std,
+                "mae_mean": record.mae_mean,
+                "mae_std": record.mae_std,
+                "r2_mean": record.r2_mean,
+                "r2_std": record.r2_std,
+                "delta_vs_best": record.delta_vs_best,
+                "promoted": False,
+                "notes": "SVR log1p test; fixed tuned config; 25 development folds",
+            }
+        )
 
     return pd.DataFrame(rows, columns=EXPERIMENT_COLUMNS)

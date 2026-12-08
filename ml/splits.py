@@ -21,7 +21,7 @@ def quality_band(quality):
 
 
 def strata(df):
-    """Stratification key: wine type × coarse quality band."""
+    """Stratification key: wine type x coarse quality band."""
     return (df[TYPE] + "_" + quality_band(df[TARGET])).to_numpy()
 
 
@@ -56,25 +56,18 @@ def split_summary(df, dev_idx, hold_idx, folds):
     dev = df.iloc[dev_idx]
     hold = df.iloc[hold_idx]
     return {
-        "total_rows": int(len(df)),
-        "development_rows": int(len(dev)),
-        "holdout_rows": int(len(hold)),
-        "development_by_type": {
-            t: int((dev[TYPE] == t).sum()) for t in ["red", "white"]
-        },
-        "holdout_by_type": {
-            t: int((hold[TYPE] == t).sum()) for t in ["red", "white"]
-        },
-        "n_folds": int(len(folds)),
-        "fold_test_sizes": [int(len(test)) for _, test in folds],
+        "total_rows": len(df),
+        "development_rows": len(dev),
+        "holdout_rows": len(hold),
+        "development_by_type": {t: int((dev[TYPE] == t).sum()) for t in ["red", "white"]},
+        "holdout_by_type": {t: int((hold[TYPE] == t).sum()) for t in ["red", "white"]},
+        "n_folds": len(folds),
+        "fold_test_sizes": [len(test) for _, test in folds],
     }
 
 
 def fold_hash(folds):
     """Deterministic hash of the fold indices."""
-    payload = [
-        [list(map(int, train)), list(map(int, test))]
-        for train, test in folds
-    ]
+    payload = [[list(map(int, train)), list(map(int, test))] for train, test in folds]
     text = json.dumps(payload, separators=(",", ":"))
     return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
