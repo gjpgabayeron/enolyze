@@ -58,10 +58,13 @@ export function HomePage() {
         </nav>
       </header>
 
-      <main className="relative flex min-h-[calc(100dvh-3.5rem)] flex-col justify-center px-6 sm:px-16">
+      <main className="relative flex min-h-[calc(100dvh-3.5rem)] flex-col px-6 py-6 sm:px-16 sm:py-8">
         <h1 className="sr-only">Enolyzer — a wine-chemistry sandbox</h1>
 
-        <div className="relative flex flex-col items-start gap-8 xl:gap-16">
+        {/* `my-auto` centres the block when the viewport is tall enough and lets it
+            scroll from the top when it is not; `justify-center` would push the
+            eyebrow above the scroll area on short, wide screens. */}
+        <div className="relative my-auto flex flex-col items-start gap-6 sm:gap-8 xl:gap-16">
           <div className="flex w-full flex-col gap-4">
             <p className="font-cal text-lg leading-none tracking-[-0.02em] sm:text-2xl">
               A WINE-CHEMISTRY SANDBOX
@@ -82,9 +85,9 @@ export function HomePage() {
               so it cannot cover the CTA or the eyebrow. */}
           <div
             aria-hidden
-            className="pointer-events-none flex h-[44vh] w-full items-center justify-center xl:hidden"
+            className="hero-bottle-block pointer-events-none flex w-full items-center justify-center xl:hidden"
           >
-            <img src={wineBottle} alt="" className="h-[40vh] w-auto rotate-45" />
+            <img src={wineBottle} alt="" className="hero-bottle-inline w-auto rotate-45" />
           </div>
 
           <div className="flex w-full justify-end">

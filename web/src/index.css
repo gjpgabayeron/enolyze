@@ -70,6 +70,29 @@ body {
   height: min(97vh, calc(97vw - 524px));
 }
 
+/* Below `xl` the bottle is part of the flow instead of the background layer.
+   44vh reads as "poster" on a phone held upright; on a 390px-tall landscape
+   viewport it pushes the CTA off the first screen, so the short-viewport case
+   compresses both the slot and the bottle inside it. */
+.hero-bottle-block {
+  height: 44vh;
+}
+
+.hero-bottle-inline {
+  height: 40vh;
+}
+
+@media (max-height: 640px) {
+  .hero-bottle-block {
+    height: 26vh;
+    min-height: 6rem;
+  }
+
+  .hero-bottle-inline {
+    height: 24vh;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .home-page * {
     transition-duration: 0ms !important;

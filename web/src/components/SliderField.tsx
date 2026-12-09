@@ -29,7 +29,7 @@ export function SliderField({ feature, range, value, baseline, onChange }: Props
   if (!feature.modeled) {
     return (
       <div className="py-1" title="Reported, not modeled — does not affect the score.">
-        <div className="flex items-baseline justify-between text-sm">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
           <span className="font-medium text-stone-500">{feature.label}</span>
           <span className="tabular-nums text-stone-500">
             {formatFeature(value, feature.decimals)}{' '}
@@ -45,9 +45,9 @@ export function SliderField({ feature, range, value, baseline, onChange }: Props
 
   return (
     <div className="py-1">
-      <label htmlFor={id} className="flex items-baseline justify-between text-sm">
-        <span className="font-medium">{feature.label}</span>
-        <span className="tabular-nums text-stone-700">
+      <label htmlFor={id} className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+        <span className="min-w-0 font-medium">{feature.label}</span>
+        <span className="shrink-0 tabular-nums text-stone-700">
           {formatFeature(value, feature.decimals)}{' '}
           <span className="text-xs text-stone-500">{formatUnit(feature.unit)}</span>
         </span>
@@ -68,7 +68,7 @@ export function SliderField({ feature, range, value, baseline, onChange }: Props
         onChange={(event) => onChange(feature.key, Number(event.target.value))}
       />
 
-      <div className="mt-1 flex justify-between text-[11px] text-stone-500">
+      <div className="mt-1 flex justify-between gap-2 text-[11px] text-stone-500">
         <span>{formatFeature(range.min, feature.decimals)}</span>
         <span>
           {changed ? `baseline ${formatFeature(baseline, feature.decimals)}` : 'typical range'}

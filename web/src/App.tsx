@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { getBaselines, getHealth } from './api/client';
 import { AboutModel } from './components/AboutModel';
+import { MobileScoreBar } from './components/MobileScoreBar';
 import { ScorePanel } from './components/ScorePanel';
 import { SliderField } from './components/SliderField';
 import { WineTypeToggle } from './components/WineTypeToggle';
@@ -73,7 +74,7 @@ export default function App() {
       <main className="mx-auto max-w-xl px-4 py-16">
         <h1 className="text-lg font-semibold">Enolyze could not start</h1>
         <p className="mt-2 text-sm text-stone-600">{loadError}</p>
-        <p className="mt-4 rounded-lg bg-stone-100 px-3 py-2 font-mono text-xs text-stone-700">
+        <p className="mt-4 overflow-x-auto rounded-lg bg-stone-100 px-3 py-2 font-mono text-xs text-stone-700">
           uv run uvicorn api.main:app --reload
         </p>
       </main>
@@ -91,8 +92,8 @@ export default function App() {
   return (
     <div className="min-h-dvh">
       <header className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-3 sm:px-4">
+          <div className="min-w-0">
             <h1 className="text-lg font-semibold tracking-tight">
               <a
                 href="?"
@@ -104,7 +105,7 @@ export default function App() {
             </h1>
             <p className="text-xs text-stone-500">Wine chemistry what-if simulator</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             {health?.mock && (
               <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-900">
                 mock model
@@ -115,8 +116,10 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <section className="rounded-xl border border-stone-200 bg-white p-4">
+      <main className="mx-auto grid max-w-6xl grid-cols-1 gap-4 px-3 py-4 sm:gap-6 sm:px-4 sm:py-6 md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_22.5rem]">
+        <MobileScoreBar result={result} pending={pending} error={simulationError} />
+
+        <section className="min-w-0 rounded-xl border border-stone-200 bg-white p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold">Baseline</h2>
@@ -163,13 +166,13 @@ export default function App() {
           </div>
         </section>
 
-        <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
+        <div className="min-w-0 space-y-4 md:sticky md:top-4 md:self-start">
           <ScorePanel result={result} labels={labels} pending={pending} error={simulationError} />
           <AboutModel meta={meta} health={health} />
         </div>
       </main>
 
-      <footer className="mx-auto max-w-6xl px-4 pb-8 text-xs text-stone-500">
+      <footer className="mx-auto max-w-6xl px-3 pb-8 text-xs text-stone-500 sm:px-4">
         Patterns in observational lab data, not causal effects. Not a replacement for bench trials.
       </footer>
     </div>

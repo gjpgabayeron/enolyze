@@ -25,15 +25,15 @@ export function AboutModel({ meta, health }: Props) {
     <details
       id="about"
       ref={detailsRef}
-      className="rounded-xl border border-stone-200 bg-white p-4 text-sm"
+      className="scroll-mt-20 rounded-xl border border-stone-200 bg-white p-4 text-sm md:scroll-mt-4"
     >
       <summary className="cursor-pointer font-semibold">About the model</summary>
 
-      <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-xs">
+      <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-xs sm:gap-x-6">
         <dt className="text-stone-500">Variant</dt>
-        <dd className="font-mono">{variant}</dd>
+        <dd className="break-words font-mono">{variant}</dd>
         <dt className="text-stone-500">Model version</dt>
-        <dd className="font-mono">{model_version}</dd>
+        <dd className="break-words font-mono">{model_version}</dd>
         <dt className="text-stone-500">RMSE / MAE</dt>
         <dd className="tabular-nums">
           {metrics.rmse.toFixed(2)} / {metrics.mae.toFixed(2)}
@@ -45,7 +45,7 @@ export function AboutModel({ meta, health }: Props) {
         <dt className="text-stone-500">Held-out rows</dt>
         <dd className="tabular-nums">{metrics.n_test}</dd>
         <dt className="text-stone-500">Dataset</dt>
-        <dd>
+        <dd className="break-words">
           {dataset.name} — {dataset.source} ({dataset.license}, {dataset.n_rows_raw} raw rows)
         </dd>
       </dl>

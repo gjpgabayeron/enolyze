@@ -1,5 +1,6 @@
 import type { SimulateResponse } from '../types';
 import { formatScore, formatSigned } from '../lib/format';
+import { deltaTone } from '../lib/tone';
 
 type Props = {
   result: SimulateResponse | null;
@@ -50,11 +51,7 @@ export function ScorePanel({ result, labels, pending, error }: Props) {
         <span
           className={[
             'rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
-            result.delta > 0
-              ? 'bg-teal-100 text-teal-900'
-              : result.delta < 0
-                ? 'bg-rose-100 text-rose-900'
-                : 'bg-stone-100 text-stone-600',
+            deltaTone(result.delta),
           ].join(' ')}
         >
           {formatSigned(result.delta)}
