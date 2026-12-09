@@ -1,0 +1,115 @@
+import appIcon from '../assets/home/app-icon.svg';
+import arrowRight from '../assets/home/arrow-right.svg';
+import paperTexture from '../assets/home/paper-texture.png';
+import wineBottle from '../assets/home/wine-bottle.svg';
+import wordmark from '../assets/home/wordmark.svg';
+import wordmarkOutline from '../assets/home/wordmark-outline.svg';
+
+const REPOSITORY_URL = 'https://github.com/gjpgabayeron/enolyze';
+const SIMULATOR_URL = '?view=simulator';
+
+/**
+ * Landing page (Figma: `Homepage`, node 1730:8693).
+ *
+ * The composition is deliberately layered: the solid wordmark sits on the paper,
+ * the bottle is drawn over it, and the outline copy of the wordmark is drawn over
+ * the bottle. Those three layers must stay in this order.
+ */
+export function HomePage() {
+  return (
+    <div className="home-page relative min-h-dvh overflow-x-hidden bg-white text-black">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-10"
+        style={{
+          backgroundImage: `url(${paperTexture})`,
+          backgroundSize: '1024px 1024px',
+          backgroundRepeat: 'repeat',
+        }}
+      />
+
+      <header className="relative z-50 flex h-14 items-center justify-between px-6 sm:px-16">
+        <a
+          href="?"
+          aria-label="Enolyzer home"
+          className="block size-8 rounded-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+        >
+          <img src={appIcon} alt="" className="block size-8" />
+        </a>
+
+        <nav
+          aria-label="Primary"
+          className="flex items-center gap-4 font-cal text-sm tracking-[-0.02em] sm:text-base"
+        >
+          <a
+            href={`${SIMULATOR_URL}#about`}
+            className="transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+          >
+            ABOUT
+          </a>
+          <a
+            href={REPOSITORY_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+          >
+            GITHUB
+          </a>
+        </nav>
+      </header>
+
+      <main className="relative flex min-h-[calc(100dvh-3.5rem)] flex-col justify-center px-6 sm:px-16">
+        <h1 className="sr-only">Enolyzer — a wine-chemistry sandbox</h1>
+
+        <div className="relative flex flex-col items-start gap-8 xl:gap-16">
+          <div className="flex w-full flex-col gap-4">
+            <p className="font-cal text-lg leading-none tracking-[-0.02em] sm:text-2xl">
+              A WINE-CHEMISTRY SANDBOX
+            </p>
+
+            <div className="relative w-full">
+              <img src={wordmark} alt="" aria-hidden className="block w-full" />
+              <img
+                src={wordmarkOutline}
+                alt=""
+                aria-hidden
+                className="pointer-events-none absolute inset-0 z-30 hidden w-full xl:block"
+              />
+            </div>
+          </div>
+
+          {/* Below `xl` the bottle leaves the absolute layer and sits in the flow,
+              so it cannot cover the CTA or the eyebrow. */}
+          <div
+            aria-hidden
+            className="pointer-events-none flex h-[44vh] w-full items-center justify-center xl:hidden"
+          >
+            <img src={wineBottle} alt="" className="h-[40vh] w-auto rotate-45" />
+          </div>
+
+          <div className="flex w-full justify-end">
+            <a
+              href={SIMULATOR_URL}
+              className="group inline-flex items-center justify-center gap-2.5 border-4 border-burgundy px-4 py-2 font-cal text-xl leading-none tracking-[-0.02em] text-burgundy transition-colors hover:bg-burgundy hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy sm:text-2xl"
+            >
+              START ENOLYZING
+              <img
+                src={arrowRight}
+                alt=""
+                aria-hidden
+                className="size-6 transition group-hover:brightness-0 group-hover:invert"
+              />
+            </a>
+          </div>
+        </div>
+
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-20 hidden items-center justify-center xl:flex"
+        >
+          <img src={wineBottle} alt="" className="hero-bottle w-auto rotate-45" />
+        </div>
+      </main>
+    </div>
+  );
+}

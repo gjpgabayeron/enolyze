@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+
 import type { BaselinesResponse, HealthResponse } from '../types';
 
 type Props = {
@@ -7,9 +9,24 @@ type Props = {
 
 export function AboutModel({ meta, health }: Props) {
   const { metrics, dataset, variant, model_version } = meta.meta;
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+
+  // The landing page links here with `#about`; open the panel and bring it into
+  // view so the nav destination is useful rather than just a scroll target.
+  useEffect(() => {
+    if (window.location.hash !== '#about') return;
+    const details = detailsRef.current;
+    if (!details) return;
+    details.open = true;
+    details.scrollIntoView({ block: 'start' });
+  }, []);
 
   return (
-    <details className="rounded-xl border border-stone-200 bg-white p-4 text-sm">
+    <details
+      id="about"
+      ref={detailsRef}
+      className="rounded-xl border border-stone-200 bg-white p-4 text-sm"
+    >
       <summary className="cursor-pointer font-semibold">About the model</summary>
 
       <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-xs">

@@ -93,7 +93,15 @@ export default function App() {
       <header className="border-b border-stone-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div>
-            <h1 className="text-lg font-semibold tracking-tight">Enolyze</h1>
+            <h1 className="text-lg font-semibold tracking-tight">
+              <a
+                href="?"
+                title="Back to the Enolyzer home page"
+                className="transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-900"
+              >
+                Enolyze
+              </a>
+            </h1>
             <p className="text-xs text-stone-500">Wine chemistry what-if simulator</p>
           </div>
           <div className="flex items-center gap-3">

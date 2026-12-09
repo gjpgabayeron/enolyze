@@ -1,5 +1,12 @@
 @import 'tailwindcss';
 
+/* Brand tokens from the Figma brand kit. Burgundy is identity + action only:
+   the wordmark rule, the primary buttons, focus rings, and the slider thumb. */
+@theme {
+  --color-burgundy: #800020;
+  --font-cal: 'Cal Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
 html {
   font-family:
     ui-sans-serif,
@@ -54,4 +61,17 @@ body {
 .slider:focus-visible {
   outline: 2px solid #0f766e;
   outline-offset: 4px;
+}
+
+/* The landing hero scales the bottle with the viewport. The linear cap keeps the
+   rotated bounding box clear of the right-aligned CTA from 1280px up, and lands
+   on the Figma's 872px bottle height at 1440px. */
+.hero-bottle {
+  height: min(97vh, calc(97vw - 524px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page * {
+    transition-duration: 0ms !important;
+  }
 }
