@@ -12,16 +12,19 @@ type Props = {
 export function ScorePanel({ result, labels, pending, error }: Props) {
   if (error) {
     return (
-      <section role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm">
-        <h2 className="font-semibold text-red-900">Could not update the score</h2>
-        <p className="mt-1 text-red-800">{error}</p>
+      <section
+        role="alert"
+        className="rounded-lg border border-rose-300 bg-rose-50 p-4 text-[13px] leading-5"
+      >
+        <h2 className="font-display font-bold text-rose-900">Could not update the score</h2>
+        <p className="mt-1 text-rose-800">{error}</p>
       </section>
     );
   }
 
   if (!result) {
     return (
-      <section className="rounded-xl border border-stone-200 bg-white p-4 text-sm text-stone-500">
+      <section className="rounded-lg border border-ink/10 bg-white/85 p-4 text-[13px] leading-5 text-ink-soft">
         Calculating the baseline score…
       </section>
     );
@@ -31,70 +34,73 @@ export function ScorePanel({ result, labels, pending, error }: Props) {
   const maxAbs = Math.max(0.01, ...result.contributions.map((item) => Math.abs(item.contribution)));
 
   return (
-    <section
-      aria-live="polite"
-      className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm"
-    >
-      <header className="flex items-center justify-between">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+    <section aria-live="polite" className="rounded-lg border border-ink/10 bg-white/85 p-4">
+      <header className="flex items-center justify-between gap-3">
+        <h2 className="text-[11px] font-medium uppercase tracking-[0.88px] text-ink-soft">
           Expected score
         </h2>
-        <span className={pending ? 'text-xs text-teal-700' : 'text-xs text-stone-400'}>
+        <span
+          className={
+            pending
+              ? 'text-[11px] font-medium uppercase tracking-[0.88px] text-[#15803d]'
+              : 'text-[11px] font-medium uppercase tracking-[0.88px] text-ink-soft/70'
+          }
+        >
           {pending ? 'updating…' : 'settled'}
         </span>
       </header>
 
-      <div className="mt-2 flex items-baseline gap-3">
-        <span className="text-4xl font-semibold tabular-nums">
+      <div className="mt-1 flex items-baseline gap-3">
+        <span className="font-display text-4xl font-bold tabular-nums">
           {formatScore(result.simulated_score)}
         </span>
         <span
           className={[
-            'rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums',
+            'rounded-[2px] px-2 py-0.5 text-[13px] font-medium tabular-nums',
             deltaTone(result.delta),
           ].join(' ')}
         >
           {formatSigned(result.delta)}
         </span>
       </div>
-      <p className="mt-1 text-xs text-stone-500">
+      <p className="mt-1 text-[13px] leading-5 text-ink-soft">
         from {formatScore(result.baseline_score)} at baseline
       </p>
 
-      <p className="mt-2 text-xs text-stone-600">
+      <p className="mt-3 text-[13px] leading-5 text-ink-soft">
         Expected quality score (model estimate) — not a measurement.
       </p>
-      <p className="mt-1 text-xs text-stone-600">
+      <p className="mt-1 text-[13px] leading-5 text-ink-soft">
         Typical model error ±{formatScore(result.uncertainty.band_90)} (90%):{' '}
         {formatScore(result.uncertainty.low)}–{formatScore(result.uncertainty.high)}. Typical model
         error, not a confidence interval for this wine.
       </p>
 
       {withinNoise && (
-        <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+        <p className="mt-3 rounded-[2px] bg-[#f59e0b]/15 px-3 py-2 text-[13px] leading-5 text-[#7c4a03]">
           This change is within typical model error — treat it as directional only.
         </p>
       )}
 
       {result.contributions.length > 0 && (
         <div className="mt-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+          <h3 className="text-[11px] font-medium uppercase tracking-[0.88px] text-ink-soft">
             What moved the score
           </h3>
           <ul className="mt-2 space-y-2">
             {result.contributions.map((item) => (
               <li key={item.feature}>
-                <div className="flex items-baseline justify-between gap-3 text-xs">
+                <div className="flex items-baseline justify-between gap-3 text-[13px] leading-5">
                   <span>{labels[item.feature] ?? item.feature}</span>
-                  <span className="tabular-nums text-stone-600">
+                  <span className="tabular-nums text-ink-soft">
                     {formatSigned(item.contribution, 2)}
                   </span>
                 </div>
-                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-stone-100">
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink/10">
                   <div
                     className={[
                       'h-full rounded-full',
-                      item.contribution >= 0 ? 'bg-teal-600' : 'bg-rose-500',
+                      item.contribution >= 0 ? 'bg-[#15803d]' : 'bg-burgundy',
                     ].join(' ')}
                     style={{ width: `${(Math.abs(item.contribution) / maxAbs) * 100}%` }}
                   />
@@ -104,7 +110,7 @@ export function ScorePanel({ result, labels, pending, error }: Props) {
           </ul>
 
           {Math.abs(result.interaction_residual) > 0.05 && (
-            <p className="mt-2 text-xs text-stone-500">
+            <p className="mt-2 text-[11px] leading-4 text-ink-soft">
               Other / interactions: {formatSigned(result.interaction_residual, 2)}
             </p>
           )}
@@ -113,7 +119,7 @@ export function ScorePanel({ result, labels, pending, error }: Props) {
 
       {result.warnings.length > 0 && (
         <div className="mt-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+          <h3 className="text-[11px] font-medium uppercase tracking-[0.88px] text-ink-soft">
             Realism notes
           </h3>
           <ul className="mt-2 space-y-1">
@@ -121,10 +127,10 @@ export function ScorePanel({ result, labels, pending, error }: Props) {
               <li
                 key={warning.code}
                 className={[
-                  'rounded-lg px-3 py-2 text-xs',
+                  'rounded-[2px] px-3 py-2 text-[11px] leading-4',
                   warning.severity === 'warn'
-                    ? 'bg-amber-50 text-amber-900'
-                    : 'bg-stone-100 text-stone-700',
+                    ? 'bg-[#f59e0b]/15 text-[#7c4a03]'
+                    : 'bg-ink/5 text-ink-soft',
                 ].join(' ')}
               >
                 {warning.message}
@@ -138,7 +144,7 @@ export function ScorePanel({ result, labels, pending, error }: Props) {
         type="button"
         disabled
         title="Not implemented yet — spec §8.5"
-        className="mt-4 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm font-medium text-stone-400"
+        className="mt-4 w-full rounded-[2px] border border-ink/15 px-3 py-2 text-[13px] font-medium text-ink-soft/60"
       >
         Export formulation note
       </button>

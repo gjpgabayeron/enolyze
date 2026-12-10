@@ -32,6 +32,12 @@ importers:
       '@fontsource/cal-sans':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource/ibm-plex-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/nunito-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -161,6 +167,12 @@ packages:
 
   '@fontsource/cal-sans@5.3.1':
     resolution: {integrity: sha512-eJQH45M9vbROIp5PhByo4N6WBQDmmTYfPQZNUTv+W5C5HbShM4BT+nUkld1wiyt3NRiUe4xKemG0WBImh+4ZYg==}
+
+  '@fontsource/ibm-plex-sans@5.3.1':
+    resolution: {integrity: sha512-hoPG0UApEs3Ih291ylTaf0nRsX8XJOC6xixDJrjyycEUtsNaEG7u4d2YSljBtxfeMtyBJYITGZXq2ssa1J4nQA==}
+
+  '@fontsource/nunito-sans@5.3.1':
+    resolution: {integrity: sha512-DYKA73P1FIQAJ38WMZc/5rKpmFd6DFFaSmTs40e98ksf3EaGoyAX7ATLWmmmA4SCKsi7aP0GPGuuaQJtAuoMHg==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -1057,6 +1069,10 @@ snapshots:
   '@conventional-changelog/template@1.4.1': {}
 
   '@fontsource/cal-sans@5.3.1': {}
+
+  '@fontsource/ibm-plex-sans@5.3.1': {}
+
+  '@fontsource/nunito-sans@5.3.1': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:

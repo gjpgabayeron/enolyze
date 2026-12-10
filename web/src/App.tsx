@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
+import appIcon from './assets/home/app-icon.svg';
+import paperTexture from './assets/home/paper-texture.png';
 import { getBaselines, getHealth } from './api/client';
 import { AboutModel } from './components/AboutModel';
 import { MobileScoreBar } from './components/MobileScoreBar';
@@ -14,6 +16,8 @@ import type {
   HealthResponse,
   WineType,
 } from './types';
+
+const REPOSITORY_URL = 'https://github.com/gjpgabayeron/enolyze';
 
 export default function App() {
   const [wineType, setWineType] = useState<WineType>('red');
@@ -72,9 +76,9 @@ export default function App() {
   if (loadError) {
     return (
       <main className="mx-auto max-w-xl px-4 py-16">
-        <h1 className="text-lg font-semibold">Enolyze could not start</h1>
-        <p className="mt-2 text-sm text-stone-600">{loadError}</p>
-        <p className="mt-4 overflow-x-auto rounded-lg bg-stone-100 px-3 py-2 font-mono text-xs text-stone-700">
+        <h1 className="font-display text-xl font-bold">Enolyze could not start</h1>
+        <p className="mt-2 text-[13px] leading-5 text-ink-soft">{loadError}</p>
+        <p className="mt-4 overflow-x-auto rounded-lg bg-ink/5 px-3 py-2 font-mono text-xs text-ink">
           uv run uvicorn api.main:app --reload
         </p>
       </main>
@@ -83,67 +87,90 @@ export default function App() {
 
   if (!meta || !baseline || !values) {
     return (
-      <main className="px-4 py-16 text-center text-sm text-stone-500">Loading the model…</main>
+      <main className="px-4 py-16 text-center text-[13px] text-ink-soft">Loading the model…</main>
     );
   }
 
   const template = meta.baselines[wineType];
 
   return (
-    <div className="min-h-dvh">
-      <header className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-3 sm:px-4">
-          <div className="min-w-0">
-            <h1 className="text-lg font-semibold tracking-tight">
-              <a
-                href="?"
-                title="Back to the Enolyzer home page"
-                className="transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-900"
-              >
-                Enolyze
-              </a>
-            </h1>
-            <p className="text-xs text-stone-500">Wine chemistry what-if simulator</p>
-          </div>
-          <div className="flex items-center gap-2 sm:gap-3">
+    <div className="sandbox-page relative min-h-dvh bg-white text-ink">
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-0 opacity-10"
+        style={{
+          backgroundImage: `url(${paperTexture})`,
+          backgroundSize: '1024px 1024px',
+          backgroundRepeat: 'repeat',
+        }}
+      />
+
+      <header className="relative z-30">
+        <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-4 px-4 sm:gap-8 sm:px-8 lg:px-16">
+          <a
+            href="?"
+            aria-label="Enolyzer home"
+            className="block size-8 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+          >
+            <img src={appIcon} alt="" className="block size-8" />
+          </a>
+
+          <nav
+            aria-label="Primary"
+            className="flex items-center gap-4 font-cal text-base tracking-[-0.02em]"
+          >
+            <a
+              href="#about"
+              className="transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+            >
+              ABOUT
+            </a>
+            <a
+              href={REPOSITORY_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+            >
+              GITHUB
+            </a>
+          </nav>
+
+          <div className="ml-auto flex items-center gap-3">
             {health?.mock && (
-              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-900">
+              <span className="whitespace-nowrap rounded-[2px] bg-burgundy/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.88px] text-burgundy">
                 mock model
               </span>
             )}
-            <WineTypeToggle value={wineType} onChange={setWineType} />
           </div>
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-6xl grid-cols-1 gap-4 px-3 py-4 sm:gap-6 sm:px-4 sm:py-6 md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_22.5rem]">
+      <main className="relative z-10 mx-auto grid max-w-[1600px] grid-cols-1 gap-6 px-4 pb-8 pt-4 sm:gap-8 sm:px-8 sm:pt-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-12 lg:px-16 lg:pt-8">
         <MobileScoreBar result={result} pending={pending} error={simulationError} />
 
-        <section className="min-w-0 rounded-xl border border-stone-200 bg-white p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-sm font-semibold">Baseline</h2>
-              <p className="text-xs text-stone-500">
-                {template?.name ?? 'Typical wine'} — adjust any parameter and watch the estimate
-                move.
-              </p>
-            </div>
+        <section aria-label="Parameters" className="min-w-0">
+          <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-ink/10 pb-3">
+            <WineTypeToggle value={wineType} onChange={setWineType} />
+            <p className="min-w-0 flex-1 text-[13px] leading-5 text-ink-soft">
+              <span className="font-medium text-ink">{template?.name ?? 'Typical wine'}</span> —
+              adjust any parameter and watch the estimate move.
+            </p>
             <button
               type="button"
               onClick={() => setValues({ ...baseline })}
-              className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-medium hover:bg-stone-50"
+              className="ml-auto rounded-[2px] border border-ink/20 px-3 py-1.5 text-[13px] font-medium text-ink transition-colors hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy"
             >
               Reset to baseline
             </button>
           </div>
 
-          <div className="mt-4 space-y-6">
+          <div className="flex flex-col gap-8">
             {groups.map((group) => (
-              <fieldset key={group.group}>
-                <legend className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+              <fieldset key={group.group} className="flex flex-col gap-4">
+                <legend className="font-display text-xl font-bold leading-[26px] capitalize">
                   {group.group}
                 </legend>
-                <div className="divide-y divide-stone-100">
+                <div className="flex flex-col gap-2">
                   {group.features.map((feature) => {
                     const range = feature.ranges[wineType];
                     if (!range) return null;
@@ -166,13 +193,13 @@ export default function App() {
           </div>
         </section>
 
-        <div className="min-w-0 space-y-4 md:sticky md:top-4 md:self-start">
+        <aside className="min-w-0 space-y-4 lg:sticky lg:top-8 lg:self-start">
           <ScorePanel result={result} labels={labels} pending={pending} error={simulationError} />
           <AboutModel meta={meta} health={health} />
-        </div>
+        </aside>
       </main>
 
-      <footer className="mx-auto max-w-6xl px-3 pb-8 text-xs text-stone-500 sm:px-4">
+      <footer className="relative z-10 mx-auto max-w-[1600px] px-4 pb-8 text-[11px] leading-4 text-ink-soft sm:px-8 lg:px-16">
         Patterns in observational lab data, not causal effects. Not a replacement for bench trials.
       </footer>
     </div>

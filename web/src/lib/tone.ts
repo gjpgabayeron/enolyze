@@ -4,7 +4,7 @@
  * Colour is never the only signal: both call sites also print the signed number.
  */
 export function deltaTone(delta: number): string {
-  if (delta > 0) return 'bg-teal-100 text-teal-900';
-  if (delta < 0) return 'bg-rose-100 text-rose-900';
-  return 'bg-stone-100 text-stone-600';
+  if (delta > 0) return 'bg-[#15803d]/15 text-[#0f5c2c]';
+  if (delta < 0) return 'bg-burgundy/10 text-burgundy';
+  return 'bg-ink/5 text-ink-soft';
 }
