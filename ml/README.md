@@ -19,10 +19,10 @@ log1p = none
 
 ## Reported performance
 
-| Evaluation | RMSE | MAE | R² |
-|---|---:|---:|---:|
-| 25-fold development CV | 0.6880 ± 0.0100 | 0.5252 | 0.3919 |
-| Holdout (1,064 rows) | **0.6646** | **0.5112** | **0.4151** |
+| Evaluation             |            RMSE |        MAE |         R² |
+| ---------------------- | --------------: | ---------: | ---------: |
+| 25-fold development CV | 0.6880 ± 0.0100 |     0.5252 |     0.3919 |
+| Holdout (1,064 rows)   |      **0.6646** | **0.5112** | **0.4151** |
 
 Holdout bias: +0.0011.
 
@@ -53,6 +53,22 @@ artifacts/baselines.json
     "sklearn_version": "1.9.1",
 }
 ```
+
+## Baseline selection
+
+The baseline wines in `baselines.json` are real, deduplicated rows chosen so
+that one-feature slider changes are balanced: roughly half fall below the
+baseline's predicted score. The rule is type-agnostic and runs during export:
+
+```text
+candidates = real rows of the wine type
+eligible   = predicted score in [5.8, 6.2], all 11 features within p05-p95
+score      = |below_p05p95 - 0.5| + 0.3 * |below_minmax - 0.5|
+select     = lowest score
+```
+
+The per-type results are stored in `baselines.json` under
+`meta.baseline_selection`. The implementation is `ml/baseline_selection.py`.
 
 ## Regenerate
 

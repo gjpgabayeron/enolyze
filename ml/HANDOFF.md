@@ -98,7 +98,7 @@ n_test    1064
 `baselines_version` must match between `model_meta.json` and `baselines.json`:
 
 ```text
-sha256:4a98b4b72178bccd
+sha256:fa0b276b323d3c5b
 ```
 
 ## Variant
@@ -119,6 +119,12 @@ There is no Level 0/1/2 or `level` field. The model is one pooled ExtraTrees wit
 - `baselines_version`.
 
 `model_meta.json` does not contain ranges; it references them through `baselines_version`.
+
+Baseline wines are **real, deduplicated rows** selected by
+`ml/baseline_selection.py` so that one-feature slider changes are roughly
+balanced (about half below the baseline score). The rule is type-agnostic and
+runs during artifact export; the per-type results are stored in
+`baselines.json` under `meta.baseline_selection`.
 
 ## Sample payloads
 

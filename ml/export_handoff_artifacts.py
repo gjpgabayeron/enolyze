@@ -20,7 +20,8 @@ import numpy as np
 import pandas as pd
 import sklearn
 
-from ml.config import FEATURES, TARGET
+from ml.baseline_selection import select_balanced_baseline
+from ml.config import FEATURES, TARGET, TYPE
 from ml.data import load_clean
 from ml.final import load_final_config, make_final_pipeline
 from ml.metrics import metrics
@@ -114,8 +115,34 @@ def main():
     joblib.dump(artifact, model_path, compress=3)
     print("wrote:", model_path, f"({model_path.stat().st_size / 1e6:.2f} MB)")
 
-    # Baselines: the app expects the static features/ranges/baselines payload.
+    # Baselines: keep the static features/ranges, but select real baseline wines
+    # whose slider behaviour is balanced (see ml/baseline_selection.py). If the
+    # baseline sits on a local maximum, almost every slider move looks worse.
     baselines = json.loads((ART / "baselines.json").read_text(encoding="utf-8"))
+    ranges_by_model = {API_TO_MODEL[item["key"]]: item["ranges"] for item in baselines["features"]}
+    selections = {}
+    for wine_type in baselines["wine_types"]:
+        ranges_model = {feature: ranges_by_model[feature][wine_type] for feature in FEATURES}
+        choice = select_balanced_baseline(
+            clean[clean[TYPE] == wine_type],
+            deployed,
+            ranges_model,
+            wine_type,
+        )
+        selections[wine_type] = choice
+
+        entry = baselines["baselines"][wine_type]
+        entry["values"] = choice["values"]
+        entry["source"] = "balance_centered_real_row"
+        entry["reference_quality"] = choice["reference_quality"]
+
+        print(
+            f"{wine_type} baseline: pred={choice['predicted_quality']:.3f} "
+            f"below_p05p95={100 * choice['below_baseline_p05p95']:.1f}% "
+            f"below_minmax={100 * choice['below_baseline_minmax']:.1f}% "
+            f"(eligible={choice['n_eligible']})"
+        )
+
     static_payload = {
         "schema_version": baselines["schema_version"],
         "wine_types": baselines["wine_types"],
@@ -130,6 +157,26 @@ def main():
         "range_source": "deduplicated data",
         "review_basis": "dataset-derived high-tail ranges",
         "margin_fraction": 0.1,
+        "baseline_selection": {
+            "rule": (
+                "real rows with predicted score in [5.8, 6.2] and all features "
+                "within p05-p95; minimize |below_p05p95 - 0.5| + "
+                "0.3*|below_minmax - 0.5|"
+            ),
+            **{
+                wine_type: {
+                    "predicted_quality": round(selections[wine_type]["predicted_quality"], 6),
+                    "below_baseline_p05p95": round(
+                        selections[wine_type]["below_baseline_p05p95"], 6
+                    ),
+                    "below_baseline_minmax": round(
+                        selections[wine_type]["below_baseline_minmax"], 6
+                    ),
+                    "n_eligible": selections[wine_type]["n_eligible"],
+                }
+                for wine_type in baselines["wine_types"]
+            },
+        },
         "note": (
             "Ranges and baselines only. modeled/readonly and model metrics are "
             "merged from model_meta.json by the API."
@@ -167,8 +214,8 @@ def main():
             "n_holdout": len(hold_idx),
             "citation": (
                 "Cortez, P., Cerdeira, A., Almeida, F., Matos, T., & Reis, J. (2009). "
-                "Modeling wine preferences by data mining from physicochemical properties. "
-                "Decision Support Systems, 47(4), 547-553. "
+                "Modeling wine preferences by data mining from physicochemical "
+                "properties. Decision Support Systems, 47(4), 547-553. "
                 "https://doi.org/10.1016/j.dss.2009.05.016"
             ),
         },

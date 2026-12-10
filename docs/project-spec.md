@@ -138,7 +138,7 @@ The contract is **versioned** (`schema_version`) and **model-agnostic**. Changin
 ```json
 {
   "schema_version": "1.1",
-  "model_version": "2026-12-06T16:38:07Z",
+  "model_version": "2026-12-10T08:06:29Z",
   "variant": "pooled_is_red",
   "target": "quality",
   "target_units": "UCI quality points",
@@ -163,7 +163,7 @@ The contract is **versioned** (`schema_version`) and **model-agnostic**. Changin
                        "residual_sugar", "chlorides", "free_sulfur_dioxide",
                        "total_sulfur_dioxide", "density", "ph", "sulphates", "alcohol"],
   "readonly_features": [],
-  "baselines_version": "sha256:4a98b4b72178bccd"
+  "baselines_version": "sha256:fa0b276b323d3c5b"
 }
 ```
 
@@ -181,7 +181,7 @@ decision needs no frontend change.
 ```json
 {
   "status": "ok",
-  "model_version": "2026-12-06T16:38:07Z",
+  "model_version": "2026-12-10T08:06:29Z",
   "variant": "pooled_is_red",
   "mock": false
 }
@@ -212,25 +212,25 @@ decision needs no frontend change.
     "red": {
       "id": "typical_red",
       "name": "Typical Vinho Verde Red",
-      "source": "representative_row",
-      "values": { "fixed_acidity": 7.9, "volatile_acidity": 0.52, "citric_acid": 0.26,
-                  "residual_sugar": 2.2, "chlorides": 0.079, "free_sulfur_dioxide": 14.0,
-                  "total_sulfur_dioxide": 38.0, "density": 0.99675, "ph": 3.31,
-                  "sulphates": 0.62, "alcohol": 10.2 }
+      "source": "balance_centered_real_row",
+      "values": { "fixed_acidity": 6.9, "volatile_acidity": 0.51, "citric_acid": 0.23,
+                  "residual_sugar": 2.0, "chlorides": 0.072, "free_sulfur_dioxide": 13.0,
+                  "total_sulfur_dioxide": 22.0, "density": 0.99438, "ph": 3.4,
+                  "sulphates": 0.84, "alcohol": 11.2 }
     },
     "white": {
       "id": "typical_white",
       "name": "Typical Vinho Verde White",
-      "source": "representative_row",
-      "values": { "fixed_acidity": 6.8, "volatile_acidity": 0.26, "citric_acid": 0.32,
-                  "residual_sugar": 5.2, "chlorides": 0.043, "free_sulfur_dioxide": 34.0,
-                  "total_sulfur_dioxide": 134.0, "density": 0.99374, "ph": 3.18,
-                  "sulphates": 0.47, "alcohol": 10.4 }
+      "source": "balance_centered_real_row",
+      "values": { "fixed_acidity": 7.2, "volatile_acidity": 0.21, "citric_acid": 0.31,
+                  "residual_sugar": 10.5, "chlorides": 0.035, "free_sulfur_dioxide": 36.0,
+                  "total_sulfur_dioxide": 122.0, "density": 0.99478, "ph": 3.12,
+                  "sulphates": 0.4, "alcohol": 10.6 }
     }
   },
   "meta": {
     "variant": "pooled_is_red",
-    "model_version": "2026-12-06T16:38:07Z",
+    "model_version": "2026-12-10T08:06:29Z",
     "metrics": { "rmse": 0.6646, "mae": 0.5112, "spearman": 0.6618, "r2": 0.4151, "n_test": 1064 },
     "dataset": {
       "name": "Wine Quality (UCI)",
@@ -252,7 +252,7 @@ decision needs no frontend change.
 }
 ```
 
-The values above are illustrative. **The real ranges and baseline values are written into `artifacts/baselines.json` by the model**. The live `baselines_version` is `sha256:4a98b4b72178bccd`.
+The values above match the current shipped baselines. **`artifacts/baselines.json` is the source of truth.** The live `baselines_version` is `sha256:fa0b276b323d3c5b`. Baselines are real, deduplicated rows selected by the model layer so that one-feature slider changes are roughly balanced (about half below the baseline score); the rule and per-type results are recorded in `meta.baseline_selection`.
 
 `metrics` and `dataset` were added in **`schema_version` 1.1**: the course requires an "About the Model" page (algorithm, dataset source, test performance), and carrying it here keeps the API at three endpoints (ADR 0003). The model layer writes both blocks from the same `model_meta.json` it already produces.
 
@@ -273,7 +273,7 @@ The values above are illustrative. **The real ranges and baseline values are wri
 ```json
 {
   "schema_version": "1.1",
-  "model_version": "2026-12-06T16:38:07Z",
+  "model_version": "2026-12-10T08:06:29Z",
   "variant": "pooled_is_red",
   "wine_type": "white",
   "baseline_score": 5.62,
