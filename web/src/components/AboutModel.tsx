@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react';
 
 import type { BaselinesResponse, HealthResponse } from '../types';
+import { cx } from '../ui/cx';
+import { Note } from '../ui/Note';
+import { panelClass } from '../ui/Panel';
 
 type Props = {
   meta: BaselinesResponse;
@@ -25,11 +28,11 @@ export function AboutModel({ meta, health }: Props) {
     <details
       id="about"
       ref={detailsRef}
-      className="scroll-mt-20 rounded-lg border border-ink/10 bg-white/85 p-4 text-[13px] leading-5 md:scroll-mt-4"
+      className={cx(panelClass(), 'scroll-mt-20 text-sm md:scroll-mt-4')}
     >
-      <summary className="cursor-pointer font-display font-bold">About the model</summary>
+      <summary className="cursor-pointer font-medium">About the model</summary>
 
-      <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-[11px] leading-4 sm:gap-x-6">
+      <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-xs sm:gap-x-6">
         <dt className="text-ink-soft">Variant</dt>
         <dd className="break-words font-mono">{variant}</dd>
         <dt className="text-ink-soft">Model version</dt>
@@ -50,13 +53,13 @@ export function AboutModel({ meta, health }: Props) {
         </dd>
       </dl>
 
-      <p className="mt-3 text-[11px] leading-4 text-ink-soft">{dataset.citation}</p>
+      <p className="mt-3 text-xs text-ink-soft">{dataset.citation}</p>
 
       {health?.mock && (
-        <p className="mt-3 rounded-[2px] bg-[#f59e0b]/15 px-3 py-2 text-[11px] leading-4 text-[#7c4a03]">
+        <Note tone="warn" className="mt-3">
           This build is running the deterministic mock scorer. Numbers are placeholders and must not
           be quoted as results.
-        </p>
+        </Note>
       )}
     </details>
   );

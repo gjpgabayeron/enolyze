@@ -18,8 +18,14 @@ import type {
   HealthResponse,
   WineType,
 } from './types';
+import { Button } from './ui/Button';
+import { FOCUS_RING } from './ui/styles';
 
 const REPOSITORY_URL = 'https://github.com/gjpgabayeron/enolyze';
+
+/** The wordmark links sit in a 32px box, so they need the wider offset. */
+const WORDMARK_FOCUS =
+  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy';
 
 export default function App() {
   const [wineType, setWineType] = useState<WineType>('red');
@@ -86,19 +92,19 @@ export default function App() {
     downloadFormulationNote({
       wineType,
       wineLabel: WINE_LABELS[wineType],
-      meta,
       baseline,
       values,
       result,
+      meta,
     });
   };
 
   if (loadError) {
     return (
       <main className="mx-auto max-w-xl px-4 py-16">
-        <h1 className="font-display text-xl font-bold">Enolyze could not start</h1>
-        <p className="mt-2 text-[13px] leading-5 text-ink-soft">{loadError}</p>
-        <p className="mt-4 overflow-x-auto rounded-lg bg-ink/5 px-3 py-2 font-mono text-xs text-ink">
+        <h1 className="font-cal text-xl">Enolyze could not start</h1>
+        <p className="mt-2 text-sm text-ink-soft">{loadError}</p>
+        <p className="mt-4 overflow-x-auto rounded-surface bg-ink/5 px-3 py-2 font-mono text-xs text-ink">
           uv run uvicorn api.main:app --reload
         </p>
       </main>
@@ -106,15 +112,13 @@ export default function App() {
   }
 
   if (!meta || !baseline || !values) {
-    return (
-      <main className="px-4 py-16 text-center text-[13px] text-ink-soft">Loading the model…</main>
-    );
+    return <main className="px-4 py-16 text-center text-sm text-ink-soft">Loading the model…</main>;
   }
 
   const template = meta.baselines[wineType];
 
   return (
-    <div className="sandbox-page flex h-dvh flex-col overflow-hidden bg-white text-ink">
+    <div className="sandbox-page flex h-dvh flex-col overflow-hidden bg-page text-ink">
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 z-0 opacity-10"
@@ -125,11 +129,11 @@ export default function App() {
         }}
       />
 
-      <header className="relative z-50 flex h-14 shrink-0 items-center justify-between border-b border-black/5 bg-[#fffdf9]/90 px-4 backdrop-blur-sm sm:px-16">
+      <header className="relative z-50 flex h-14 shrink-0 items-center justify-between border-b border-ink/10 bg-paper/90 px-4 backdrop-blur-sm sm:px-16">
         <a
           href="?"
           aria-label="Enolyzer home"
-          className="block size-8 rounded-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+          className={`block size-8 rounded-none ${WORDMARK_FOCUS}`}
         >
           <img src={appIcon} alt="" className="block size-8" />
         </a>
@@ -138,17 +142,14 @@ export default function App() {
           aria-label="Primary"
           className="flex items-center gap-4 font-cal text-base tracking-[-0.02em]"
         >
-          <a
-            href="#about"
-            className="transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
-          >
+          <a href="#about" className={`transition-opacity hover:opacity-60 ${WORDMARK_FOCUS}`}>
             ABOUT
           </a>
           <a
             href={REPOSITORY_URL}
             target="_blank"
             rel="noreferrer"
-            className="transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+            className={`transition-opacity hover:opacity-60 ${WORDMARK_FOCUS}`}
           >
             GITHUB
           </a>
@@ -164,17 +165,16 @@ export default function App() {
         >
           <div className="mb-6 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-ink/10 pb-3">
             <WineTypeToggle value={wineType} onChange={setWineType} />
-            <p className="order-2 w-full min-w-0 text-[13px] leading-5 text-ink-soft sm:w-auto sm:flex-1">
+            <p className="order-2 w-full min-w-0 text-sm text-ink-soft sm:w-auto sm:flex-1">
               <span className="font-medium text-ink">{template?.name ?? 'Typical wine'}</span> —
               adjust any parameter and watch the estimate move.
             </p>
-            <button
-              type="button"
+            <Button
               onClick={() => setValues({ ...baseline })}
-              className="order-1 ml-auto rounded-[2px] border border-ink/20 px-3 py-1.5 text-[13px] font-medium text-ink transition-colors hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy sm:order-3"
+              className="order-1 ml-auto sm:order-3"
             >
               Reset to baseline
-            </button>
+            </Button>
           </div>
 
           {/* The only scroll container on desktop: the parameters, not the page. */}
@@ -199,7 +199,7 @@ export default function App() {
                 >
                   <summary
                     id={summaryId}
-                    className="flex cursor-pointer list-none items-center justify-between gap-3 font-display text-xl font-bold leading-[26px] capitalize focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy [&::-webkit-details-marker]:hidden"
+                    className={`flex cursor-pointer list-none items-center justify-between gap-3 font-cal text-lg capitalize ${FOCUS_RING} [&::-webkit-details-marker]:hidden`}
                   >
                     <span>{group.group}</span>
                     <svg
@@ -260,7 +260,7 @@ export default function App() {
         </aside>
       </main>
 
-      <footer className="relative z-10 mx-auto w-full max-w-[1600px] shrink-0 border-t border-black/5 px-4 pb-3 pt-2 text-[11px] leading-4 text-ink-soft sm:px-8 lg:px-16">
+      <footer className="relative z-10 mx-auto w-full max-w-[1600px] shrink-0 border-t border-ink/10 px-4 pb-3 pt-2 text-xs text-ink-soft sm:px-8 lg:px-16">
         {FORMULATION_NOTE_DISCLAIMER}
       </footer>
     </div>

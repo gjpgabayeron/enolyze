@@ -1,6 +1,6 @@
 import { formatScore, formatSigned } from '../lib/format';
-import { deltaTone } from '../lib/tone';
 import type { SimulateResponse } from '../types';
+import { Chip, deltaTone } from '../ui/Chip';
 
 type Props = {
   result: SimulateResponse | null;
@@ -26,43 +26,30 @@ export function MobileScoreBar({ result, pending, error }: Props) {
       className="sticky top-0 z-20 -mx-4 border-b border-ink/10 bg-paper/95 px-4 py-2 backdrop-blur sm:-mx-8 lg:hidden"
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[11px] font-medium uppercase tracking-[0.88px] text-ink-soft">
-          Expected score
-        </span>
-        <span
-          className={
-            pending
-              ? 'text-[11px] font-medium uppercase tracking-[0.88px] text-[#15803d]'
-              : 'text-[11px] font-medium uppercase tracking-[0.88px] text-ink-soft/70'
-          }
-        >
+        <span className="label text-ink-soft">Expected score</span>
+        <span className={pending ? 'label text-ok' : 'label text-ink-soft'}>
           {pending ? 'updating…' : 'settled'}
         </span>
       </div>
 
       {error ? (
-        <p className="mt-1 text-[13px] font-medium text-rose-800">
+        <p className="mt-1 text-sm font-medium text-danger-ink">
           Unavailable — the API did not respond.
         </p>
       ) : result ? (
         <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <span className="font-display text-2xl font-bold tabular-nums">
+          <span className="text-xl font-medium tabular-nums">
             {formatScore(result.simulated_score)}
           </span>
-          <span
-            className={[
-              'rounded-[2px] px-1.5 py-0.5 text-[11px] font-medium tabular-nums',
-              deltaTone(result.delta),
-            ].join(' ')}
-          >
+          <Chip tone={deltaTone(result.delta)} size="xs">
             {formatSigned(result.delta)}
-          </span>
-          <span className="text-[11px] text-ink-soft">
+          </Chip>
+          <span className="text-xs text-ink-soft">
             ±{formatScore(result.uncertainty.band_90)} (90%)
           </span>
         </div>
       ) : (
-        <p className="mt-1 text-[13px] text-ink-soft">Calculating…</p>
+        <p className="mt-1 text-sm text-ink-soft">Calculating…</p>
       )}
     </div>
   );
