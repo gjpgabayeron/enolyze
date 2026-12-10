@@ -62,7 +62,7 @@ export function SliderField({ feature, range, value, baseline, onChange }: Props
       <div className="relative h-10 overflow-hidden rounded-[10px] bg-track/90 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-burgundy">
         <div
           aria-hidden
-          className="absolute inset-y-0 left-0 bg-[#f59e0b]/40"
+          className="absolute inset-y-0 left-0 bg-[#f59e0b]/32"
           style={{ width: `${low}%` }}
         />
         <div
@@ -72,12 +72,17 @@ export function SliderField({ feature, range, value, baseline, onChange }: Props
         />
         <div
           aria-hidden
-          className="absolute inset-y-0 right-0 bg-[#f59e0b]/40"
+          className="absolute inset-y-0 right-0 bg-[#f59e0b]/32"
           style={{ left: `${high}%` }}
         />
         <div
           aria-hidden
-          className="absolute inset-y-0 left-0 rounded-[10px] bg-bark/45"
+          className="absolute inset-y-0 right-0 bg-[#0b100e]/35"
+          style={{ left: `${position}%` }}
+        />
+        <div
+          aria-hidden
+          className="absolute inset-y-0 left-0 bg-white/10"
           style={{ width: `${position}%` }}
         />
 

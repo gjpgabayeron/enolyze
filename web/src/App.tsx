@@ -29,6 +29,10 @@ export default function App() {
   const [values, setValues] = useState<FeatureValues | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  // Categories start open. Collapsing has to survive the re-render that every
+  // settled simulation triggers, so `open` is controlled rather than defaulted.
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+
   useEffect(() => {
     let cancelled = false;
     Promise.all([getBaselines(), getHealth()])
@@ -121,7 +125,7 @@ export default function App() {
         }}
       />
 
-      <header className="relative z-50 flex h-14 items-center justify-between px-4 sm:px-16">
+      <header className="sticky top-0 z-50 flex h-14 items-center justify-between border-b border-black/5 bg-[#fffdf9]/90 px-4 backdrop-blur-sm sm:px-16">
         <a
           href="?"
           aria-label="Enolyzer home"
@@ -171,31 +175,72 @@ export default function App() {
           </div>
 
           <div className="flex flex-col gap-8">
-            {groups.map((group) => (
-              <fieldset key={group.group} className="flex flex-col gap-4">
-                <legend className="font-display text-xl font-bold leading-[26px] capitalize">
-                  {group.group}
-                </legend>
-                <div className="flex flex-col gap-2">
-                  {group.features.map((feature) => {
-                    const range = feature.ranges[wineType];
-                    if (!range) return null;
-                    return (
-                      <SliderField
-                        key={feature.key}
-                        feature={feature}
-                        range={range}
-                        value={values[feature.key]}
-                        baseline={baseline[feature.key]}
-                        onChange={(key, next) =>
-                          setValues((current) => (current ? { ...current, [key]: next } : current))
-                        }
-                      />
+            {groups.map((group) => {
+              const summaryId = `group-${group.group}`;
+              const isOpen = !collapsed[group.group];
+              return (
+                <details
+                  key={group.group}
+                  open={isOpen}
+                  onToggle={(event) => {
+                    const open = event.currentTarget.open;
+                    const nextCollapsed = !open;
+                    setCollapsed((current) =>
+                      current[group.group] === nextCollapsed
+                        ? current
+                        : { ...current, [group.group]: nextCollapsed },
                     );
-                  })}
-                </div>
-              </fieldset>
-            ))}
+                  }}
+                  className="group"
+                >
+                  <summary
+                    id={summaryId}
+                    className="flex cursor-pointer list-none items-center justify-between gap-3 font-display text-xl font-bold leading-[26px] capitalize focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy [&::-webkit-details-marker]:hidden"
+                  >
+                    <span>{group.group}</span>
+                    <svg
+                      aria-hidden
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      className="size-4 shrink-0 text-ink-soft transition-transform group-open:rotate-180"
+                    >
+                      <path
+                        d="M4 6l4 4 4-4"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </summary>
+
+                  <div
+                    role="group"
+                    aria-labelledby={summaryId}
+                    className="mt-4 flex flex-col gap-2"
+                  >
+                    {group.features.map((feature) => {
+                      const range = feature.ranges[wineType];
+                      if (!range) return null;
+                      return (
+                        <SliderField
+                          key={feature.key}
+                          feature={feature}
+                          range={range}
+                          value={values[feature.key]}
+                          baseline={baseline[feature.key]}
+                          onChange={(key, next) =>
+                            setValues((current) =>
+                              current ? { ...current, [key]: next } : current,
+                            )
+                          }
+                        />
+                      );
+                    })}
+                  </div>
+                </details>
+              );
+            })}
           </div>
         </section>
 
