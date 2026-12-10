@@ -100,7 +100,7 @@ All JSON uses these `snake_case` keys. Only the model layer maps them to the ori
 **Notes:**
 
 - `is_red` is **derived from `wine_type`** inside the model layer. It is never a user key and never sent by the client as a feature.
-- Slider bounds are **not hardcoded in the frontend**. They come from `GET /api/baselines` (`p05`/`p95` = green zone, `min`/`max` = hard bounds).
+- Slider bounds are **not hardcoded in the frontend**. They come from `GET /api/baselines`: `p05`/`p95` = green zone, `min`/`max` = the observed data bounds, and `physical_min`/`physical_max` = the track the slider travels (red outside `min`/`max`).
 - Display formatting (decimals) comes from the API, not from frontend constants.
 
 ## 4. Repo layout
@@ -191,7 +191,7 @@ decision needs no frontend change.
 
 ```json
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "wine_types": ["red", "white"],
   "features": [
     {
@@ -203,8 +203,10 @@ decision needs no frontend change.
       "decimals": 1,
       "modeled": true,
       "ranges": {
-        "red":   { "min": 8.0, "p05": 9.1, "p95": 12.6, "max": 14.9 },
-        "white": { "min": 8.0, "p05": 8.9, "p95": 12.4, "max": 14.2 }
+        "red":   { "min": 8.4, "p05": 9.2, "p95": 12.5, "max": 14.9,
+                   "physical_min": 0.0, "physical_max": 25.0 },
+        "white": { "min": 8.0, "p05": 8.9, "p95": 12.8, "max": 14.2,
+                   "physical_min": 0.0, "physical_max": 25.0 }
       }
     }
   ],
@@ -255,6 +257,8 @@ decision needs no frontend change.
 The values above match the current shipped baselines. **`artifacts/baselines.json` is the source of truth.** The live `baselines_version` is `sha256:fa0b276b323d3c5b`. Baselines are real, deduplicated rows selected by the model layer so that one-feature slider changes are roughly balanced (about half below the baseline score); the rule and per-type results are recorded in `meta.baseline_selection`.
 
 `metrics` and `dataset` were added in **`schema_version` 1.1**: the course requires an "About the Model" page (algorithm, dataset source, test performance), and carrying it here keeps the API at three endpoints (ADR 0003). The model layer writes both blocks from the same `model_meta.json` it already produces.
+
+`physical_min`/`physical_max` were added in **`schema_version` 1.2**: `min`/`max` are the observed data bounds (leaving them is the `OUT_OF_TRAIN_RANGE` warning), and the physical pair is the wider range a wine can plausibly occupy, which is what the slider travels over (spec §8.2). The values come from `artifacts/baselines.json`, which carries them per feature and wine type.
 
 ### 5.4 `POST /api/simulate`
 
@@ -521,7 +525,7 @@ type SimState = {
 ### 8.2 Layout
 
 - **Baseline loader:** wine type toggle, template name, always-visible "Reset to baseline".
-- **Left — sliders**, grouped and ordered exactly `acidity / protection / body / structure`. Track colours: green = `p05–p95`, amber = outside that but within `min–max`, and the hard stops at `min`/`max`. `readonly_features` render as static values with a tooltip: *"Reported, not modeled — does not affect the score."*
+- **Left — sliders**, grouped and ordered exactly `acidity / protection / body / structure`. Track colours, from the middle outwards: green = `p05–p95`, amber = outside that but within the observed `min–max`, red = outside `min–max` but still inside `physical_min–physical_max`. The slider travels the physical range, so a what-if can leave the training data; the red zone is the cue, and the API's `OUT_OF_TRAIN_RANGE` warning is the confirmation (warnings never block, §5.5). `readonly_features` render as static values with a tooltip: *"Reported, not modeled — does not affect the score."*
 - **Right — results**, sticky on desktop (≥1024px), bottom drawer below that:
   - baseline vs simulated score (2 decimals), delta chip,
   - uncertainty band as the band, not a point,

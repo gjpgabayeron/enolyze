@@ -9,6 +9,7 @@ import pytest
 
 from api.bundle import load_bundle
 from api.config import Settings
+from api.mock import MOCK_RANGES, MOCK_TEMPLATES
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -26,3 +27,32 @@ def test_real_artifacts_score_the_sample_payloads(monkeypatch: pytest.MonkeyPatc
         assert prediction == pytest.approx(
             sample["expected_predicted_quality"], abs=sample["tolerance"]
         )
+
+
+def test_mock_mode_mirrors_the_committed_baselines() -> None:
+    """MOCK_MODE=1 is the frontend's dev target, so it must not drift from the file.
+
+    The mock bundle is artifact-free, which means its ranges and templates are a
+    copy. This test is what keeps the copy honest: change ``baselines.json`` and
+    the suite points at the line to update (spec §5.3).
+    """
+    payload = json.loads((ROOT / "artifacts" / "baselines.json").read_text(encoding="utf-8"))
+    # Only the keys the contract exposes: the artifact also carries track_min /
+    # track_max, which nothing reads yet.
+    exposed = ("min", "p05", "p95", "max", "physical_min", "physical_max")
+
+    assert sorted(MOCK_RANGES) == payload["wine_types"]
+    for feature in payload["features"]:
+        for wine in payload["wine_types"]:
+            band = feature["ranges"][wine]
+            assert {key: band[key] for key in exposed} == {
+                key: MOCK_RANGES[wine][feature["key"]][key] for key in exposed
+            }, feature["key"]
+
+    for wine, template in payload["baselines"].items():
+        assert MOCK_TEMPLATES[wine] == {
+            "id": template["id"],
+            "name": template["name"],
+            "source": template["source"],
+            "values": template["values"],
+        }

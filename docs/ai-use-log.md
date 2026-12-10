@@ -20,6 +20,24 @@ submission produces fiction.
 
 ## Log
 
+### 2026-12-10 — wine switch, real baselines, physical slider bounds
+
+- **Agent / model:** opencode / deepseek-v4.1-flash
+- **Task:** no ticket; three user-directed changes to the simulator and the baselines
+  contract (`schema_version` 1.1 → 1.2).
+- **Prompt:** "Bring back the toggle to choose red or white. / Check if you used the values
+  in artifacts/baselines.json. If not use it for the baselines. / Add the physical_min and
+  physical_max in artifacts/baselines.json to the slider. Make it red in color."
+- **Human check:** owner opens the simulator, switches Red/White (baseline, ranges and the
+  score must change together), and drags a slider into the red zone to see the
+  `OUT_OF_TRAIN_RANGE` warning. Agent checks: `pytest` 35 passed with `MOCK_MODE=1` — the
+  new drift test asserts `MOCK_RANGES`/`MOCK_TEMPLATES` equal `artifacts/baselines.json`
+  (only the contract's keys); `export_contract.py --check` clean; `tsc --noEmit`;
+  `vite build`; `ruff check` and `ruff format --check` clean; screenshots at 1440 and 390
+  against the built SPA served by the mock API, plus a scripted click on "White".
+  **Not verified:** the red-zone warning copy by eye, and the density thumb snapping to
+  its 0.0001 step on the wider physical track.
+
 ### 2026-12-10 — 3D bottle shipped behind the gate (ticket 0005)
 
 - **Agent / model:** opencode / deepseek-v4.1-flash

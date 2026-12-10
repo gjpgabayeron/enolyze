@@ -42,7 +42,7 @@ def test_baselines_matches_committed_schema(client: TestClient) -> None:
 def test_baselines_is_enough_to_render_the_ui(client: TestClient) -> None:
     body = client.get("/api/baselines").json()
 
-    assert body["schema_version"] == "1.1"
+    assert body["schema_version"] == "1.2"
     assert body["wine_types"] == ["red", "white"]
     assert len(body["features"]) == 11
 
@@ -53,11 +53,14 @@ def test_baselines_is_enough_to_render_the_ui(client: TestClient) -> None:
         for wine in ("red", "white"):
             band = feature["ranges"][wine]
             assert band["min"] <= band["p05"] < band["p95"] <= band["max"], feature["key"]
+            # The slider travels the physical range, so it has to contain the data.
+            assert band["physical_min"] <= band["min"], feature["key"]
+            assert band["physical_max"] >= band["max"], feature["key"]
 
     for wine in ("red", "white"):
         template = body["baselines"][wine]
         assert len(template["values"]) == 11
-        assert template["source"] == "representative_row"
+        assert template["source"] == "balance_centered_real_row"
 
     meta = body["meta"]
     assert meta["metrics"]["rmse"] > 0

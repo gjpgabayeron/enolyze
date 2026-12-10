@@ -7,6 +7,7 @@ import { AboutModel } from './components/AboutModel';
 import { MobileScoreBar } from './components/MobileScoreBar';
 import { ScorePanel } from './components/ScorePanel';
 import { SliderField } from './components/SliderField';
+import { WineTypeToggle } from './components/WineTypeToggle';
 import { useSimulation } from './hooks/useSimulation';
 import { FORMULATION_NOTE_DISCLAIMER, downloadFormulationNote } from './lib/export-note';
 import { WINE_LABELS } from './types';
@@ -21,9 +22,7 @@ import type {
 const REPOSITORY_URL = 'https://github.com/gjpgabayeron/enolyze';
 
 export default function App() {
-  // The wine-type toggle was removed at the user's request; the simulator is
-  // red-only until a control comes back. The contract still ships both types.
-  const wineType: WineType = 'red';
+  const [wineType, setWineType] = useState<WineType>('red');
   const [meta, setMeta] = useState<BaselinesResponse | null>(null);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [baseline, setBaseline] = useState<FeatureValues | null>(null);
@@ -164,14 +163,15 @@ export default function App() {
           className="min-w-0 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col"
         >
           <div className="mb-6 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-ink/10 pb-3">
-            <p className="min-w-0 flex-1 text-[13px] leading-5 text-ink-soft">
+            <WineTypeToggle value={wineType} onChange={setWineType} />
+            <p className="order-2 w-full min-w-0 text-[13px] leading-5 text-ink-soft sm:w-auto sm:flex-1">
               <span className="font-medium text-ink">{template?.name ?? 'Typical wine'}</span> —
               adjust any parameter and watch the estimate move.
             </p>
             <button
               type="button"
               onClick={() => setValues({ ...baseline })}
-              className="ml-auto rounded-[2px] border border-ink/20 px-3 py-1.5 text-[13px] font-medium text-ink transition-colors hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy"
+              className="order-1 ml-auto rounded-[2px] border border-ink/20 px-3 py-1.5 text-[13px] font-medium text-ink transition-colors hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy sm:order-3"
             >
               Reset to baseline
             </button>

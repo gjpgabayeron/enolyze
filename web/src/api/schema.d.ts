@@ -162,7 +162,13 @@ export interface components {
         };
         /**
          * FeatureRange
-         * @description Observed bounds for one feature within one wine type.
+         * @description Observed and physical bounds for one feature within one wine type.
+         *
+         *     ``min``/``max`` are the observed data bounds — leaving them is what
+         *     ``OUT_OF_TRAIN_RANGE`` reports. ``physical_min``/``physical_max`` are the
+         *     wider, conceivable-for-a-wine bounds the slider travels over, so a what-if
+         *     can sit outside the training data but still inside the physical world
+         *     (spec §8.2).
          */
         FeatureRange: {
             /** Min */
@@ -173,6 +179,10 @@ export interface components {
             p95: number;
             /** Max */
             max: number;
+            /** Physical Min */
+            physical_min: number;
+            /** Physical Max */
+            physical_max: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {

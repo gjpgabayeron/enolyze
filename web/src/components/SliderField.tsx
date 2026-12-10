@@ -10,9 +10,9 @@ type Props = {
 };
 
 function percentOf(value: number, range: FeatureRange): number {
-  const span = range.max - range.min;
+  const span = range.physical_max - range.physical_min;
   if (span <= 0) return 0;
-  return Math.min(100, Math.max(0, ((value - range.min) / span) * 100));
+  return Math.min(100, Math.max(0, ((value - range.physical_min) / span) * 100));
 }
 
 const nf = (value: number, decimals: number) => formatFeature(value, decimals);
@@ -22,15 +22,19 @@ const nf = (value: number, decimals: number) => formatFeature(value, decimals);
  *
  * A real `<input type="range">` (spec §8.6) is laid over the 40px bar, so the
  * track can carry the label/value text without losing keyboard and drag
- * behaviour. The band keeps the spec's language: green = `p05-p95`, amber =
- * outside that but inside `min-max` (§8.2). The frame paints that band red
- * (`#ff000026`); the spec is the frozen contract, so green/amber stays — and
- * "typical …" is printed underneath either way.
+ * behaviour. The track spans the feature's **physical** bounds, so a what-if can
+ * leave the training data; the bands say what that costs: green = `p05-p95`,
+ * amber = outside that but inside the observed `min-max`, red = outside the
+ * observed data entirely (still physically possible). Leaving `min-max` is what
+ * the API reports as `OUT_OF_TRAIN_RANGE`, so the red zone is advisory, never a
+ * lock — warnings never block (spec §5.5).
  */
 export function SliderField({ feature, range, value, baseline, onChange }: Props) {
   const id = `feature-${feature.key}`;
   const low = percentOf(range.p05, range);
   const high = percentOf(range.p95, range);
+  const observedLow = percentOf(range.min, range);
+  const observedHigh = percentOf(range.max, range);
   const position = percentOf(value, range);
   const changed = Math.abs(value - baseline) > 1e-9;
   const unit = formatUnit(feature.unit);
@@ -60,20 +64,35 @@ export function SliderField({ feature, range, value, baseline, onChange }: Props
       </div>
 
       <div className="relative h-10 overflow-hidden rounded-[10px] bg-track/90 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-burgundy">
+        {/* Red: outside the observed data, still a conceivable wine. */}
         <div
           aria-hidden
-          className="absolute inset-y-0 left-0 bg-[#f59e0b]/32"
-          style={{ width: `${low}%` }}
+          title="Outside the observed training range"
+          className="absolute inset-y-0 left-0 bg-[#dc2626]/55"
+          style={{ width: `${observedLow}%` }}
         />
+        <div
+          aria-hidden
+          title="Outside the observed training range"
+          className="absolute inset-y-0 right-0 bg-[#dc2626]/55"
+          style={{ left: `${observedHigh}%` }}
+        />
+        {/* Amber: outside the typical band, inside the data. */}
+        <div
+          aria-hidden
+          className="absolute inset-y-0 bg-[#f59e0b]/32"
+          style={{ left: `${observedLow}%`, width: `${low - observedLow}%` }}
+        />
+        <div
+          aria-hidden
+          className="absolute inset-y-0 bg-[#f59e0b]/32"
+          style={{ left: `${high}%`, width: `${observedHigh - high}%` }}
+        />
+        {/* Green: the typical 5th-95th percentile band. */}
         <div
           aria-hidden
           className="absolute inset-y-0 bg-[#15803d]/70"
           style={{ left: `${low}%`, width: `${high - low}%` }}
-        />
-        <div
-          aria-hidden
-          className="absolute inset-y-0 right-0 bg-[#f59e0b]/32"
-          style={{ left: `${high}%` }}
         />
         <div
           aria-hidden
@@ -90,8 +109,8 @@ export function SliderField({ feature, range, value, baseline, onChange }: Props
           id={id}
           type="range"
           className="scrubber absolute inset-0 size-full"
-          min={range.min}
-          max={range.max}
+          min={range.physical_min}
+          max={range.physical_max}
           step={feature.step}
           value={value}
           aria-valuetext={`${nf(value, feature.decimals)} ${unit}`.trim()}
@@ -104,12 +123,12 @@ export function SliderField({ feature, range, value, baseline, onChange }: Props
       </div>
 
       <div className="flex items-baseline justify-between gap-2 text-[11px] font-medium uppercase tracking-[0.88px] text-ink-soft">
-        <span>{nf(range.min, feature.decimals)}</span>
+        <span>{nf(range.physical_min, feature.decimals)}</span>
         <span className="text-center normal-case tracking-normal">
           typical {typical}
           {changed && ` · baseline ${nf(baseline, feature.decimals)}`}
         </span>
-        <span>{nf(range.max, feature.decimals)}</span>
+        <span>{nf(range.physical_max, feature.decimals)}</span>
       </div>
     </div>
   );
