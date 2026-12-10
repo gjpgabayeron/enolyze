@@ -7,9 +7,10 @@ type Props = {
   labels: Record<string, string>;
   pending: boolean;
   error: string | null;
+  onExport: () => void;
 };
 
-export function ScorePanel({ result, labels, pending, error }: Props) {
+export function ScorePanel({ result, labels, pending, error, onExport }: Props) {
   if (error) {
     return (
       <section
@@ -142,9 +143,8 @@ export function ScorePanel({ result, labels, pending, error }: Props) {
 
       <button
         type="button"
-        disabled
-        title="Not implemented yet — spec §8.5"
-        className="mt-4 w-full rounded-[2px] border border-ink/15 px-3 py-2 text-[13px] font-medium text-ink-soft/60"
+        onClick={onExport}
+        className="mt-4 w-full rounded-[2px] border border-ink/25 px-3 py-2 text-[13px] font-medium text-ink transition-colors hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy"
       >
         Export formulation note
       </button>

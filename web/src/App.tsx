@@ -9,6 +9,8 @@ import { ScorePanel } from './components/ScorePanel';
 import { SliderField } from './components/SliderField';
 import { WineTypeToggle } from './components/WineTypeToggle';
 import { useSimulation } from './hooks/useSimulation';
+import { FORMULATION_NOTE_DISCLAIMER, downloadFormulationNote } from './lib/export-note';
+import { WINE_LABELS } from './types';
 import type {
   BaselinesResponse,
   FeatureOut,
@@ -72,6 +74,20 @@ export default function App() {
     for (const feature of meta?.features ?? []) map[feature.key] = feature.label;
     return map;
   }, [meta]);
+
+  // The note is built from the response the panel is showing, so the file and
+  // the screen can never describe different runs (spec §8.5).
+  const handleExport = () => {
+    if (!meta || !baseline || !values || !result) return;
+    downloadFormulationNote({
+      wineType,
+      wineLabel: WINE_LABELS[wineType],
+      meta,
+      baseline,
+      values,
+      result,
+    });
+  };
 
   if (loadError) {
     return (
@@ -194,13 +210,19 @@ export default function App() {
         </section>
 
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-8 lg:self-start">
-          <ScorePanel result={result} labels={labels} pending={pending} error={simulationError} />
+          <ScorePanel
+            result={result}
+            labels={labels}
+            pending={pending}
+            error={simulationError}
+            onExport={handleExport}
+          />
           <AboutModel meta={meta} health={health} />
         </aside>
       </main>
 
       <footer className="relative z-10 mx-auto max-w-[1600px] px-4 pb-8 text-[11px] leading-4 text-ink-soft sm:px-8 lg:px-16">
-        Patterns in observational lab data, not causal effects. Not a replacement for bench trials.
+        {FORMULATION_NOTE_DISCLAIMER}
       </footer>
     </div>
   );
