@@ -90,6 +90,23 @@ def test_api_routes_are_not_swallowed_by_the_spa_mount(
         assert client.get("/api/simulate").status_code == 405
 
 
+def test_simulator_deep_link_serves_the_spa(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "index.html").write_text('<!doctype html><div id="root"></div>', encoding="utf-8")
+    monkeypatch.setattr(
+        main_module, "settings", replace(main_module.settings, web_dist_dir=tmp_path)
+    )
+
+    with TestClient(main_module.create_app()) as client:
+        # /simulator is its own page, so the static mount has to hand back the
+        # SPA shell instead of a 404. Rest of the app still 404s.
+        response = client.get("/simulator")
+        assert response.status_code == 200
+        assert 'id="root"' in response.text
+        assert client.get("/nope").status_code == 404
+
+
 @pytest.mark.parametrize("name", ["baselines", "simulate", "health", "error"])
 def test_committed_schemas_exist(name: str) -> None:
     assert committed_schema(name)["type"] == "object"
