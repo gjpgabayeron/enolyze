@@ -57,3 +57,8 @@ composition. Two deltas carried into 0005 rather than fixed here:
 Because the shape and frame rate both hold, the extruded-billboard fallback stays unused.
 The spike page and its dependencies on the artwork were deleted; only the profile JSON and
 this verdict remain.
+
+**Superseded by ticket 0005 (2026-12-10).** The ship ticket renders a CC BY 4.0 GLB
+instead of this lathe: a single-bottle model turned up that needed no editing, so the
+lathe's cost advantage disappeared. The verdict above still holds for what it tested —
+60 fps, baked glass, no `transmission` — and the profile JSON stays as this ticket's record.

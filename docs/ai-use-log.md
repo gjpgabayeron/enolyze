@@ -20,6 +20,22 @@ submission produces fiction.
 
 ## Log
 
+### 2026-12-10 — 3D bottle shipped behind the gate (ticket 0005)
+
+- **Agent / model:** opencode / deepseek-v4.1-flash
+- **Task:** ticket 0005, spec 0002 §1/§7/Decisions; ADR-0005 unchanged.
+- **Prompt:** "I dropped the .gltf + bin + textures in web/src/assets" — then, when asked
+  which way to take the asset conflict, "Use the GLB (Recommended)".
+- **Human check:** owner picks it up by opening the built page at 1440×900 and 1280×800
+  and confirming the bottle settles into the composition, the label reads, and the mouse
+  nudges it. Agent checks: `npx tsc --noEmit`; `npx vite build` (entry 256.4 kB / 80.2 kB
+  gzip, 3D chunk 720.4 kB / 191.2 kB gzip, GLB 44 kB); headless CDP gate matrix — chunk
+  requested only at 1440 with motion, `canvas` opacity 0 at 1024 / 390 / reduced motion /
+  blocked chunk, no page exceptions; CLS 0 on both paths. **Not verified:** frame rate on
+  real hardware (headless SwiftShader), the entrance's 1.1 s easing, and the pointer
+  parallax with a real mouse — headless virtual time does not drive `requestAnimationFrame`,
+  so those three need a human look.
+
 ### 2026-12-06 — phase 7 final evaluation
 
 - **Agent / model:** opencode / deepseek-v4.1-flash
