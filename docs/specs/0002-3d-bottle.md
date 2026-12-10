@@ -2,11 +2,11 @@
 
 | Field | Value |
 | --- | --- |
-| Status | draft |
+| Status | ready |
 | Contract impact | none |
 | Touches | web |
-| ADR | ADR-0005 (candidate) |
-| Tickets | — (numbered once this is `ready`) |
+| ADR | ADR-0005 (enhancement, permanent SVG fallback) |
+| Tickets | 0004, 0005 |
 
 **Verdict:** feasible, but the bottle artwork is the risk, not three.js. A one-day
 spike must prove that a rendered bottle can stand next to the current SVG at 1440px
@@ -201,12 +201,15 @@ responsive screenshots: assert `canvas` presence at 1440 and absence at 1024 and
 | The page becomes a demo of a bottle rather than a simulator teaser | Medium | motion budget: entrance ≤ 1.2 s, sway amplitude ≤ 2°, no autoplay loop that distracts from the CTA |
 | New runtime deps nobody owns | Low | ADR-0005 records the decision and the licence; one module, no abstraction |
 
-## Open decisions
+## Decisions
 
-1. **Breakpoint:** 3D only at `≥ 1280` (recommended, matches the artboard) or from `1024`?
-2. **Reduced motion:** SVG only (recommended) or a still 3D frame?
-3. **Material:** baked glass (recommended first) or real `transmission` if the spike clears 60 fps?
-4. **Pointer response:** subtle 2–3° parallax (recommended) or none?
-5. **Is this worth an ADR?** It is hard to reverse only if the 3D becomes load-bearing — it
-   does not, because the SVG fallback is permanent. If we keep it decorative and gated,
-   this stays a spec plus a ticket and no ADR is needed.
+1. **Breakpoint:** 3D only at `≥ 1280`. The `xl` artboard is the one composition where the
+   bottle is already a free-standing layer; 1024–1279 keeps the SVG.
+2. **Reduced motion:** SVG only. No still 3D frame — a static canvas is 200 kB of nothing.
+3. **Material:** baked glass first. `transmission` is only revisited if the spike holds
+   60 fps with it; the fallback material is the extruded billboard of the existing artwork.
+4. **Pointer response:** yes, subtle — 2–3° yaw/pitch via `gsap.quickTo`, settled back to
+   rest when the pointer leaves. Off under reduced motion, which is already the SVG path.
+5. **ADR:** recorded as ADR-0005. It covers the part that is hard to reverse — that the SVG
+   fallback is permanent and no layout depends on WebGL. The breakpoint and the material
+   are one-line changes and deliberately not frozen by it.
