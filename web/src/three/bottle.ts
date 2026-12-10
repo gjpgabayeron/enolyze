@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ACESFilmicToneMapping,
   Box3,
@@ -24,18 +25,23 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 import bottleUrl from '../assets/home/wine-bottle.glb?url';
 
+gsap.registerPlugin(ScrollTrigger);
+
 /**
- * The 3D hero (ADR-0005, spec 0002).
+ * The one 3D bottle on the landing page (ADR-0005, spec 0002).
  *
  * One scene, one bottle, no reconciler: plain three driven from a single rAF
- * loop, GSAP for the entrance and the pointer targets. Baked glass only — the
+ * loop, GSAP for the entrance, the pointer targets and the one scroll response.
+ * The same scene starts as the 45 degree hero layer and, as the hero leaves,
+ * tilts upright and scales into the process slot. Once it arrives it stays put:
+ * the process section annotates the bottle, it does not spin it. Baked glass only — the
  * GLB's own `MeshPhysicalMaterial` (clearcoat, no transmission) lit by a
  * procedural RoomEnvironment through PMREM, so there is no HDR to fetch and no
  * extra render pass per frame.
  *
  * Everything below is disposable: `mountBottle` returns a `dispose` that stops
- * the loop, drops the listeners and frees the scene, so React's double-mount in
- * StrictMode does not leak a second context.
+ * the loop, kills the hero ScrollTrigger, drops the listeners and frees the
+ * scene, so React's double-mount in StrictMode does not leak a second context.
  */
 
 export interface BottleCallbacks {
@@ -43,6 +49,13 @@ export interface BottleCallbacks {
   onFirstFrame?: () => void;
   /** Fired when the bottle cannot render; the SVG in the DOM stays visible. */
   onFailure?: (cause: unknown) => void;
+}
+
+export interface BottleOptions extends BottleCallbacks {
+  /** The hero section; its last half viewport tilts the bottle upright. */
+  hero?: HTMLElement | null;
+  /** The pinned process section; its `[data-process-bottle]` slot is the landing point. */
+  process?: HTMLElement | null;
 }
 
 export interface BottleHandle {
@@ -53,15 +66,15 @@ export interface BottleHandle {
  *  rotated silhouette matches the SVG's footprint (spec 0002 §2). */
 const FRAME_HEIGHT = 1.02;
 const TILT = -Math.PI / 4;
-const YAW_LIMIT = 0.05;
-const PITCH_LIMIT = 0.035;
+const PROCESS_SCALE = 0.72;
+const YAW_LIMIT = 0.09;
+const PITCH_LIMIT = 0.06;
+const FOCUS_SHIFT = 0.014;
 const FIELD_OF_VIEW = 30;
 const MAX_PIXEL_RATIO = 2;
 
-export function mountBottle(
-  canvas: HTMLCanvasElement,
-  callbacks: BottleCallbacks = {},
-): BottleHandle {
+export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = {}): BottleHandle {
+  const callbacks: BottleCallbacks = options;
   const renderer = new WebGLRenderer({
     canvas,
     alpha: true,
@@ -93,9 +106,11 @@ export function mountBottle(
   const pivot = new Group();
   pivot.rotation.z = TILT;
   const sway = new Group();
+  const focus = new Group();
   const bottle = new Group();
   pivot.add(sway);
-  sway.add(bottle);
+  sway.add(focus);
+  focus.add(bottle);
   scene.add(pivot);
 
   const clock = new Clock();
@@ -108,6 +123,28 @@ export function mountBottle(
   let interactive = false;
   let inView = true;
   let disposed = false;
+  let processShiftX = 0;
+
+  /**
+   * The canvas stays centred; the bottle moves inside it by shifting the scene
+   * pivot. Measuring the real DOM slot keeps the handoff aligned at 1024 and
+   * 1440 without hardcoding a percentage of the viewport.
+   */
+  function measureProcessShift(): void {
+    const slot = options.process?.querySelector<HTMLElement>('[data-process-bottle]');
+    if (!slot) return;
+
+    const slotRect = slot.getBoundingClientRect();
+    const canvasRect = canvas.getBoundingClientRect();
+    if (!slotRect.width || !canvasRect.width) return;
+
+    const slotCentre = slotRect.left + slotRect.width / 2;
+    const canvasCentre = canvasRect.left + canvasRect.width / 2;
+    // The camera is framed by height, so world units per pixel come from the
+    // canvas height. Using the width here clipped the bottle on the right once
+    // the canvas was widened for the two-column process layout.
+    processShiftX = ((slotCentre - canvasCentre) / canvasRect.height) * FRAME_HEIGHT;
+  }
 
   function resize(): void {
     const rect = canvas.getBoundingClientRect();
@@ -154,24 +191,30 @@ export function mountBottle(
     cancelAnimationFrame(frameHandle);
   }
 
-  const yawTo = gsap.quickTo(bottle.rotation, 'y', { duration: 0.7, ease: 'power3.out' });
-  const pitchTo = gsap.quickTo(bottle.rotation, 'x', { duration: 0.7, ease: 'power3.out' });
+  const yawTo = gsap.quickTo(focus.rotation, 'y', { duration: 0.7, ease: 'power3.out' });
+  const pitchTo = gsap.quickTo(focus.rotation, 'x', { duration: 0.7, ease: 'power3.out' });
+  const shiftXTo = gsap.quickTo(focus.position, 'x', { duration: 0.7, ease: 'power3.out' });
+  const shiftYTo = gsap.quickTo(focus.position, 'y', { duration: 0.7, ease: 'power3.out' });
 
   function onPointerMove(event: PointerEvent): void {
-    if (!interactive) return;
+    if (!interactive || !inView) return;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
 
-    const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    const y = ((event.clientY - rect.top) / rect.height) * 2 - 1;
-    yawTo(clamp(x) * YAW_LIMIT);
-    pitchTo(clamp(y) * PITCH_LIMIT);
+    const x = clamp(((event.clientX - rect.left) / rect.width) * 2 - 1);
+    const y = clamp(((event.clientY - rect.top) / rect.height) * 2 - 1);
+    yawTo(x * YAW_LIMIT);
+    pitchTo(y * PITCH_LIMIT);
+    shiftXTo(x * FOCUS_SHIFT);
+    shiftYTo(-y * FOCUS_SHIFT);
   }
 
   function resetPointer(): void {
     if (!interactive) return;
     yawTo(0);
     pitchTo(0);
+    shiftXTo(0);
+    shiftYTo(0);
   }
 
   function onVisibilityChange(): void {
@@ -198,6 +241,34 @@ export function mountBottle(
   canvas.addEventListener('webglcontextlost', onContextLost);
   intersection.observe(canvas);
 
+  /**
+   * The hero handoff. For the first half of the hero scroll the bottle keeps the
+   * 45 degree poster composition; over the second half it stands upright and
+   * scales to the process size, arriving exactly when the pinned section hits
+   * the top of the viewport.
+   */
+  let heroScroll: ScrollTrigger | undefined;
+  if (options.hero) {
+    measureProcessShift();
+    heroScroll = ScrollTrigger.create({
+      trigger: options.hero,
+      start: 'bottom 50%',
+      end: 'bottom top',
+      invalidateOnRefresh: true,
+      onRefresh: (self) => {
+        measureProcessShift();
+        pivot.position.x = processShiftX * self.progress;
+      },
+      onUpdate: (self) => {
+        const progress = self.progress;
+        pivot.rotation.z = TILT * (1 - progress);
+        pivot.scale.setScalar(1 - (1 - PROCESS_SCALE) * progress);
+        pivot.position.x = processShiftX * progress;
+      },
+    });
+  }
+
+  /** The bottle now stands still in the process slot; only the pointer moves it. */
   const loader = new GLTFLoader();
   // The GLB is mesh-optimised (EXT_meshopt_compression); the decoder ships with
   // three and keeps the asset at 44 kB instead of 126 kB.
@@ -244,6 +315,9 @@ export function mountBottle(
       stop();
       gsap.killTweensOf(bottle.position);
       gsap.killTweensOf(bottle.rotation);
+      gsap.killTweensOf(focus.rotation);
+      gsap.killTweensOf(focus.position);
+      heroScroll?.kill();
 
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointerMove);

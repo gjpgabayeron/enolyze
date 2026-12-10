@@ -160,19 +160,45 @@ body {
 }
 
 /* The 3D hero (ADR-0005) reuses the SVG's height so the swap cannot move the
-   page, and is square because the bottle is drawn into a 45° composition. The
-   same canvas is carried into the process section; `bottle.ts` scales the scene
-   down there instead of resizing the canvas every frame. */
+   page. The canvas spans the frame instead of staying square: the process
+   handoff shifts the bottle into the right column, and a square canvas clipped
+   its right edge. The camera still frames by height, so the bottle keeps its
+   size. `bottle.ts` scales the scene down for the process instead of resizing
+   the canvas every frame. */
 .hero-bottle-canvas {
+  width: 100%;
   height: min(97vh, calc(97vw - 524px), 872px);
-  aspect-ratio: 1 / 1;
 }
 
-/* The upright SVG fallback in the pinned process slot. It matches the scaled
-   3D bottle at 1440×900 closely enough that the swap does not jump. */
+/* The upright SVG fallback in the pinned process slot. It uses the same 0.72
+   scale as the 3D scene, so the artwork and the canvas land at the same size. */
 .process-bottle {
-  height: min(70vh, 628px);
+  height: min(69.84vh, calc(69.84vw - 377.28px), 628px);
   width: auto;
+}
+
+/* The pinned frame shows one step at a time. Copy and annotation both live in
+   one grid cell (or one stack), so swapping which one is visible cannot change
+   the height of the frame and cannot move the bottle. */
+[data-process-step],
+[data-process-visual] {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-process-step][data-active='true'],
+[data-process-visual][data-active='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+/* The rail under the header. `--process-progress` is written by ScrollTrigger
+   as a unitless 0-1 value; the default keeps the bar empty before GSAP lands. */
+.process-progress-fill {
+  width: calc(var(--process-progress, 0) * 100%);
 }
 
 /* One scene, one bottle: when the canvas lands, both authored fallbacks fade
@@ -181,9 +207,42 @@ body {
   opacity: 0;
 }
 
+/* The model sheet draws itself in the first time it is looked at: the blocks
+   rise into place and the importance bars grow from their origin. The bars are
+   that section's one authored motion; the rest is a quiet settle. */
+[data-reveal] [data-reveal-item] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-reveal][data-visible='true'] [data-reveal-item] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-reveal] [data-bar] {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-reveal][data-visible='true'] [data-bar] {
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .home-page *,
   .sandbox-page * {
     transition-duration: 0ms !important;
+  }
+
+  [data-reveal] [data-reveal-item],
+  [data-reveal] [data-bar] {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }

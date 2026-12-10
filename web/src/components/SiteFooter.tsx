@@ -1,0 +1,92 @@
+import wordmark from '../assets/home/wordmark.svg';
+
+const SIMULATOR_URL = '/simulator';
+const REPOSITORY_URL = 'https://github.com/gjpgabayeron/enolyze';
+const MODEL_CREDIT_URL =
+  'https://sketchfab.com/3d-models/3d-wine-bottle-model-399587f06b894b00bea59ee03841dbb6';
+
+const LINK_CLASS =
+  'transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy';
+
+const LINKS = [
+  { label: 'How it works', href: '#how-it-works' },
+  { label: 'The model', href: '#model' },
+  { label: 'Simulator', href: SIMULATOR_URL },
+  { label: 'GitHub', href: REPOSITORY_URL },
+];
+
+/**
+ * The page ends here: no 3D, no CTA banner, just the provenance and the one
+ * disclaimer the contract requires (docs/landing-content-brief.md §1.1).
+ */
+export function SiteFooter() {
+  return (
+    <footer className="relative bg-paper">
+      <div className="mx-auto max-w-[1440px] px-6 pt-16 pb-10 sm:px-16">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5">
+            <a
+              href="/"
+              aria-label="Enolyzer home"
+              className="inline-block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+            >
+              <img src={wordmark} alt="" aria-hidden className="h-7 w-auto" />
+            </a>
+            <p className="mt-5 max-w-[36ch] text-sm leading-6 text-ink-soft">
+              A wine-chemistry what-if simulator. Every score is a model estimate, not a
+              measurement.
+            </p>
+          </div>
+
+          <nav aria-label="Footer" className="lg:col-span-3">
+            <p className="label text-ink-soft">Explore</p>
+            <ul className="mt-5 grid gap-2.5 font-cal text-base tracking-[-0.02em]">
+              {LINKS.map((link) => (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    {...(link.href.startsWith('http')
+                      ? { target: '_blank', rel: 'noreferrer' }
+                      : {})}
+                    className={LINK_CLASS}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="lg:col-span-4">
+            <p className="label text-ink-soft">Data and credits</p>
+            <p className="mt-5 text-sm leading-6 text-pretty text-ink-soft">
+              UCI Wine Quality (Cortez et al., 2009),{' '}
+              <span className="whitespace-nowrap">CC BY 4.0</span>. Portuguese Vinho Verde; 6,497
+              raw records, 5,320 after removing exact duplicates.
+            </p>
+            <p className="mt-4 text-sm leading-6 text-pretty text-ink-soft">
+              Bottle model:{' '}
+              <a
+                href={MODEL_CREDIT_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="whitespace-nowrap underline underline-offset-2 hover:text-ink"
+              >
+                “3D Wine Bottle” by Johana-PS
+              </a>
+              , <span className="whitespace-nowrap">CC BY 4.0</span>.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-14 border-t border-ink/10 pt-6">
+          <p className="max-w-[92ch] text-sm leading-6">
+            Patterns in observational lab data, not causal effects. Not a replacement for bench
+            trials.
+          </p>
+          <p className="mt-5 text-xs leading-5 text-ink-soft">Enolyze, a CS105 project.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}

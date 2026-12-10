@@ -131,7 +131,7 @@ export default function App() {
 
       <header className="relative z-50 flex h-14 shrink-0 items-center justify-between border-b border-ink/10 bg-paper/90 px-4 backdrop-blur-sm sm:px-16">
         <a
-          href="?"
+          href="/"
           aria-label="Enolyzer home"
           className={`block size-8 rounded-none ${WORDMARK_FOCUS}`}
         >
@@ -142,6 +142,12 @@ export default function App() {
           aria-label="Primary"
           className="flex items-center gap-4 font-cal text-base tracking-[-0.02em]"
         >
+          <a
+            href="/#how-it-works"
+            className={`hidden transition-opacity hover:opacity-60 sm:inline ${WORDMARK_FOCUS}`}
+          >
+            HOW IT WORKS
+          </a>
           <a href="#about" className={`transition-opacity hover:opacity-60 ${WORDMARK_FOCUS}`}>
             ABOUT
           </a>

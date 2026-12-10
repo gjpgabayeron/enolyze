@@ -13,9 +13,19 @@ if (!rootElement) {
   throw new Error('index.html is missing <div id="root">');
 }
 
-// One static build, two entry views. Query routing keeps deep links working on
-// the same-origin StaticFiles mount without a server-side SPA fallback.
-const view = new URLSearchParams(window.location.search).get('view');
-const page = view === 'simulator' ? <App /> : <HomePage />;
+// One static build, two pages. The simulator owns /simulator; every other path
+// is the landing page. The query-string route predates it, so old links are
+// rewritten in place instead of rendering a second view.
+const SIMULATOR_PATH = '/simulator';
+const { pathname, search, hash } = window.location;
+const onSimulatorPath = pathname === SIMULATOR_PATH || pathname.startsWith(`${SIMULATOR_PATH}/`);
+const legacyView = new URLSearchParams(search).get('view') === 'simulator';
 
-createRoot(rootElement).render(<StrictMode>{page}</StrictMode>);
+if (legacyView && !onSimulatorPath) {
+  window.history.replaceState(null, '', `${SIMULATOR_PATH}${hash}`);
+}
+
+const isSimulator = onSimulatorPath || legacyView;
+if (isSimulator) document.title = 'Enolyze - Wine Chemistry Simulator';
+
+createRoot(rootElement).render(<StrictMode>{isSimulator ? <App /> : <HomePage />}</StrictMode>);

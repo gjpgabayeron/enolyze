@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-import wineBottle from '../assets/home/wine-bottle.svg';
 import { shouldMountBottle } from '../three/gate';
 
 /** How long the page waits after first paint before asking for the 3D chunk. */
@@ -19,10 +18,18 @@ const cancelSchedule: (handle: number) => void =
     : (handle) => window.clearTimeout(handle);
 
 /**
- * The `lg` hero bottle: the SVG always paints first, the 3D scene replaces it
- * only if the device gate passes, and the SVG stays in the DOM behind the canvas
- * for the lifetime of the page (ADR-0005). A failed import, a lost context or a
- * blocked chunk all end at the same place — today's artwork, no layout shift.
+ * The one 3D bottle on the landing page.
+ *
+ * It lives in a sticky 100dvh layer that spans the hero and the pinned process
+ * section, so the same scene is carried from the 45 degree hero composition to
+ * the upright process composition. `bottle.ts` owns the two ScrollTriggers:
+ * one tilts and scales the hero into the process slot, the other turns the
+ * bottle once while the process section is pinned.
+ *
+ * The SVG fallbacks stay in the hero and process layouts. When the first 3D
+ * frame lands, `data-bottle3d` on `<html>` fades them out; if the chunk, the
+ * gate or the context fails, the attribute never appears and the authored
+ * artwork remains. No layout depends on the canvas existing.
  */
 export function Bottle3D() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -36,25 +43,36 @@ export function Bottle3D() {
     let cancelled = false;
     let dispose: (() => void) | undefined;
 
+    const setFallback = (active: boolean) => {
+      if (active) {
+        document.documentElement.dataset.bottle3d = 'ready';
+      } else {
+        delete document.documentElement.dataset.bottle3d;
+      }
+      setReady(active);
+    };
+
     const start = () => {
       if (cancelled) return;
       import('../three/bottle')
         .then(({ mountBottle }) => {
           if (cancelled) return;
           const handle = mountBottle(canvas, {
+            hero: document.getElementById('hero'),
+            process: document.getElementById('how-it-works-pinned'),
             onFirstFrame: () => {
-              if (!cancelled) setReady(true);
+              if (!cancelled) setFallback(true);
             },
             onFailure: (cause) => {
               if (cancelled) return;
-              setReady(false);
-              console.warn('[bottle] 3D hero unavailable; keeping the SVG.', cause);
+              setFallback(false);
+              console.warn('[bottle] 3D bottle unavailable; keeping the SVG.', cause);
             },
           });
           dispose = handle.dispose;
         })
         .catch((cause: unknown) => {
-          console.warn('[bottle] 3D hero unavailable; keeping the SVG.', cause);
+          console.warn('[bottle] 3D bottle unavailable; keeping the SVG.', cause);
         });
     };
 
@@ -64,24 +82,16 @@ export function Bottle3D() {
       cancelled = true;
       cancelSchedule(idleHandle);
       dispose?.();
-      setReady(false);
+      setFallback(false);
     };
   }, []);
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-20 hidden items-center justify-center lg:flex">
-      <img
-        src={wineBottle}
-        alt=""
-        aria-hidden
-        className={`hero-bottle w-auto rotate-45 transition-opacity duration-200 ${
-          ready ? 'opacity-0' : 'opacity-100'
-        }`}
-      />
+    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
       <canvas
         ref={canvasRef}
         aria-hidden
-        className={`hero-bottle-canvas pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transition-opacity duration-200 ${
+        className={`hero-bottle-canvas pointer-events-none transition-opacity duration-200 ${
           ready ? 'opacity-100' : 'opacity-0'
         }`}
       />
