@@ -41,3 +41,6 @@ desktop.ini
 # Local artefacts from experiments that must never be committed
 ml/.cache/
 runs/
+
+# Raw Sketchfab download (14 MB). Optimised output lives in web/src/three/.
+web/src/assets/home/raw/

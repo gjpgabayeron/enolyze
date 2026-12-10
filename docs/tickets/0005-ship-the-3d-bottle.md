@@ -1,7 +1,7 @@
 ---
 id: 5
 title: Ship the 3D bottle behind the gate
-status: ready
+status: blocked
 blocks: []
 ---
 # Ship the 3D bottle behind the gate
@@ -37,4 +37,36 @@ Then the acceptance table in `docs/specs/0002-3d-bottle.md`: 1440 (3D), 1280 (3D
 (SVG), 390 (SVG), reduced motion (SVG), blocked chunk (SVG). The gate matrix is checkable
 headlessly by asserting `canvas` presence/absence at those widths.
 
-**Blocked by.** Ticket 0004 — the material decision has to land before this is sized.
+**Status note.** Ticket 0004 landed (verdict: ship the lathe); this ticket is ready once the single-bottle GLB exists.
+
+## Asset blocker — the Sketchfab GLB is not one bottle
+
+The source download ("Wines Bottles & Box" by Visthétique, CC BY 4.0) contains a wooden
+crate **and two bottles**. The crate comes out cleanly; one bottle does not:
+
+- `scene.gltf` has three meshes — `WineBox` (crate), `WineGlass` (bottle glass), `WineCap`
+  (capsule) — one node each, so the crate is a one-node prune: `gltf-transform prune`
+  drops 1 node, 1 mesh, 1 material and 3 textures.
+- What remains is two bottles lying at roughly 45°, each in **one welded mesh** (the glass
+  splits into 35 disconnected shells, the capsule into 168), with the scene nodes carrying
+  FBX matrices (`0.2394 × 0.01 × 16.479` scale plus rotations).
+- A plane split does not yield a bottle in either space. In local space no axis separates
+  them; in world space the vertex clusters come out uneven (0.27 × 0.38 × 0.30 vs 0.17
+  tall) rather than as two bottles.
+- Neither Blender nor another 3D editor is installed on this machine.
+
+So extracting one bottle needs a real editor, not a script. Two ways forward:
+
+1. **Blender, ~5 minutes:** import `scene.gltf`, delete the crate and one bottle, centre
+   the survivor, export `.glb` to `web/src/three/wine-bottle.glb`; this ticket then
+   continues with the loader, gate and fallback exactly as specified.
+2. **Ship the lathe** (ticket 0004's verdict) and leave this asset unused.
+
+Measured along the way, for whoever picks it up: `optimize --compress meshopt
+--texture-compress webp --texture-size 512 --simplify false` takes the crate-stripped
+scene from 12.77 MB to **222 kB GLB** (7,140 triangles per bottle, 6 textures), so size is
+not the obstacle — the split is.
+
+Also note the bottle is a **labelled Château Lafite Rothschild 1869** with a cream label.
+Even extracted, it will read as that bottle behind the `ENOLYZER` wordmark, where the
+lathe was traced from our own artwork.
