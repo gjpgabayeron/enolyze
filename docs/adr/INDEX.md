@@ -14,4 +14,5 @@ reads chronologically. The commit column is the commit that first added the file
 | [0002](0002-generated-types-from-openapi.md) | Frontend types are generated from OpenAPI, not from the JSON Schemas | accepted | 2026-12-02 | 94513f0 |
 | [0003](0003-about-the-model-lives-in-baselines.md) | "About the Model" data rides on `/api/baselines`, not a fourth endpoint | accepted | 2026-12-02 | 94513f0 |
 | [0004](0004-adrs-are-numbered-by-merge-order.md) | ADRs are numbered by merge order and indexed from git | accepted | 2026-12-02 | bf26b24 |
-| [0005](0005-3d-bottle-is-enhancement.md) | The 3D bottle is an enhancement; the SVG stays the site's bottle | accepted | 2026-12-10 | bcb89e6 |
+| [0005](0005-3d-bottle-is-enhancement.md) | The 3D bottle is an enhancement; the SVG stays the site's bottle | accepted | 2026-12-10 | 3c947c4 |
+| [0006](0006-tailwind-theme-is-the-token-source.md) | Tailwind's `@theme` block is the only place a token is declared | accepted | 2026-12-10 | pending |
