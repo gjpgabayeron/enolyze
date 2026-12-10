@@ -17,13 +17,12 @@ const SIMULATOR_URL = '?view=simulator';
  *
  * Two compositions from the same frame pair, not one layout squeezed:
  *
- * - Phone (Figma `Mobile`, node 1730:8761): the wordmark is re-set as two
+ * - Below `lg` (Figma `Mobile`, node 1730:8761): the wordmark is re-set as two
  *   stacked letter columns, the bottle stands upright on top of them, and the
- *   CTA centres underneath.
- * - Tablet and up (Figma `Homepage`, node 1730:8693): the horizontal wordmark,
- *   with the bottle in the flow below `xl` and as a 45° background layer above
- *   it. The three layers must stay in this order: solid wordmark, bottle,
- *   outline wordmark.
+ *   CTA centres underneath. Phones and tablets share this composition.
+ * - `lg` and up (Figma `Homepage`, node 1730:8693): the horizontal wordmark,
+ *   with the bottle as a 45° background layer behind the outline. The three
+ *   layers must stay in this order: solid wordmark, bottle, outline wordmark.
  */
 export function HomePage() {
   return (
@@ -71,10 +70,10 @@ export function HomePage() {
       <main className="relative flex min-h-[calc(100dvh-3.5rem)] flex-col">
         <h1 className="sr-only">Enolyzer — a wine-chemistry sandbox</h1>
 
-        {/* Phone: `px-[15.5vw]` is the frame's 64px gutter at its 412px width and
-            eases down on narrower phones; the bottle is inset 15% top and bottom,
-            so it and the wordmark both scale with the height of the screen. */}
-        <section className="relative flex h-[calc(100dvh-3.5rem)] flex-col sm:hidden">
+        {/* Phone and tablet: `px-[15.5vw]` is the frame's 64px gutter at its 412px
+            width and narrows on smaller screens; the bottle is inset 15% top and
+            bottom, so it and the wordmark both scale with the height of the screen. */}
+        <section className="relative flex h-[calc(100dvh-3.5rem)] flex-col lg:hidden">
           {/* The frame draws the bottle inside a 928:3546 box but overhangs the
               artwork 8.46% to the right and 5.17% past the bottom, which is what
               brings the glass base level with the CTA. */}
@@ -114,8 +113,8 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* Tablet and desktop: the original composition, unchanged. */}
-        <section className="relative hidden flex-1 flex-col px-6 py-6 sm:flex sm:px-16 sm:py-8">
+        {/* Laptop and desktop: the original composition, unchanged. */}
+        <section className="relative hidden flex-1 flex-col px-6 py-6 lg:flex lg:px-16 lg:py-8">
           {/* `my-auto` centres the block when the viewport is tall enough and lets
               it scroll from the top when it is not; `justify-center` would push the
               eyebrow above the scroll area on short, wide screens. */}
@@ -131,18 +130,9 @@ export function HomePage() {
                   src={wordmarkOutline}
                   alt=""
                   aria-hidden
-                  className="pointer-events-none absolute inset-0 z-30 hidden w-full xl:block"
+                  className="pointer-events-none absolute inset-0 z-30 hidden w-full lg:block"
                 />
               </div>
-            </div>
-
-            {/* Below `xl` the bottle leaves the absolute layer and sits in the flow,
-                so it cannot cover the CTA or the eyebrow. */}
-            <div
-              aria-hidden
-              className="hero-bottle-block pointer-events-none flex w-full items-center justify-center xl:hidden"
-            >
-              <img src={wineBottle} alt="" className="hero-bottle-inline w-auto rotate-45" />
             </div>
 
             <div className="flex w-full justify-end">
@@ -161,7 +151,7 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Background layer at `xl`: the 3D bottle when the device gate passes
+          {/* Background layer at `lg`: the 3D bottle when the device gate passes
               (ADR-0005), the SVG otherwise — and always in the DOM behind it. */}
           <Bottle3D />
         </section>

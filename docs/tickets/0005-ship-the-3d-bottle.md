@@ -48,6 +48,11 @@ Then the acceptance table in `docs/specs/0002-3d-bottle.md`: 1440 (3D), 1280 (3D
 (SVG), 390 (SVG), reduced motion (SVG), blocked chunk (SVG). The gate matrix is checkable
 headlessly by asserting `canvas` presence/absence at those widths.
 
+**Follow-up (2026-12-10):** the gate moved from 1280 to 1024 (spec 0002 §5, Decisions
+#1). The 1024 line in the checklist above records the gate as it shipped and is
+superseded: 1024 now mounts the 3D scene, and 768 replaces it as the stacked-hero
+control.
+
 ## Asset — the blocker, resolved
 
 The crate-and-two-bottles download recorded below was never used. A different model was

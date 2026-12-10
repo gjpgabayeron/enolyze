@@ -44,16 +44,19 @@ The SVG is used three times in `web/src/components/HomePage.tsx`:
 
 | Placement | Breakpoint | Current behaviour |
 | --- | --- | --- |
-| Stacked wordmark hero | `< sm` (phone) | upright, in the flow, 40vh |
-| In-flow hero block | `sm` – `xl` | rotated 45°, below the wordmark |
-| Background layer | `≥ xl` (1280) | rotated 45°, `absolute`, `z-20`, between the solid wordmark and its outline (`z-30`) |
+| Stacked wordmark hero | `< lg` (phone, tablet) | upright, in the flow, scaled with the viewport |
+| Background layer | `≥ lg` (1024) | rotated 45°, `absolute`, `z-20`, between the solid wordmark and its outline (`z-30`) |
 
-Only the third slot is a candidate for 3D. It is the composition the Figma artboard
+Only the second slot is a candidate for 3D. It is the composition the Figma artboard
 specifies at 1440, the bottle is already a free-standing layer there, and the layer order
 (solid wordmark → bottle → outline wordmark) can be preserved by putting a
-`pointer-events-none` canvas at `z-20`. The phone and tablet slots keep the SVG — the
-phone artboard is built around the stacked letter columns, and a canvas there would cost
-GPU for a composition that is already tight.
+`pointer-events-none` canvas at `z-20`. Below `lg` the stacked hero keeps the SVG — the
+artboard is built around the letter columns, and a canvas there would cost GPU for a
+composition that is already tight.
+
+**Update (2026-12-10):** the breakpoint moved from 1280 to 1024 after the first ship.
+1024 is still a laptop screen and shows the desktop composition; below it, phones and
+tablets share the stacked hero. The in-flow block between `sm` and `xl` is gone.
 
 ## Feasibility
 
@@ -134,7 +137,7 @@ Rendered only when **all** of these hold; otherwise the SVG remains:
 
 | Check | Why |
 | --- | --- |
-| `matchMedia('(min-width: 1280px)')` | the `xl` artboard is where the bottle is a background layer |
+| `matchMedia('(min-width: 1024px)')` | the laptop-and-up composition is where the bottle is a background layer |
 | `prefers-reduced-motion: no-preference` | motion is the point; a still 3D bottle is not worth 200 kB |
 | WebGL2 context creates | oldest supported baseline in Safari/Firefox |
 | `navigator.hardwareConcurrency >= 4` | avoids phones-in-disguise and low-end Chromebooks |
@@ -196,14 +199,15 @@ Then, on the built site (`uv run uvicorn api.main:app --port 8000` after `pnpm b
 | --- | --- |
 | 1440×900, WebGL2 on | canvas at `z-20`, SVG hidden after the first frame, wordmark outline still on top |
 | 1440×900, reduced motion | no canvas request at all; SVG visible |
-| 1024×768 | SVG only; the 3D chunk never requested |
-| 390×844 | SVG only (stacked hero unchanged) |
+| 1024×768, WebGL2 on | canvas at `z-20`, SVG hidden, outline on top, CTA clickable |
+| 768×1024 | SVG only, stacked hero; the 3D chunk never requested |
+| 390×844 | SVG only, stacked hero |
 | DevTools → disable WebGL / block the 3D chunk | SVG stays, console has one handled warning, no layout shift |
 | Lighthouse (mobile + desktop) | CLS 0, LCP within +200 ms of the pre-3D build |
 | Tab hidden for 30 s | rAF stopped, no GPU work (Performance panel) |
 
 The gate matrix is checkable headlessly with the same CDP harness already used for the
-responsive screenshots: assert `canvas` presence at 1440 and absence at 1024 and 390.
+responsive screenshots: assert `canvas` presence at 1024 and 1440, absence at 768 and 390.
 
 ## Risks
 
@@ -218,8 +222,8 @@ responsive screenshots: assert `canvas` presence at 1440 and absence at 1024 and
 
 ## Decisions
 
-1. **Breakpoint:** 3D only at `≥ 1280`. The `xl` artboard is the one composition where the
-   bottle is already a free-standing layer; 1024–1279 keeps the SVG.
+1. **Breakpoint:** 3D from `≥ 1024`. A 1024-wide screen is still a laptop and gets the
+   desktop composition; below that, phones and tablets share the stacked hero and the SVG.
 2. **Reduced motion:** SVG only. No still 3D frame — a static canvas is 200 kB of nothing.
 3. **Material:** baked glass first. `transmission` is only revisited if the spike holds
    60 fps with it; the fallback material is the extruded billboard of the existing artwork.

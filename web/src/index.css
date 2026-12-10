@@ -86,7 +86,7 @@ body {
 }
 
 /* The landing hero scales the bottle with the viewport. The linear cap keeps the
-   rotated bounding box clear of the right-aligned CTA from 1280px up, and lands
+   rotated bounding box clear of the right-aligned CTA from 1024px up, and lands
    on the Figma's 872px bottle height at 1440px. */
 .hero-bottle {
   height: min(97vh, calc(97vw - 524px));
@@ -98,29 +98,6 @@ body {
 .hero-bottle-canvas {
   height: min(97vh, calc(97vw - 524px));
   aspect-ratio: 1 / 1;
-}
-
-/* Below `xl` the bottle is part of the flow instead of the background layer.
-   44vh reads as "poster" on a phone held upright; on a 390px-tall landscape
-   viewport it pushes the CTA off the first screen, so the short-viewport case
-   compresses both the slot and the bottle inside it. */
-.hero-bottle-block {
-  height: 44vh;
-}
-
-.hero-bottle-inline {
-  height: 40vh;
-}
-
-@media (max-height: 640px) {
-  .hero-bottle-block {
-    height: 26vh;
-    min-height: 6rem;
-  }
-
-  .hero-bottle-inline {
-    height: 24vh;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

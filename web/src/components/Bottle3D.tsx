@@ -19,7 +19,7 @@ const cancelSchedule: (handle: number) => void =
     : (handle) => window.clearTimeout(handle);
 
 /**
- * The `xl` hero bottle: the SVG always paints first, the 3D scene replaces it
+ * The `lg` hero bottle: the SVG always paints first, the 3D scene replaces it
  * only if the device gate passes, and the SVG stays in the DOM behind the canvas
  * for the lifetime of the page (ADR-0005). A failed import, a lost context or a
  * blocked chunk all end at the same place — today's artwork, no layout shift.
@@ -69,7 +69,7 @@ export function Bottle3D() {
   }, []);
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-20 hidden items-center justify-center xl:flex">
+    <div className="pointer-events-none absolute inset-0 z-20 hidden items-center justify-center lg:flex">
       <img
         src={wineBottle}
         alt=""

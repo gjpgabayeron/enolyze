@@ -8,7 +8,7 @@
  * dares change.
  */
 
-const XL_WIDTH = '(min-width: 1280px)';
+const LG_WIDTH = '(min-width: 1024px)';
 const MOTION = '(prefers-reduced-motion: no-preference)';
 
 interface NetworkInformation {
@@ -40,7 +40,7 @@ function hasWebGL2(): boolean {
 export function shouldMountBottle(): boolean {
   if (typeof window === 'undefined') return false;
 
-  if (!window.matchMedia(XL_WIDTH).matches) return false;
+  if (!window.matchMedia(LG_WIDTH).matches) return false;
   if (!window.matchMedia(MOTION).matches) return false;
 
   const navigatorHints = navigator as NavigatorHints;
