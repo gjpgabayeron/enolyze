@@ -1,7 +1,7 @@
 ---
 id: 5
 title: Ship the 3D bottle behind the gate
-status: blocked
+status: ready
 blocks: []
 ---
 # Ship the 3D bottle behind the gate
