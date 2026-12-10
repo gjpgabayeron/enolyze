@@ -59,25 +59,25 @@ export function SliderField({ feature, range, value, baseline, onChange }: Props
         <span className="text-ink-soft">{unit}</span>
       </div>
 
-      <div className="relative h-10 overflow-hidden rounded-[10px] bg-track/80 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-burgundy">
+      <div className="relative h-10 overflow-hidden rounded-[10px] bg-track/85 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-burgundy">
         <div
           aria-hidden
-          className="absolute inset-y-0 left-0 bg-[#f59e0b]/10"
+          className="absolute inset-y-0 left-0 bg-[#f59e0b]/30"
           style={{ width: `${low}%` }}
         />
         <div
           aria-hidden
-          className="absolute inset-y-0 bg-[#15803d]/30"
+          className="absolute inset-y-0 bg-[#15803d]/60"
           style={{ left: `${low}%`, width: `${high - low}%` }}
         />
         <div
           aria-hidden
-          className="absolute inset-y-0 right-0 bg-[#f59e0b]/10"
+          className="absolute inset-y-0 right-0 bg-[#f59e0b]/30"
           style={{ left: `${high}%` }}
         />
         <div
           aria-hidden
-          className="absolute inset-y-0 left-0 rounded-[10px] bg-bark/25"
+          className="absolute inset-y-0 left-0 rounded-[10px] bg-bark/35"
           style={{ width: `${position}%` }}
         />
 
@@ -93,7 +93,7 @@ export function SliderField({ feature, range, value, baseline, onChange }: Props
           onChange={(event) => onChange(feature.key, Number(event.target.value))}
         />
 
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-end pr-4 text-base leading-6 tabular-nums text-paper">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-end pr-4 text-base font-medium leading-6 tabular-nums text-white">
           {nf(value, feature.decimals)}
         </div>
       </div>

@@ -121,60 +121,50 @@ export default function App() {
         }}
       />
 
-      <header className="relative z-30">
-        <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-4 px-4 sm:gap-8 sm:px-8 lg:px-16">
+      <header className="relative z-50 flex h-14 items-center justify-between px-4 sm:px-16">
+        <a
+          href="?"
+          aria-label="Enolyzer home"
+          className="block size-8 rounded-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+        >
+          <img src={appIcon} alt="" className="block size-8" />
+        </a>
+
+        <nav
+          aria-label="Primary"
+          className="flex items-center gap-4 font-cal text-base tracking-[-0.02em]"
+        >
           <a
-            href="?"
-            aria-label="Enolyzer home"
-            className="block size-8 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+            href="#about"
+            className="transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
           >
-            <img src={appIcon} alt="" className="block size-8" />
+            ABOUT
           </a>
-
-          <nav
-            aria-label="Primary"
-            className="flex items-center gap-4 font-cal text-base tracking-[-0.02em]"
+          <a
+            href={REPOSITORY_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
           >
-            <a
-              href="#about"
-              className="transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
-            >
-              ABOUT
-            </a>
-            <a
-              href={REPOSITORY_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
-            >
-              GITHUB
-            </a>
-          </nav>
-
-          <div className="ml-auto flex items-center gap-3">
-            {health?.mock && (
-              <span className="whitespace-nowrap rounded-[2px] bg-burgundy/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.88px] text-burgundy">
-                mock model
-              </span>
-            )}
-          </div>
-        </div>
+            GITHUB
+          </a>
+        </nav>
       </header>
 
       <main className="relative z-10 mx-auto grid max-w-[1600px] grid-cols-1 gap-6 px-4 pb-8 pt-4 sm:gap-8 sm:px-8 sm:pt-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-12 lg:px-16 lg:pt-8">
         <MobileScoreBar result={result} pending={pending} error={simulationError} />
 
         <section aria-label="Parameters" className="min-w-0">
-          <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-ink/10 pb-3">
+          <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-ink/10 pb-3">
             <WineTypeToggle value={wineType} onChange={setWineType} />
-            <p className="min-w-0 flex-1 text-[13px] leading-5 text-ink-soft">
+            <p className="order-2 w-full text-[13px] leading-5 text-ink-soft sm:w-auto sm:flex-1">
               <span className="font-medium text-ink">{template?.name ?? 'Typical wine'}</span> —
               adjust any parameter and watch the estimate move.
             </p>
             <button
               type="button"
               onClick={() => setValues({ ...baseline })}
-              className="ml-auto rounded-[2px] border border-ink/20 px-3 py-1.5 text-[13px] font-medium text-ink transition-colors hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy"
+              className="order-1 ml-auto rounded-[2px] border border-ink/20 px-3 py-1.5 text-[13px] font-medium text-ink transition-colors hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy sm:order-3"
             >
               Reset to baseline
             </button>
