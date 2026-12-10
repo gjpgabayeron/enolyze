@@ -29,9 +29,10 @@ body {
 }
 
 /* The simulator scrubber (Figma `Slider`, node 1747:34): a real range input
-   laid over the 40px bar. The thumb is transparent except for a 2px grip, so
-   click-to-jump, drag and keyboard all stay native. Track colours are painted
-   by the component, because they encode the p05-p95 band (spec §8.2). */
+   laid over the 40px bar. The thumb is painted as a high-contrast grip with a
+   dark ring, so its position reads against the green band, the amber tail and
+   the base track alike. Track colours are painted by the component, because
+   they encode the p05-p95 band (spec §8.2). */
 .scrubber {
   -webkit-appearance: none;
   appearance: none;
@@ -43,31 +44,25 @@ body {
 .scrubber::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 20px;
-  height: 20px;
+  width: 10px;
+  height: 30px;
   border: 0;
-  border-radius: 2px;
-  background: linear-gradient(
-    to right,
-    transparent 9px,
-    rgb(255 252 247 / 0.9) 9px,
-    rgb(255 252 247 / 0.9) 11px,
-    transparent 11px
-  );
+  border-radius: 3px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 2px rgb(16 24 21 / 0.7),
+    0 2px 6px rgb(0 0 0 / 0.4);
 }
 
 .scrubber::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
+  width: 10px;
+  height: 30px;
   border: 0;
-  border-radius: 2px;
-  background: linear-gradient(
-    to right,
-    transparent 9px,
-    rgb(255 252 247 / 0.9) 9px,
-    rgb(255 252 247 / 0.9) 11px,
-    transparent 11px
-  );
+  border-radius: 3px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 2px rgb(16 24 21 / 0.7),
+    0 2px 6px rgb(0 0 0 / 0.4);
 }
 
 /* The landing hero scales the bottle with the viewport. The linear cap keeps the
