@@ -60,6 +60,12 @@ jobs:
         working-directory: web
         run: pnpm typecheck
 
+      # The design system's only enforcement: every colour, type step and radius
+      # must resolve to a token in src/index.css. See docs/design-system.md.
+      - name: Lint (design tokens)
+        working-directory: web
+        run: pnpm lint
+
       - name: Build
         working-directory: web
         run: pnpm build
