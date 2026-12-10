@@ -453,7 +453,7 @@ The current page is a single full-height hero. A content page can sit below it w
 | 5 | About | Who, what data, how it was built | Team, dataset, stack, AI use, credits |
 | 6 | Final CTA | Send the visitor to the simulator | Start Enolyzing and a repository link |
 
-Suggested nav: `OVERVIEW · MODEL · ABOUT · GITHUB`, with the wordmark as home. The current ABOUT link points at `?view=simulator#about`. Once the landing has an About section, decide whether that link should scroll locally and leave the simulator's detailed About panel as a secondary destination.
+Suggested nav: `OVERVIEW · MODEL · ABOUT · GITHUB`, with the wordmark as home. The simulator is its own page at `/simulator`, so the ABOUT link points at `/simulator#about`. Once the landing has an About section, decide whether that link should scroll locally and leave the simulator's detailed About panel as a secondary destination.
 
 Content rhythm: alternate a short editorial statement with a diagram and a small evidence block. The hero is spacious. The sections below should look like a report, not a dashboard.
 
@@ -574,7 +574,7 @@ Do not invent a sommelier endorsement, a winery partnership, user counts, awards
 4. **Audience emphasis.** Students, winemakers, or general curious visitors? The current copy is aimed at students and curious tasters. Confirm before writing examples.
 5. **AI disclosure placement.** A short line and repository link on the landing, with the full statement in the report? Recommendation: yes.
 6. **Team details.** Names and roles are in the spec. Photos and bios are not. Confirm whether to publish names at all, since the course may expect it.
-7. **Live URL and contact.** No public deployment URL or contact email is in the repo. The CTA can stay relative (`?view=simulator`). A contact link needs a real address.
+7. **Live URL and contact.** No public deployment URL or contact email is in the repo. The CTA can stay relative (`/simulator`). A contact link needs a real address.
 8. **Depth.** Headline metrics and limitations, or the full per-type and per-quality-band tables? Recommendation: headline metrics on the landing, with the detailed tables behind a disclosure or in the report.
 
 ## 8. Sources

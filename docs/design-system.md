@@ -109,7 +109,7 @@ also carries a word.
 | `ink-soft`   | `#6a655f` | secondary text, labels, footer                              |
 | `bark`       | `#17251e` | the selected toggle segment                                 |
 | `track`      | `#252c29` | the slider's base track                                     |
-| `burgundy`   | `#800020` | identity: wordmark rule, focus ring, negative delta         |
+| `burgundy`   | `#800020` | identity: wordmark rule, focus ring, negative delta, closing block |
 | `ok`         | `#15803d` | typical: the p05–p95 band, a positive delta, a pending score |
 | `caution`    | `#f59e0b` | unusual but observed: the extreme tail, a realism warning    |
 | `danger`     | `#dc2626` | wrong or unavailable: out-of-range zone, load failure        |
@@ -160,6 +160,15 @@ green, amber and the dark track alike. Elevation is expressed by the border.
 Borders are 1px, `border-ink/10` for a surface and `border-ink/20` … `/25` for a
 control. The landing's 2px and 4px burgundy CTA borders are artwork.
 
+The landing marks a new section with a chapter rule: a 2px `ink` line across the
+viewport with a 64px `burgundy` tick on the content column (`SectionRule`). A
+section that changes surface is its own boundary and does not take the rule: the
+model sheet sits on `ink/5`, the closing block is a full `burgundy` surface, and
+the footer returns to `paper`. Burgundy at that size is identity, not a status,
+and it appears once per page. Surfaces run edge to edge; only the content stops
+at 1440px, so a section's colour reaches the viewport edge on a wide screen while
+its copy and rules keep the same column as every other section.
+
 ## Primitives
 
 `web/src/ui/` holds five files and no dependency. Each is a function, not a
@@ -182,8 +191,10 @@ brand. If a future screen needs emphasis, it needs a design conversation, not a
 
 Focus: `FOCUS_RING` is `focus-visible:outline-2 focus-visible:outline-offset-2
 focus-visible:outline-burgundy`. The wordmark links use offset 4, because a 32px
-box needs the ring pushed further out to read as belonging to it. There is no
-other focus treatment in the app; `outline: none` appears nowhere.
+box needs the ring pushed further out to read as belonging to it. On the burgundy
+closing block the ring switches to `paper`, so it stays visible against the
+surface. There is no other focus treatment in the app; `outline: none` appears
+nowhere.
 
 ## What the linter enforces
 
