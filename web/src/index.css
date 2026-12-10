@@ -92,6 +92,14 @@ body {
   height: min(97vh, calc(97vw - 524px));
 }
 
+/* The 3D hero (ADR-0005) reuses the SVG's height so the swap cannot move the
+   page, and is square because the bottle is drawn into a 45° composition. It
+   sits centred over the artwork; the SVG is hidden by opacity, never removed. */
+.hero-bottle-canvas {
+  height: min(97vh, calc(97vw - 524px));
+  aspect-ratio: 1 / 1;
+}
+
 /* Below `xl` the bottle is part of the flow instead of the background layer.
    44vh reads as "poster" on a phone held upright; on a 390px-tall landscape
    viewport it pushes the CTA off the first screen, so the short-viewport case

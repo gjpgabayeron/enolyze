@@ -7,6 +7,7 @@ import wordmark from '../assets/home/wordmark.svg';
 import wordmarkOutline from '../assets/home/wordmark-outline.svg';
 import wordmarkStackLeft from '../assets/home/wordmark-stack-left.svg';
 import wordmarkStackRight from '../assets/home/wordmark-stack-right.svg';
+import { Bottle3D } from './Bottle3D';
 
 const REPOSITORY_URL = 'https://github.com/gjpgabayeron/enolyze';
 const SIMULATOR_URL = '?view=simulator';
@@ -160,11 +161,26 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="pointer-events-none absolute inset-0 z-20 hidden items-center justify-center xl:flex">
-            <img src={wineBottle} alt="" className="hero-bottle w-auto rotate-45" />
-          </div>
+          {/* Background layer at `xl`: the 3D bottle when the device gate passes
+              (ADR-0005), the SVG otherwise — and always in the DOM behind it. */}
+          <Bottle3D />
         </section>
       </main>
+
+      {/* CC BY 4.0 attribution for the bottle model (spec 0002 §7). The licence
+          text lives next to the GLB; this is the credit the licence requires. */}
+      <p className="absolute right-4 bottom-2 z-50 text-[10px] leading-4 text-black/45 sm:right-16">
+        Bottle model:{' '}
+        <a
+          href="https://sketchfab.com/3d-models/3d-wine-bottle-model-399587f06b894b00bea59ee03841dbb6"
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-2 hover:text-black/70"
+        >
+          “3D Wine Bottle” by Johana-PS
+        </a>
+        , CC BY 4.0
+      </p>
     </div>
   );
 }
