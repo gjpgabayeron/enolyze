@@ -23,7 +23,7 @@ export function MobileScoreBar({ result, pending, error }: Props) {
   return (
     <div
       aria-hidden
-      className="sticky top-14 z-20 -mx-4 border-b border-ink/10 bg-paper/95 px-4 py-2 backdrop-blur sm:-mx-8 lg:hidden"
+      className="sticky top-0 z-20 -mx-4 border-b border-ink/10 bg-paper/95 px-4 py-2 backdrop-blur sm:-mx-8 lg:hidden"
     >
       <div className="flex items-center justify-between gap-3">
         <span className="text-[11px] font-medium uppercase tracking-[0.88px] text-ink-soft">

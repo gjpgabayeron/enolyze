@@ -65,6 +65,26 @@ body {
     0 2px 6px rgb(0 0 0 / 0.4);
 }
 
+/* Long panes (parameters, results) scroll inside the fixed shell rather than
+   pushing the page. Thin, muted scrollbar so it does not read as chrome. */
+.scroll-area {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(17 17 17 / 0.25) transparent;
+}
+
+.scroll-area::-webkit-scrollbar {
+  width: 8px;
+}
+
+.scroll-area::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background-color: rgb(17 17 17 / 0.2);
+}
+
+.scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
 /* The landing hero scales the bottle with the viewport. The linear cap keeps the
    rotated bounding box clear of the right-aligned CTA from 1280px up, and lands
    on the Figma's 872px bottle height at 1440px. */

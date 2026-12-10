@@ -7,7 +7,6 @@ import { AboutModel } from './components/AboutModel';
 import { MobileScoreBar } from './components/MobileScoreBar';
 import { ScorePanel } from './components/ScorePanel';
 import { SliderField } from './components/SliderField';
-import { WineTypeToggle } from './components/WineTypeToggle';
 import { useSimulation } from './hooks/useSimulation';
 import { FORMULATION_NOTE_DISCLAIMER, downloadFormulationNote } from './lib/export-note';
 import { WINE_LABELS } from './types';
@@ -22,7 +21,9 @@ import type {
 const REPOSITORY_URL = 'https://github.com/gjpgabayeron/enolyze';
 
 export default function App() {
-  const [wineType, setWineType] = useState<WineType>('red');
+  // The wine-type toggle was removed at the user's request; the simulator is
+  // red-only until a control comes back. The contract still ships both types.
+  const wineType: WineType = 'red';
   const [meta, setMeta] = useState<BaselinesResponse | null>(null);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [baseline, setBaseline] = useState<FeatureValues | null>(null);
@@ -114,7 +115,7 @@ export default function App() {
   const template = meta.baselines[wineType];
 
   return (
-    <div className="sandbox-page relative min-h-dvh bg-white text-ink">
+    <div className="sandbox-page flex h-dvh flex-col overflow-hidden bg-white text-ink">
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 z-0 opacity-10"
@@ -125,7 +126,7 @@ export default function App() {
         }}
       />
 
-      <header className="sticky top-0 z-50 flex h-14 items-center justify-between border-b border-black/5 bg-[#fffdf9]/90 px-4 backdrop-blur-sm sm:px-16">
+      <header className="relative z-50 flex h-14 shrink-0 items-center justify-between border-b border-black/5 bg-[#fffdf9]/90 px-4 backdrop-blur-sm sm:px-16">
         <a
           href="?"
           aria-label="Enolyzer home"
@@ -155,26 +156,29 @@ export default function App() {
         </nav>
       </header>
 
-      <main className="relative z-10 mx-auto grid max-w-[1600px] grid-cols-1 gap-6 px-4 pb-8 pt-4 sm:gap-8 sm:px-8 sm:pt-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-12 lg:px-16 lg:pt-8">
+      <main className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1600px] flex-1 flex-col overflow-y-auto px-4 pb-6 pt-4 sm:px-8 sm:pt-6 lg:flex-row lg:gap-12 lg:overflow-hidden lg:px-16 lg:pt-8">
         <MobileScoreBar result={result} pending={pending} error={simulationError} />
 
-        <section aria-label="Parameters" className="min-w-0">
-          <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-ink/10 pb-3">
-            <WineTypeToggle value={wineType} onChange={setWineType} />
-            <p className="order-2 w-full text-[13px] leading-5 text-ink-soft sm:w-auto sm:flex-1">
+        <section
+          aria-label="Parameters"
+          className="min-w-0 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col"
+        >
+          <div className="mb-6 flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-ink/10 pb-3">
+            <p className="min-w-0 flex-1 text-[13px] leading-5 text-ink-soft">
               <span className="font-medium text-ink">{template?.name ?? 'Typical wine'}</span> —
               adjust any parameter and watch the estimate move.
             </p>
             <button
               type="button"
               onClick={() => setValues({ ...baseline })}
-              className="order-1 ml-auto rounded-[2px] border border-ink/20 px-3 py-1.5 text-[13px] font-medium text-ink transition-colors hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy sm:order-3"
+              className="ml-auto rounded-[2px] border border-ink/20 px-3 py-1.5 text-[13px] font-medium text-ink transition-colors hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy"
             >
               Reset to baseline
             </button>
           </div>
 
-          <div className="flex flex-col gap-8">
+          {/* The only scroll container on desktop: the parameters, not the page. */}
+          <div className="scroll-area flex flex-col gap-8 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pb-4 lg:pr-2">
             {groups.map((group) => {
               const summaryId = `group-${group.group}`;
               const isOpen = !collapsed[group.group];
@@ -244,7 +248,7 @@ export default function App() {
           </div>
         </section>
 
-        <aside className="min-w-0 space-y-4 lg:sticky lg:top-8 lg:self-start">
+        <aside className="scroll-area mt-6 min-w-0 space-y-4 lg:mt-0 lg:w-[26rem] lg:shrink-0 lg:overflow-y-auto lg:pb-4">
           <ScorePanel
             result={result}
             labels={labels}
@@ -256,7 +260,7 @@ export default function App() {
         </aside>
       </main>
 
-      <footer className="relative z-10 mx-auto max-w-[1600px] px-4 pb-8 text-[11px] leading-4 text-ink-soft sm:px-8 lg:px-16">
+      <footer className="relative z-10 mx-auto w-full max-w-[1600px] shrink-0 border-t border-black/5 px-4 pb-3 pt-2 text-[11px] leading-4 text-ink-soft sm:px-8 lg:px-16">
         {FORMULATION_NOTE_DISCLAIMER}
       </footer>
     </div>
