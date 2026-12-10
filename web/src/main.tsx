@@ -1,7 +1,6 @@
 import '@fontsource/cal-sans/400.css';
 import '@fontsource/ibm-plex-sans/latin-400.css';
 import '@fontsource/ibm-plex-sans/latin-500.css';
-import '@fontsource/nunito-sans/latin-700.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
