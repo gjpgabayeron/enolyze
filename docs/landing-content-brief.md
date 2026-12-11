@@ -119,7 +119,8 @@ The course requires an app for non-technical users (`docs/project_requirements.m
 
 > For students learning wine chemistry, makers exploring a formulation, and anyone curious about what the numbers can and cannot tell you.
 
-*Open question.* Confirm whether the public audience is mainly students, winemakers, or general curious visitors. The tone can stay the same, but the examples and glossary depth should follow the answer.
+*Resolved 2026-12-11.* Students and curious learners are the primary audience;
+makers are secondary. See `PRODUCT.md`.
 
 ### 2.6 What is worth showing
 
@@ -432,7 +433,8 @@ The repo keeps one entry per session with the date, agent and model, task, the p
 
 > This project was built with AI assistance under human review. The prompts, the model used, and what a person checked are recorded in [`docs/ai-use-log.md`](https://github.com/gjpgabayeron/enolyze/blob/main/docs/ai-use-log.md).
 
-*Open question.* Decide whether the full AI statement lives on the landing page, in the report, or only in the repository. The course requires it in the report. A short landing disclosure plus a link is honest without turning the page into a methodology appendix.
+*Decided 2026-12-11.* The full AI Use Statement lives in the report and
+`docs/ai-use-log.md`; the landing page carries none. See `PRODUCT.md`.
 
 ### 4.8 Credits
 
