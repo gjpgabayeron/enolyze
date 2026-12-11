@@ -1,6 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import wineBottle from '../assets/home/wine-bottle.svg';
+import { useBaselines } from '../hooks/useBaselines';
+import { setLabelFocus } from '../lib/label-focus';
+import { LabelPlate } from './LabelPlate';
 import { ProcessVisuals } from './ProcessVisuals';
 import { SectionRule } from './SectionRule';
 
@@ -100,6 +103,29 @@ function ProcessProgress() {
  */
 export function ProcessSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const meta = useBaselines();
+  const [beat, setBeat] = useState(0);
+  // The plate needs the room of a wide desktop frame: below this the headline
+  // and the sheet share the same band of the screen. Narrower desktops keep the
+  // annotation card they have always had.
+  const [wide, setWide] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1360px)').matches,
+  );
+  // The plate is the last beat and only exists once the API has answered. With
+  // the API down the section behaves exactly as it did before the plate.
+  const labelActive = meta !== null && wide && beat === COUNT - 1;
+
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1360px)');
+    const onChange = () => setWide(query.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    setLabelFocus(labelActive);
+    return () => setLabelFocus(false);
+  }, [labelActive]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -131,6 +157,7 @@ export function ProcessSection() {
           for (const item of items) {
             item.dataset.active = String(Number(item.dataset.index) === index);
           }
+          setBeat(index);
         };
         setActive(0);
 
@@ -180,6 +207,7 @@ export function ProcessSection() {
       id="how-it-works-pinned"
       className="relative"
       aria-label="How it works"
+      data-label-active={labelActive ? 'true' : 'false'}
     >
       <SectionRule />
       {/* Below `lg`: the same steps in reading order, no pinned scene. */}
@@ -200,6 +228,12 @@ export function ProcessSection() {
             </li>
           ))}
         </ol>
+
+        {meta && (
+          <div className="mt-16 max-w-[440px]">
+            <LabelPlate meta={meta} />
+          </div>
+        )}
       </div>
 
       {/* `lg` and up: pinned frame. The bottle slot is a full-height overlay so
@@ -240,6 +274,20 @@ export function ProcessSection() {
             </div>
             <div aria-hidden />
           </div>
+
+          {/* The plate lands under the bottle at the last beat, in the same
+              right column the bottle occupies. It is inert until then, so the
+              hidden figure is neither focusable nor clickable. */}
+          {meta && (
+            <div className="pointer-events-none absolute inset-0 hidden grid-cols-2 gap-16 px-6 sm:px-16 min-[1360px]:grid">
+              <div aria-hidden />
+              <div className="relative flex items-end justify-end">
+                <div className="pointer-events-auto mb-[6vh] w-[440px]" inert={!labelActive}>
+                  <LabelPlate meta={meta} active={labelActive} />
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>

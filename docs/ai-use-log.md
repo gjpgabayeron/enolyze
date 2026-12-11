@@ -20,6 +20,28 @@ submission produces fiction.
 
 ## Log
 
+### 2026-12-12 — the label plate (overdrive, spec 0003)
+
+- **Agent / model:** opencode / deepseek-v4.1-flash
+- **Task:** no ticket before the work; overdrive enhancement to the landing, written up as
+  `docs/specs/0003-label-plate.md` and `docs/tickets/0007-label-plate.md`.
+- **Prompt:** "@implement overdrive" — then the direction was chosen from three offered
+  options: **"B. The label explains itself"** (the bottle's label unfolds into the
+  simulator index at the last process beat).
+- **Human check:** owner picked the direction and the constraint that nothing on the plate
+  may invent a score, a band or a value. Agent checks: the plate reads labels, units,
+  decimals, values and p05–p95/min–max from `GET /api/baselines` only (grep for literal
+  feature names in `LabelPlate.tsx` returns nothing); screenshots at 1440×900, 1366×768
+  and 390×844 show the plate in front of the glass, clear of the headline, first group
+  open; 1280×800 falls back to annotation card 04 with no plate; hover opens `protection`
+  (3 rows), keyboard focus opens `structure`, a second activation closes it, mouse leave
+  restores `acidity`, and `inert` keeps the hidden plate out of the tab order;
+  `pnpm typecheck && pnpm lint:web && pnpm build`, `MOCK_MODE=1 uv run pytest` (36 passed)
+  and `pnpm docs:check` pass; the Impeccable detector returns `[]`.
+  **Not verified:** the fallback when the API is down was reasoned from the hook's catch
+  but not exercised in the browser; the bottle's pointer response while the plate is open
+  was not re-tested by hand after the lift.
+
 ### 2026-12-10 — wine switch, real baselines, physical slider bounds
 
 - **Agent / model:** opencode / deepseek-v4.1-flash

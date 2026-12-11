@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { subscribeLabelFocus } from '../lib/label-focus';
 import { shouldMountBottle } from '../three/gate';
 
 /** How long the page waits after first paint before asking for the 3D chunk. */
@@ -42,6 +43,7 @@ export function Bottle3D() {
 
     let cancelled = false;
     let dispose: (() => void) | undefined;
+    let unsubscribeFocus: (() => void) | undefined;
 
     const setFallback = (active: boolean) => {
       if (active) {
@@ -70,6 +72,7 @@ export function Bottle3D() {
             },
           });
           dispose = handle.dispose;
+          unsubscribeFocus = subscribeLabelFocus(handle.setLabelFocus);
         })
         .catch((cause: unknown) => {
           console.warn('[bottle] 3D bottle unavailable; keeping the SVG.', cause);
@@ -81,6 +84,7 @@ export function Bottle3D() {
     return () => {
       cancelled = true;
       cancelSchedule(idleHandle);
+      unsubscribeFocus?.();
       dispose?.();
       setFallback(false);
     };

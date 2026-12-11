@@ -201,6 +201,51 @@ body {
   width: calc(var(--process-progress, 0) * 100%);
 }
 
+/* The label plate (spec 0003): the bottle's label unfolded at the last beat.
+   It rises from under the bottle; while a step earlier than that is showing,
+   the wrapper around it is `inert`, so the hidden plate is not in the tab order. */
+.label-plate {
+  opacity: 0;
+  transform: translateY(18px) scale(0.97);
+  transform-origin: 50% 85%;
+  transition:
+    opacity 500ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.label-plate[data-active='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+/* The miniature bands draw from the left when a group opens. The needle is a
+   sibling, so it stays at its true position instead of scaling with the paint. */
+@media (prefers-reduced-motion: no-preference) {
+  .label-track-band {
+    transform-origin: left center;
+    transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @starting-style {
+    .label-track-band {
+      transform: scaleX(0);
+    }
+  }
+}
+
+/* The plate lands where annotation 04 sits. The plate is the fuller version of
+   that card, so the card steps aside rather than stacking two diagrams. The
+   section gains a stacking level only at that beat: the pinned section carries a
+   transform, so the plate could not otherwise paint over the 3D layer. Nothing
+   else is visible at this beat, so the glass loses nothing. */
+#how-it-works-pinned[data-label-active='true'] {
+  z-index: 20;
+}
+
+[data-label-active='true'] [data-process-visual][data-index='3'] {
+  opacity: 0;
+}
+
 /* One scene, one bottle: when the canvas lands, both authored fallbacks fade
    out. Without the attribute the page keeps the SVGs. */
 [data-bottle3d='ready'] .bottle-fallback {

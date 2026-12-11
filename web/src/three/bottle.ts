@@ -60,6 +60,8 @@ export interface BottleOptions extends BottleCallbacks {
 
 export interface BottleHandle {
   dispose: () => void;
+  /** Calms the idle sway and pointer response while the label plate is open. */
+  setLabelFocus: (active: boolean) => void;
 }
 
 /** The bottle is normalised to 1 unit tall; the frame is a touch tighter so the
@@ -105,10 +107,14 @@ export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = 
 
   const pivot = new Group();
   pivot.rotation.z = TILT;
+  // The label beat's own transform: the hero handoff owns `pivot`, so the
+  // presentation lives one level down and the two never write the same fields.
+  const present = new Group();
   const sway = new Group();
   const focus = new Group();
   const bottle = new Group();
-  pivot.add(sway);
+  pivot.add(present);
+  present.add(sway);
   sway.add(focus);
   focus.add(bottle);
   scene.add(pivot);
@@ -124,6 +130,8 @@ export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = 
   let inView = true;
   let disposed = false;
   let processShiftX = 0;
+  /** 0 = the idle hero/process motion; 1 = squared up for the label plate. */
+  const focusState = { amount: 0 };
 
   /**
    * The canvas stays centred; the bottle moves inside it by shifting the scene
@@ -164,8 +172,15 @@ export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = 
     resize();
 
     const elapsed = clock.getElapsedTime();
-    sway.rotation.y = Math.sin(elapsed * 0.45) * 0.012;
-    sway.rotation.x = Math.sin(elapsed * 0.31 + 1.2) * 0.006;
+    const swayScale = 1 - focusState.amount;
+    sway.rotation.y = Math.sin(elapsed * 0.45) * 0.012 * swayScale;
+    sway.rotation.x = Math.sin(elapsed * 0.31 + 1.2) * 0.006 * swayScale;
+    // Present the bottle above the plate: a small lift, a step back and a shift
+    // toward the paper's centre, so the glass reads behind the sheet instead of
+    // centred under it.
+    present.position.y = focusState.amount * 0.14;
+    present.position.x = focusState.amount * 0.06;
+    present.scale.setScalar(1 - focusState.amount * 0.08);
 
     renderer.render(scene, camera);
 
@@ -197,7 +212,7 @@ export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = 
   const shiftYTo = gsap.quickTo(focus.position, 'y', { duration: 0.7, ease: 'power3.out' });
 
   function onPointerMove(event: PointerEvent): void {
-    if (!interactive || !inView) return;
+    if (!interactive || !inView || focusState.amount > 0.01) return;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
 
@@ -309,6 +324,15 @@ export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = 
   );
 
   return {
+    setLabelFocus(active) {
+      if (active) resetPointer();
+      gsap.to(focusState, {
+        amount: active ? 1 : 0,
+        duration: 0.9,
+        ease: 'power3.out',
+        overwrite: true,
+      });
+    },
     dispose() {
       if (disposed) return;
       disposed = true;
@@ -317,6 +341,7 @@ export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = 
       gsap.killTweensOf(bottle.rotation);
       gsap.killTweensOf(focus.rotation);
       gsap.killTweensOf(focus.position);
+      gsap.killTweensOf(focusState);
       heroScroll?.kill();
 
       intersection.disconnect();

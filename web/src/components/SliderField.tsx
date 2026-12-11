@@ -1,4 +1,5 @@
 import { formatFeature, formatUnit } from '../lib/format';
+import { percentOf } from '../lib/range';
 import type { FeatureOut, FeatureRange } from '../types';
 
 type Props = {
@@ -8,12 +9,6 @@ type Props = {
   baseline: number;
   onChange: (key: string, value: number) => void;
 };
-
-function percentOf(value: number, range: FeatureRange): number {
-  const span = range.physical_max - range.physical_min;
-  if (span <= 0) return 0;
-  return Math.min(100, Math.max(0, ((value - range.physical_min) / span) * 100));
-}
 
 const nf = (value: number, decimals: number) => formatFeature(value, decimals);
 
