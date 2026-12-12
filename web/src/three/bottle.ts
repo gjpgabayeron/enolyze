@@ -24,6 +24,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 import bottleUrl from '../assets/home/wine-bottle.glb?url';
+import { clamp01 } from '../lib/clamp';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -60,8 +61,9 @@ export interface BottleOptions extends BottleCallbacks {
 
 export interface BottleHandle {
   dispose: () => void;
-  /** Calms the idle sway and pointer response while the label plate is open. */
-  setLabelFocus: (active: boolean) => void;
+  /** How far the label plate has unrolled, 0–1: calms the sway, fades the
+   *  pointer pull and steps the glass back behind the sheet. */
+  setLabelUnroll: (amount: number) => void;
 }
 
 /** The bottle is normalised to 1 unit tall; the frame is a touch tighter so the
@@ -132,6 +134,7 @@ export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = 
   let processShiftX = 0;
   /** 0 = the idle hero/process motion; 1 = squared up for the label plate. */
   const focusState = { amount: 0 };
+  let wasUnrolled = false;
 
   /**
    * The canvas stays centred; the bottle moves inside it by shifting the scene
@@ -178,9 +181,9 @@ export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = 
     // Present the bottle above the plate: a small lift, a step back and a shift
     // toward the paper's centre, so the glass reads behind the sheet instead of
     // centred under it.
-    present.position.y = focusState.amount * 0.14;
-    present.position.x = focusState.amount * 0.06;
-    present.scale.setScalar(1 - focusState.amount * 0.08);
+    present.position.y = focusState.amount * 0.1;
+    present.position.x = focusState.amount * 0.05;
+    present.scale.setScalar(1 - focusState.amount * 0.06);
 
     renderer.render(scene, camera);
 
@@ -212,12 +215,15 @@ export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = 
   const shiftYTo = gsap.quickTo(focus.position, 'y', { duration: 0.7, ease: 'power3.out' });
 
   function onPointerMove(event: PointerEvent): void {
-    if (!interactive || !inView || focusState.amount > 0.01) return;
+    if (!interactive || !inView) return;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
 
-    const x = clamp(((event.clientX - rect.left) / rect.width) * 2 - 1);
-    const y = clamp(((event.clientY - rect.top) / rect.height) * 2 - 1);
+    // The pointer's pull fades with the unroll, so the bottle settles as the
+    // sheet covers it rather than switching off under the cursor.
+    const weight = 1 - focusState.amount;
+    const x = clamp(((event.clientX - rect.left) / rect.width) * 2 - 1) * weight;
+    const y = clamp(((event.clientY - rect.top) / rect.height) * 2 - 1) * weight;
     yawTo(x * YAW_LIMIT);
     pitchTo(y * PITCH_LIMIT);
     shiftXTo(x * FOCUS_SHIFT);
@@ -324,14 +330,13 @@ export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = 
   );
 
   return {
-    setLabelFocus(active) {
-      if (active) resetPointer();
-      gsap.to(focusState, {
-        amount: active ? 1 : 0,
-        duration: 0.9,
-        ease: 'power3.out',
-        overwrite: true,
-      });
+    setLabelUnroll(next) {
+      // Scroll-scrubbed: the caller writes the amount every frame of the pin,
+      // so the bottle's retreat tracks the sheet instead of easing behind it.
+      const clamped = clamp01(next);
+      if (clamped > 0.01 && !wasUnrolled) resetPointer();
+      wasUnrolled = clamped > 0.01;
+      focusState.amount = clamped;
     },
     dispose() {
       if (disposed) return;

@@ -20,6 +20,25 @@ submission produces fiction.
 
 ## Log
 
+### 2026-12-12 — the label plate unrolls with the scroll
+
+- **Agent / model:** opencode / deepseek-v4.1-flash
+- **Task:** revision pass on `docs/specs/0003-label-plate.md` / ticket 0007 after the first
+  label plate shipped (`b10c24c`).
+- **Prompt:** "It doesn't seem so shocking or has a wow effect." — the agent read that as
+  the fade-in being the whole event, and rewrote the beat as a scroll-scrubbed unroll.
+- **Human check:** owner owns the judgement of whether the beat now lands; nothing here is a
+  substitute for that. Agent checks: the plate's clip, fold line and bottle recession track
+  one `--label-unroll` value written from the pin's `onUpdate` (0.078 → 1.0 across the last
+  quarter); screenshots at 1440×900 with the fold cutting the first row, then the body row,
+  then the finished 490×454 sheet, clear of the headline, card 04 hidden; 1366×768 at 440px
+  with 10px clearance; 390×844 static after the steps with no clip; reduced motion shows the
+  sheet at full height with no fold line; API base pointed at a dead port: no plate, card 04
+  still visible and the section leaves its z-index alone; `pnpm typecheck && pnpm lint:web &&
+  pnpm build`, `MOCK_MODE=1 uv run pytest` (36 passed) and `pnpm docs:check` pass.
+  **Not verified:** the bottle's pointer response by hand after the recession; the
+  1024/1280 fallback was carried over from v1, not re-shot.
+
 ### 2026-12-12 — the label plate (overdrive, spec 0003)
 
 - **Agent / model:** opencode / deepseek-v4.1-flash

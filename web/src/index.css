@@ -202,9 +202,14 @@ body {
 }
 
 /* The label plate (spec 0003): the bottle's label unfolded at the last beat.
-   It rises from under the bottle; while a step earlier than that is showing,
-   the wrapper around it is `inert`, so the hidden plate is not in the tab order. */
+   On a narrow screen it rises and settles; a wide desktop instead clips it open
+   along `--label-unroll` (0-1, written by the pin's scroll) with a burgundy
+   leading rule riding the fold, so the sheet is pulled from the glass by the
+   reader's own gesture rather than delivered as an animation. While a step
+   earlier than that is showing, the wrapper around it is `inert`, so the hidden
+   plate is not in the tab order. */
 .label-plate {
+  position: relative;
   opacity: 0;
   transform: translateY(18px) scale(0.97);
   transform-origin: 50% 85%;
@@ -216,6 +221,25 @@ body {
 .label-plate[data-active='true'] {
   opacity: 1;
   transform: none;
+}
+
+.label-plate-scrub,
+.label-plate-scrub[data-active='true'] {
+  transform: perspective(1200px) rotateX(calc((1 - var(--label-unroll, 0)) * 12deg));
+  transform-origin: 50% 0;
+  clip-path: inset(0 0 calc((1 - var(--label-unroll, 0)) * 100%) 0);
+  transition: opacity 180ms linear;
+}
+
+.label-plate-scrub::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--label-unroll, 0) * 100% - 2px);
+  height: 2px;
+  background: var(--color-burgundy);
+  opacity: calc(1 - var(--label-unroll, 0));
+  pointer-events: none;
 }
 
 /* The miniature bands draw from the left when a group opens. The needle is a
@@ -242,7 +266,7 @@ body {
   z-index: 20;
 }
 
-[data-label-active='true'] [data-process-visual][data-index='3'] {
+[data-label-ready='true'] [data-process-visual][data-index='3'] {
   opacity: 0;
 }
 
@@ -289,5 +313,16 @@ body {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  /* No clipped scroll-play: the sheet is simply there when its beat arrives. */
+  .label-plate-scrub,
+  .label-plate-scrub[data-active='true'] {
+    clip-path: none;
+    transform: none;
+  }
+
+  .label-plate-scrub::after {
+    content: none;
   }
 }

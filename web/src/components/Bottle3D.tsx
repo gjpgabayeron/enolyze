@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { subscribeLabelFocus } from '../lib/label-focus';
+import { subscribeLabelUnroll } from '../lib/label-unroll';
 import { shouldMountBottle } from '../three/gate';
 
 /** How long the page waits after first paint before asking for the 3D chunk. */
@@ -72,7 +72,7 @@ export function Bottle3D() {
             },
           });
           dispose = handle.dispose;
-          unsubscribeFocus = subscribeLabelFocus(handle.setLabelFocus);
+          unsubscribeFocus = subscribeLabelUnroll(handle.setLabelUnroll);
         })
         .catch((cause: unknown) => {
           console.warn('[bottle] 3D bottle unavailable; keeping the SVG.', cause);

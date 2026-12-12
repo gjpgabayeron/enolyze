@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import wineBottle from '../assets/home/wine-bottle.svg';
 import { useBaselines } from '../hooks/useBaselines';
-import { setLabelFocus } from '../lib/label-focus';
+import { clamp01 } from '../lib/clamp';
+import { setLabelUnroll } from '../lib/label-unroll';
 import { LabelPlate } from './LabelPlate';
 import { ProcessVisuals } from './ProcessVisuals';
 import { SectionRule } from './SectionRule';
@@ -31,6 +32,7 @@ const STEPS = [
 ];
 
 const COUNT = STEPS.length;
+const WIDE_QUERY = '(min-width: 1360px)';
 
 type StepData = (typeof STEPS)[number];
 
@@ -104,28 +106,33 @@ function ProcessProgress() {
 export function ProcessSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const meta = useBaselines();
-  const [beat, setBeat] = useState(0);
   // The plate needs the room of a wide desktop frame: below this the headline
   // and the sheet share the same band of the screen. Narrower desktops keep the
   // annotation card they have always had.
   const [wide, setWide] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1360px)').matches,
+    () => typeof window !== 'undefined' && window.matchMedia(WIDE_QUERY).matches,
   );
-  // The plate is the last beat and only exists once the API has answered. With
+  const wideRef = useRef(wide);
+  const metaRef = useRef(false);
+  metaRef.current = meta !== null;
+  // Two thresholds, because the sheet has two jobs. `labelUnrolling` starts the
+  // unroll, steps the annotation card aside and raises the section's stacking
+  // level; `labelReady` eventually lets the sheet take focus, once enough of it
+  // has unrolled to read. The plate only exists once the API has answered: with
   // the API down the section behaves exactly as it did before the plate.
-  const labelActive = meta !== null && wide && beat === COUNT - 1;
+  const [labelUnrolling, setLabelUnrolling] = useState(false);
+  const [labelReady, setLabelReady] = useState(false);
+  const labelActive = meta !== null && wide && labelUnrolling;
 
   useEffect(() => {
-    const query = window.matchMedia('(min-width: 1360px)');
-    const onChange = () => setWide(query.matches);
+    const query = window.matchMedia(WIDE_QUERY);
+    const onChange = () => {
+      wideRef.current = query.matches;
+      setWide(query.matches);
+    };
     query.addEventListener('change', onChange);
     return () => query.removeEventListener('change', onChange);
   }, []);
-
-  useEffect(() => {
-    setLabelFocus(labelActive);
-    return () => setLabelFocus(false);
-  }, [labelActive]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -157,7 +164,6 @@ export function ProcessSection() {
           for (const item of items) {
             item.dataset.active = String(Number(item.dataset.index) === index);
           }
-          setBeat(index);
         };
         setActive(0);
 
@@ -173,10 +179,28 @@ export function ProcessSection() {
           onUpdate: (self) => {
             section.style.setProperty('--process-progress', self.progress.toFixed(4));
             setActive(Math.min(COUNT - 1, Math.floor(self.progress * COUNT)));
+
+            // The sheet is not a reward at the end of the pin; it is unrolled by
+            // the reader's own scroll through the last quarter of it, and the
+            // bottle recedes by the same amount. One gesture, one number.
+            const unroll = wideRef.current ? clamp01((self.progress - 0.75) / 0.25) : 0;
+            section.style.setProperty('--label-unroll', unroll.toFixed(4));
+            // With no baselines there is no sheet, so the bottle must not recede
+            // for one: the section keeps its pre-plate behaviour.
+            const hasPlate = metaRef.current;
+            setLabelUnroll(hasPlate ? unroll : 0);
+            setLabelUnrolling(hasPlate && unroll > 0);
+            setLabelReady(hasPlate && unroll > 0.5);
           },
         });
 
-        return () => trigger.kill();
+        return () => {
+          trigger.kill();
+          setLabelUnroll(0);
+          section.style.removeProperty('--label-unroll');
+          setLabelUnrolling(false);
+          setLabelReady(false);
+        };
       });
 
       revert = () => mm.revert();
@@ -208,6 +232,7 @@ export function ProcessSection() {
       className="relative"
       aria-label="How it works"
       data-label-active={labelActive ? 'true' : 'false'}
+      data-label-ready={labelReady ? 'true' : 'false'}
     >
       <SectionRule />
       {/* Below `lg`: the same steps in reading order, no pinned scene. */}
@@ -276,14 +301,18 @@ export function ProcessSection() {
           </div>
 
           {/* The plate lands under the bottle at the last beat, in the same
-              right column the bottle occupies. It is inert until then, so the
-              hidden figure is neither focusable nor clickable. */}
+              right column the bottle occupies. It unrolls from its top edge as
+              the pin's last quarter is scrolled, and is inert until enough of
+              it has opened to read. */}
           {meta && (
             <div className="pointer-events-none absolute inset-0 hidden grid-cols-2 gap-16 px-6 sm:px-16 min-[1360px]:grid">
               <div aria-hidden />
               <div className="relative flex items-end justify-end">
-                <div className="pointer-events-auto mb-[6vh] w-[440px]" inert={!labelActive}>
-                  <LabelPlate meta={meta} active={labelActive} />
+                <div
+                  className="pointer-events-auto mb-[6vh] w-[440px] min-[1440px]:w-[490px]"
+                  inert={!labelReady}
+                >
+                  <LabelPlate meta={meta} active={labelActive} scrubbed />
                 </div>
               </div>
             </div>

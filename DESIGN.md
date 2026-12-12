@@ -161,7 +161,7 @@ A warm, low-saturation palette of paper, ink and bottle glass, with a single oxb
 
 ### Primary
 
-- **Oxblood Burgundy** (`#800020`): identity, not emphasis. The rule beside the wordmark, the keyboard focus ring, the negative delta, the closing block on the landing. It is the only chromatic colour allowed to appear without a status meaning.
+- **Oxblood Burgundy** (`#800020`): identity, not emphasis. The rule beside the wordmark, the keyboard focus ring, the negative delta, the closing block on the landing, the label plate's printed livery. It is the only chromatic colour allowed to appear without a status meaning.
 
 ### Secondary
 
@@ -185,7 +185,7 @@ This is a functional trio, not decoration. There is no fourth family and no `inf
 
 ### Named Rules
 
-**The One Oxblood Rule.** Burgundy takes one role in a screen region and no second appearance: the wordmark rule, or a focus ring, or the closing block, or a negative delta. Its rarity is what makes it read as a label on the bottle rather than as a button.
+**The One Oxblood Rule.** Burgundy takes one role in a screen region and no second appearance: the wordmark rule, or a focus ring, or the closing block, or a negative delta. The label plate's wordmark and the fold line that trails its unroll are a single printed livery, so they count as one role. Its rarity is what makes it read as a label on the bottle rather than as a button.
 
 **The Fill-and-Ink Rule.** A status colour is used as a fill with its `*-ink` partner as text. Setting text in `ok`, `caution` or `danger` at small sizes is a contrast bug, not a style choice.
 
@@ -246,9 +246,11 @@ The single exception is the scrubber thumb, which carries a 2px dark ring plus a
 
 Corner radius is a function of the element, not a mood: if a person presses it, `2px`; if it holds a block of content, `8px`; if it measures progress or contribution, `9999px`; if it is the wordmark box, `0`.
 
-Borders are 1px everywhere except the landing's CTA artwork, which may carry a 2px or 4px burgundy rule. Nothing is clipped except the slider frame, where `overflow-hidden` keeps the coloured bands inside the 8px surface. There are no circles, no squircles, no glass cards, and no corner ornament.
+Borders are 1px everywhere except the landing's CTA artwork, which may carry a 2px or 4px burgundy rule. Nothing is clipped except the slider frame, where `overflow-hidden` keeps the coloured bands inside the 8px surface, and the label plate's unroll cut (The Unroll Rule). There are no circles, no squircles, no glass cards, and no corner ornament.
 
 **The Press-or-Hold Rule.** Two radii carry the whole interface: `control` for anything interactive, `surface` for anything containing. A third value for a single component is drift.
+
+**The Unroll Rule.** One sheet on the landing, the label plate, may be revealed by a straight horizontal cut that travels down as the pin scrolls. A 2px burgundy fold line rides the cut while it moves and belongs to the plate's printed livery, not to the page accent. No other surface may be clipped or revealed this way, and under `prefers-reduced-motion: reduce` the sheet is simply present with no cut and no fold line.
 
 ## Components
 

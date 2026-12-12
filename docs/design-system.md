@@ -109,7 +109,7 @@ also carries a word.
 | `ink-soft`   | `#6a655f` | secondary text, labels, footer                              |
 | `bark`       | `#17251e` | the selected toggle segment                                 |
 | `track`      | `#252c29` | the slider's base track                                     |
-| `burgundy`   | `#800020` | identity: wordmark rule, focus ring, negative delta, closing block |
+| `burgundy`   | `#800020` | identity: wordmark rule, focus ring, negative delta, closing block, label plate's printed livery |
 | `ok`         | `#15803d` | typical: the p05–p95 band, a positive delta, a pending score |
 | `caution`    | `#f59e0b` | unusual but observed: the extreme tail, a realism warning    |
 | `danger`     | `#dc2626` | wrong or unavailable: out-of-range zone, load failure        |
@@ -268,8 +268,9 @@ Written down so nobody half-implements them:
   block behind a `data-theme` attribute — not a scattering of `dark:` classes.
 - **No component library.** No `cva`, no `clsx`, no `tailwind-merge`, no Radix.
   Spec §8.1: "No component library required; keep it small."
-- **No motion system.** GSAP exists for the one hero entrance (ADR-0005).
-  Transitions are `transition-colors` on interactive elements and nothing more.
+- **No motion system.** GSAP exists for the one hero entrance (ADR-0005), the
+  pinned process rail, and the scroll-scrubbed unroll of the label plate. Other
+  transitions are `transition-colors` on interactive elements and nothing more.
 
 ## Adding a token
 

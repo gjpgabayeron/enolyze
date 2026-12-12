@@ -3,11 +3,15 @@ import { useId, useMemo, useState } from 'react';
 import { formatFeature, formatUnit } from '../lib/format';
 import { percentOf } from '../lib/range';
 import type { BaselinesResponse, FeatureOut, FeatureRange } from '../types';
+import { cx } from '../ui/cx';
 
 type Props = {
   meta: BaselinesResponse;
   /** False while the pinned frame is showing an earlier step. */
   active?: boolean;
+  /** On a wide desktop the sheet unrolls with the pin's scroll instead of
+   *  fading in; the mobile figure is always fully open. */
+  scrubbed?: boolean;
 };
 
 type Group = { group: string; features: FeatureOut[] };
@@ -113,7 +117,7 @@ function PlateRow({
  * There is deliberately no score, delta or warning here — the plate shows what
  * the model reads, not what it concludes.
  */
-export function LabelPlate({ meta, active = true }: Props) {
+export function LabelPlate({ meta, active = true, scrubbed = false }: Props) {
   const uid = useId().replace(/:/g, '');
   const template = meta.baselines.red;
   const groups = useMemo(() => groupFeatures(meta.features), [meta]);
@@ -123,15 +127,26 @@ export function LabelPlate({ meta, active = true }: Props) {
 
   return (
     <figure
-      className="label-plate border border-ink/15 bg-paper px-5 py-5 text-ink xl:px-6 xl:py-6"
+      className={cx(
+        'label-plate border border-ink/15 bg-paper px-5 py-5 text-ink xl:px-6 xl:py-6',
+        scrubbed && 'label-plate-scrub',
+      )}
       data-active={active ? 'true' : 'false'}
     >
-      <p className="label text-ink-soft">Template · Red</p>
-      <h3 className="mt-2 font-cal text-lg leading-tight tracking-[-0.02em]">
+      {/* The bottle's own livery, so the sheet reads as the label leaving the
+          glass rather than a panel arriving beside it. The wordmark and the
+          fold line are one printed role, not two accents (DESIGN.md, The
+          Unroll Rule). */}
+      <div className="flex items-baseline justify-between gap-4">
+        <p className="font-cal text-xl leading-none tracking-[0.09em] text-burgundy">ENOLYZER</p>
+        <p className="label text-ink-soft">Red</p>
+      </div>
+      <div aria-hidden className="mt-3 h-px w-full bg-ink/15" />
+
+      <h3 className="mt-3 font-cal text-lg leading-tight tracking-[-0.02em]">
         The label, unrolled.
       </h3>
       <p className="mt-0.5 text-xs text-ink-soft">{template.name}</p>
-      <div aria-hidden className="mt-3 h-px w-10 bg-burgundy" />
 
       <div
         className="mt-2 divide-y divide-ink/10 border-t border-ink/10"
@@ -204,7 +219,7 @@ export function LabelPlate({ meta, active = true }: Props) {
           </li>
         </ul>
         <p className="mt-1.5 text-xs leading-4 text-ink-soft">
-          The red template, plus the ranges it was judged against.
+          One real red row; the bands are dataset ranges, not this wine&rsquo;s interval.
         </p>
       </div>
     </figure>
