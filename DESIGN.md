@@ -144,7 +144,7 @@ The system refuses the console. There are no metric tiles, no badge walls, no sh
 
 - Warm paper (`#fffcf7`) over sheet white (`#ffffff`), never gray, with a 10% paper-grain overlay on the simulator shell.
 - Depth by hairline: 1px `ink` at 10–25% opacity. Exactly one shadow exists in the whole product, under the scrubber thumb.
-- One accent, used rarely: oxblood burgundy is the wordmark rule, the focus ring, the negative delta, and the closing block — never a filled action.
+- One accent, used rarely: oxblood burgundy is the wordmark rule, the focus ring, the negative delta, the closing block, or the hero field — one full-bleed chapter per page, never a filled action.
 - Two faces with fixed jobs: Cal Sans 400 for display only, IBM Plex Sans for every word of text and every figure.
 - A closed nine-step type scale; a size outside it fails to compile.
 - Status is always a fill-and-ink pair, and never the only signal.
@@ -161,7 +161,7 @@ A warm, low-saturation palette of paper, ink and bottle glass, with a single oxb
 
 ### Primary
 
-- **Oxblood Burgundy** (`#800020`): identity, not emphasis. The rule beside the wordmark, the keyboard focus ring, the negative delta, the closing block on the landing, the label plate's printed livery. It is the only chromatic colour allowed to appear without a status meaning.
+- **Oxblood Burgundy** (`#800020`): identity, not emphasis. The rule beside the wordmark, the keyboard focus ring, the negative delta, the closing block on the landing, the hero field, the label plate's printed livery. It is the only chromatic colour allowed to appear without a status meaning.
 
 ### Secondary
 
@@ -185,7 +185,7 @@ This is a functional trio, not decoration. There is no fourth family and no `inf
 
 ### Named Rules
 
-**The One Oxblood Rule.** Burgundy takes one role in a screen region and no second appearance: the wordmark rule, or a focus ring, or the closing block, or a negative delta. The label plate's wordmark and the fold line that trails its unroll are a single printed livery, so they count as one role. Its rarity is what makes it read as a label on the bottle rather than as a button.
+**The One Oxblood Rule.** Burgundy takes one role in a screen region and no second appearance: the wordmark rule, or a focus ring, or the closing block, or a negative delta, or the hero field. The label plate's wordmark and the fold line that trails its unroll are a single printed livery, so they count as one role. Its rarity is what makes it read as a label on the bottle rather than as a button.
 
 **The Fill-and-Ink Rule.** A status colour is used as a fill with its `*-ink` partner as text. Setting text in `ok`, `caution` or `danger` at small sizes is a contrast bug, not a style choice.
 
@@ -251,6 +251,8 @@ Borders are 1px everywhere except the landing's CTA artwork, which may carry a 2
 **The Press-or-Hold Rule.** Two radii carry the whole interface: `control` for anything interactive, `surface` for anything containing. A third value for a single component is drift.
 
 **The Unroll Rule.** One sheet on the landing, the label plate, may be revealed by a straight horizontal cut that travels down as the pin scrolls. A 2px burgundy fold line rides the cut while it moves and belongs to the plate's printed livery, not to the page accent. No other surface may be clipped or revealed this way, and under `prefers-reduced-motion: reduce` the sheet is simply present with no cut and no fold line.
+
+**The Burgundy Field.** One section per page may reverse the sheet: a full-bleed burgundy field behind the hero, carrying paper type, paper-filled controls, and a header that takes the field's colour instead of paper while it sits on the colour. The field is the bottle's label enlarged to a chapter, so its ink is the label's cream (`paper`), never `page` white, and the wordmark inverts rather than being redrawn in the accent. It ends exactly at the hero's bottom edge. No other section may take the field, and burgundy never becomes a section background further down the page.
 
 ## Components
 

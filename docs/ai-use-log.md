@@ -20,6 +20,27 @@ submission produces fiction.
 
 ## Log
 
+### 2026-12-12 — the hero takes the bottle's burgundy field
+
+- **Agent / model:** opencode / deepseek-v4.1-flash
+- **Task:** no ticket; owner-directed change to the landing hero after the label plate
+  unrolled (`1b69d7f`).
+- **Prompt:** "How about changing the bg color of the hero section to burgendy? and
+  updating the text color to contrast with it." — offered three placements (full-bleed
+  hero, a label block inside the hero, the closing block only); owner chose the
+  full-bleed hero.
+- **Human check:** owner judges whether the field reads as a wine label or as a coloured
+  banner; that is not something an agent can settle. Agent checks: at 1440×900 the field is
+  one viewport tall and ends at the hero's bottom edge, the wordmark and both CTAs invert
+  to `paper` with `burgundy` text, the header wears the field's colour until the field has
+  scrolled past it and then returns to `paper` with a hairline; no horizontal overflow;
+  390×844 stays
+  one column with the flat bottle silhouette legible; `pnpm typecheck && pnpm lint:web &&
+  pnpm build` pass. The colour rule is written into `DESIGN.md` as The Burgundy Field,
+  and the One Oxblood Rule now names the hero field as one allowed role.
+  **Not verified:** the mid-range Android phone the owner will present from; the seam where
+  the field passes under the fixed header was eyeballed at three scroll positions only.
+
 ### 2026-12-12 — the label plate unrolls with the scroll
 
 - **Agent / model:** opencode / deepseek-v4.1-flash

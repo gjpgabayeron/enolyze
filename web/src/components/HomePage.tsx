@@ -29,8 +29,9 @@ const SIMULATOR_URL = '/simulator';
  * the copy.
  *
  * The header is fixed from the start but transparent, so at rest it reads as
- * part of the hero. Once the top sentinel leaves the viewport it gains the paper
- * fill and the hairline; that is the only sticky state.
+ * part of the hero. It keeps that fill while any of the burgundy field is under
+ * it, and gains the paper fill and the hairline once the field has scrolled
+ * past the bar; that is the only sticky state.
  *
  * Two hero compositions from the same frame pair, not one layout squeezed:
  *
@@ -42,17 +43,20 @@ const SIMULATOR_URL = '/simulator';
  *   layers must stay in this order: solid wordmark, bottle, outline wordmark.
  */
 export function HomePage() {
-  const topRef = useRef<HTMLDivElement>(null);
+  const heroFieldRef = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
 
   useEffect(() => {
-    const top = topRef.current;
-    if (!top) return;
+    const field = heroFieldRef.current;
+    if (!field) return;
 
+    // The bar is 56px tall; shrink the root by exactly that much so the fill
+    // turns over the moment the burgundy clears it, not when the page starts.
     const observer = new IntersectionObserver(([entry]) => setStuck(!entry.isIntersecting), {
       threshold: 0,
+      rootMargin: '-56px 0px 0px 0px',
     });
-    observer.observe(top);
+    observer.observe(field);
 
     return () => observer.disconnect();
   }, []);
@@ -78,14 +82,18 @@ export function HomePage() {
           wide screens. */}
       <header
         className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
-          stuck ? 'border-ink/10 bg-white/90 backdrop-blur-md' : 'border-transparent bg-transparent'
+          stuck ? 'border-ink/10 bg-paper text-ink' : 'border-transparent bg-burgundy text-paper'
         }`}
       >
         <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center justify-between px-4 sm:px-16">
           <a
             href="/"
             aria-label="Enolyzer home"
-            className="block size-8 rounded-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+            className={`grid size-9 place-items-center border focus-visible:outline-2 focus-visible:outline-offset-4 ${
+              stuck
+                ? 'border-transparent focus-visible:outline-burgundy'
+                : 'border-paper/60 focus-visible:outline-paper'
+            }`}
           >
             <img src={appIcon} alt="" className="block size-8" />
           </a>
@@ -97,13 +105,17 @@ export function HomePage() {
             >
               <a
                 href="#how-it-works"
-                className="hidden transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy sm:inline"
+                className={`hidden transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 sm:inline ${
+                  stuck ? 'focus-visible:outline-burgundy' : 'focus-visible:outline-paper'
+                }`}
               >
                 HOW IT WORKS
               </a>
               <a
                 href={`${SIMULATOR_URL}#about`}
-                className="transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+                className={`transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 ${
+                  stuck ? 'focus-visible:outline-burgundy' : 'focus-visible:outline-paper'
+                }`}
               >
                 ABOUT
               </a>
@@ -111,7 +123,9 @@ export function HomePage() {
                 href={REPOSITORY_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+                className={`transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 ${
+                  stuck ? 'focus-visible:outline-burgundy' : 'focus-visible:outline-paper'
+                }`}
               >
                 GITHUB
               </a>
@@ -119,7 +133,11 @@ export function HomePage() {
 
             <a
               href={SIMULATOR_URL}
-              className="inline-flex shrink-0 items-center border-2 border-burgundy px-2.5 py-1.5 font-cal text-sm leading-none tracking-[-0.01em] text-burgundy transition-colors hover:bg-burgundy hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy sm:px-3"
+              className={`inline-flex shrink-0 items-center border-2 px-2.5 py-1.5 font-cal text-sm leading-none tracking-[-0.01em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 sm:px-3 ${
+                stuck
+                  ? 'border-burgundy text-burgundy hover:bg-burgundy hover:text-white focus-visible:outline-burgundy'
+                  : 'border-paper text-paper hover:bg-paper hover:text-burgundy focus-visible:outline-paper'
+              }`}
             >
               START ENOLYZING
             </a>
@@ -128,12 +146,6 @@ export function HomePage() {
       </header>
 
       <div className="home-page relative z-10 min-h-dvh w-full text-black">
-        <div
-          ref={topRef}
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-14"
-        />
-
         {/* One 3D layer shared by the hero and How It Works. The wrapper is the
             layer's containing block, so the bottle stops existing at the end of
             the process section instead of floating over the sections below. */}
@@ -148,12 +160,23 @@ export function HomePage() {
                 process section unpin after one viewport. The negative margin pulls
                 the content back over the sticky layer. */}
             <div className="relative lg:-mt-[100dvh]">
+              {/* The hero is the one burgundy field on the page: the label the
+                  bottle carries, enlarged to a chapter. It is a sibling layer so
+                  the 3D canvas above it stays over the colour, and it ends
+                  exactly at the hero's bottom edge. DESIGN.md, The Burgundy
+                  Field. */}
+              <div
+                ref={heroFieldRef}
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 top-0 h-dvh bg-burgundy"
+              />
+
               <h1 className="sr-only">Enolyzer, a wine-chemistry sandbox</h1>
 
               {/* Phone and tablet: `px-[15.5vw]` is the frame's 64px gutter at its 412px
               width and narrows on smaller screens; the bottle is inset 15% top and
               bottom, so it and the wordmark both scale with the height of the screen. */}
-              <section className="relative mx-auto flex h-dvh w-full max-w-[1440px] flex-col lg:hidden">
+              <section className="relative mx-auto flex h-dvh w-full max-w-[1440px] flex-col text-paper lg:hidden">
                 {/* The frame draws the bottle inside a 928:3546 box but overhangs the
                 artwork 8.46% to the right and 5.17% past the bottom, which is what
                 brings the glass base level with the CTA. */}
@@ -178,19 +201,19 @@ export function HomePage() {
                       src={wordmarkStackLeft}
                       alt=""
                       aria-hidden
-                      className="block h-full w-auto"
+                      className="block h-full w-auto brightness-0 invert"
                     />
                     <img
                       src={wordmarkStackRight}
                       alt=""
                       aria-hidden
-                      className="block h-full w-auto"
+                      className="block h-full w-auto brightness-0 invert"
                     />
                   </div>
 
                   <a
                     href={SIMULATOR_URL}
-                    className="group inline-flex items-center justify-center gap-2.5 border-2 border-burgundy px-3 py-1 font-cal text-base leading-[19px] tracking-[-0.02em] text-burgundy transition-colors hover:bg-burgundy hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
+                    className="group inline-flex items-center justify-center gap-2.5 border-2 border-paper bg-paper px-3 py-1 font-cal text-base leading-[19px] tracking-[-0.02em] text-burgundy transition-colors hover:bg-burgundy hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
                   >
                     START ENOLYZING
                     <img
@@ -207,7 +230,7 @@ export function HomePage() {
               hero reads the same on a wide monitor as it does in the frame. */}
               <section
                 id="hero"
-                className="relative mx-auto hidden h-dvh w-full max-w-[1440px] flex-col overflow-hidden px-6 py-6 lg:flex lg:px-16 lg:py-8"
+                className="relative mx-auto hidden h-dvh w-full max-w-[1440px] flex-col overflow-hidden px-6 py-6 text-paper lg:flex lg:px-16 lg:py-8"
               >
                 {/* `my-auto` centres the block when the viewport is tall enough and lets
                 it scroll from the top when it is not; `justify-center` would push the
@@ -219,12 +242,17 @@ export function HomePage() {
                     </p>
 
                     <div className="relative w-full">
-                      <img src={wordmark} alt="" aria-hidden className="block w-full" />
+                      <img
+                        src={wordmark}
+                        alt=""
+                        aria-hidden
+                        className="block w-full brightness-0 invert"
+                      />
                       <img
                         src={wordmarkOutline}
                         alt=""
                         aria-hidden
-                        className="pointer-events-none absolute inset-0 z-30 hidden w-full lg:block"
+                        className="pointer-events-none absolute inset-0 z-30 hidden w-full brightness-0 invert lg:block"
                       />
                     </div>
                   </div>
@@ -232,7 +260,7 @@ export function HomePage() {
                   <div className="relative z-20 flex w-full justify-end">
                     <a
                       href={SIMULATOR_URL}
-                      className="group inline-flex items-center justify-center gap-2.5 border-4 border-burgundy px-4 py-2 font-cal text-lg leading-none tracking-[-0.02em] text-burgundy transition-colors hover:bg-burgundy hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy sm:text-xl"
+                      className="group inline-flex items-center justify-center gap-2.5 border-4 border-paper bg-paper px-4 py-2 font-cal text-lg leading-none tracking-[-0.02em] text-burgundy transition-colors hover:bg-burgundy hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper sm:text-xl"
                     >
                       START ENOLYZING
                       <img

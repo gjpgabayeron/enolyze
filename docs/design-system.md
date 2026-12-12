@@ -109,7 +109,7 @@ also carries a word.
 | `ink-soft`   | `#6a655f` | secondary text, labels, footer                              |
 | `bark`       | `#17251e` | the selected toggle segment                                 |
 | `track`      | `#252c29` | the slider's base track                                     |
-| `burgundy`   | `#800020` | identity: wordmark rule, focus ring, negative delta, closing block, label plate's printed livery |
+| `burgundy`   | `#800020` | identity: wordmark rule, focus ring, negative delta, closing block, hero field, label plate's printed livery |
 | `ok`         | `#15803d` | typical: the p05–p95 band, a positive delta, a pending score |
 | `caution`    | `#f59e0b` | unusual but observed: the extreme tail, a realism warning    |
 | `danger`     | `#dc2626` | wrong or unavailable: out-of-range zone, load failure        |
@@ -163,11 +163,14 @@ control. The landing's 2px and 4px burgundy CTA borders are artwork.
 The landing marks a new section with a chapter rule: a 2px `ink` line across the
 viewport with a 64px `burgundy` tick on the content column (`SectionRule`). A
 section that changes surface is its own boundary and does not take the rule: the
-model sheet sits on `ink/5`, the closing block is a full `burgundy` surface, and
-the footer returns to `paper`. Burgundy at that size is identity, not a status,
-and it appears once per page. Surfaces run edge to edge; only the content stops
-at 1440px, so a section's colour reaches the viewport edge on a wide screen while
-its copy and rules keep the same column as every other section.
+hero is a full-bleed `burgundy` field carrying `paper` type and `paper`-filled
+controls (the header wears the field's colour while it sits on it), the model
+sheet sits on `ink/5`, the closing block is a full `burgundy` surface, and the
+footer returns to `paper`. Burgundy at that size is identity, not a status, and
+the page takes it exactly twice: the opening field and the closing block. Surfaces
+run edge to edge; only the content stops at 1440px, so a section's colour reaches
+the viewport edge on a wide screen while its copy and rules keep the same column
+as every other section.
 
 ## Primitives
 
