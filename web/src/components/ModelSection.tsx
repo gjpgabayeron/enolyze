@@ -260,18 +260,18 @@ export function ModelSection() {
           <Kicker />
           <h2
             id="model-heading"
-            className="mt-4 max-w-[18ch] font-cal text-3xl leading-[0.95] tracking-[-0.035em] sm:text-poster"
+            className="mt-4 max-w-[18ch] font-cal text-2xl leading-[0.95] tracking-[-0.035em] sm:text-poster"
           >
             One model for eleven measurements.
           </h2>
           <p className="mt-5 max-w-[52ch] text-base leading-7 text-ink-soft">
-            Enolyze ships a single pooled model for red and white. It learns from 5,320 cleaned wine
-            rows, each pairing eleven routine lab measurements with a sensory quality score. The
-            estimate in the sandbox comes from that one artifact.
+            Enolyzer ships a single pooled model for red and white. It learns from 5,320 cleaned
+            wine rows, each pairing eleven routine lab measurements with a sensory quality score.
+            The estimate in the sandbox comes from that one artifact.
           </p>
           <Metrics />
 
-          <h3 className="mt-16 font-cal text-3xl leading-[1.02] tracking-[-0.03em]">
+          <h3 className="mt-16 font-cal text-2xl leading-[1.02] tracking-[-0.03em]">
             What it relies on.
           </h3>
           <p className="mt-3 max-w-[52ch] text-base leading-7 text-ink-soft">
@@ -284,7 +284,7 @@ export function ModelSection() {
           </div>
 
           <div className="mt-16 border-t border-ink/10 pt-10">
-            <h3 className="font-cal text-3xl leading-[1.02] tracking-[-0.03em]">
+            <h3 className="font-cal text-2xl leading-[1.02] tracking-[-0.03em]">
               What it cannot see.
             </h3>
             <div className="mt-8 grid gap-8 sm:grid-cols-2">
@@ -360,7 +360,7 @@ export function ModelSection() {
                   One model for eleven measurements.
                 </h2>
                 <p className="mt-5 max-w-[52ch] text-base leading-7 text-ink-soft xl:text-lg xl:leading-8">
-                  Enolyze ships a single pooled model for red and white. It learns from 5,320
+                  Enolyzer ships a single pooled model for red and white. It learns from 5,320
                   cleaned wine rows, each pairing eleven routine lab measurements with a sensory
                   quality score. The estimate in the sandbox comes from that one artifact.
                 </p>

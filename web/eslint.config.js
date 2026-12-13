@@ -66,7 +66,7 @@ export default tseslint.config(
         'error',
         {
           ignore: [
-            '^(home-page|sandbox-page|scroll-area|scrubber|hero-bottle|hero-bottle-canvas|bottle-fallback|process-bottle|label-plate|label-plate-scrub|label-track-band)$',
+            '^(home-page|sandbox-page|scroll-area|scrubber|hero-bottle|hero-bottle-canvas|bottle-fallback|process-bottle|label-plate|label-plate-scrub|label-track-band|attention-pulse)$',
           ],
         },
       ],

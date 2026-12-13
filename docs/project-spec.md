@@ -524,14 +524,14 @@ type SimState = {
 
 ### 8.2 Layout
 
-- **Baseline loader:** wine type toggle, template name, always-visible "Reset to baseline".
-- **Left — sliders**, grouped and ordered exactly `acidity / protection / body / structure`. Track colours, from the middle outwards: green = `p05–p95`, amber = outside that but within the observed `min–max`, red = outside `min–max` but still inside `physical_min–physical_max`. The slider travels the physical range, so a what-if can leave the training data; the red zone is the cue, and the API's `OUT_OF_TRAIN_RANGE` warning is the confirmation (warnings never block, §5.5). `readonly_features` render as static values with a tooltip: *"Reported, not modeled — does not affect the score."*
-- **Right — results**, sticky on desktop (≥1024px), bottom drawer below that:
+- **Baseline loader:** wine type toggle and template name in the shell; "Reset to baseline" sits with the parameter legend, fixed above the parameter scroll on desktop.
+- **Left — sliders**, grouped and ordered exactly `acidity / protection / body / structure`. Track colours, from the middle outwards: green = `p05–p95`, amber = outside that but within the observed `min–max`, red = outside `min–max` but still inside `physical_min–physical_max`. The slider travels the physical range, so a what-if can leave the training data; the red zone is the cue, and the API's `OUT_OF_TRAIN_RANGE` warning is the confirmation (warnings never block, §5.5). Each slider's `−`/`+` steppers move by one model step, and a reset icon appears beside the value once it differs from the baseline. `readonly_features` render as static values with a tooltip: *"Reported, not modeled — does not affect the score."*
+- **Right — results**, sticky on desktop (≥1024px). Below that the panel stays inline under the sliders, and a sticky score bar links to it. The bar is the compact readout, not a second live region:
   - baseline vs simulated score (2 decimals), delta chip,
+  - Import and Export Formulation Note at the top of the card,
   - uncertainty band as the band, not a point,
-  - contribution waterfall sorted by `|contribution|`, plus an "Other / interactions" bar shown when `|interaction_residual| > 0.05`,
-  - warning list, `warn` above `info`,
-  - "Export Formulation Note".
+  - contribution list sorted by `|contribution|`, each row a direction arrow and the signed score-point value, plus an "Other / interactions" row shown when `|interaction_residual| > 0.05`; the list scrolls inside the card rather than growing it,
+  - the warning list, `warn` above `info`, behind the amber warnings icon on the card's top row, which pulses three times when warnings appear.
 
 ### 8.3 Behaviour
 
@@ -549,7 +549,7 @@ Forbidden: "will improve", "causes", "recommended", "optimal", "best".
 
 **Mandatory strings:**
 
-- Adjacent to the score: *"Expected quality score (model estimate) — not a measurement."*
+- In the page intro: *"Every score is an estimate, not a measurement."* The score card itself does not repeat it.
 - Adjacent to the band: *"Typical model error, not a confidence interval for this wine."*
 - When `|delta| < residual_std`: *"This change is within typical model error — treat it as directional only."*
 - Footer: *"Patterns in observational lab data, not causal effects. Not a replacement for bench trials."*
@@ -629,6 +629,6 @@ Typical model error: ±1.09 (90%)
 
 **The contract is variant-agnostic.** The final model is one pooled ExtraTrees with `is_red` (`variant = "pooled_is_red"`). `variant` is a string the UI displays, not a branch the UI takes.
 
-**Precision is applied once, in the UI.** The API returns a raw continuous float; the frontend renders one decimal. Rounding server-side as well would let the waterfall drift from the delta.
+**Precision is applied once, in the UI.** The API returns a raw continuous float; the frontend renders one decimal. Rounding server-side as well would let the contribution list drift from the delta.
 
 **Known limitation to state in the README.** The 11 features omit colour, tannin, and phenolics — the main chemical differences between red and white — so "type" here is largely a distributional distinction, not a compositional one.

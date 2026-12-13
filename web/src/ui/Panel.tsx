@@ -8,7 +8,7 @@ export type PanelTone = 'default' | 'danger';
    system has no shadow utilities at all. `danger` is the one card that carries
    a status, and it is still the same geometry. */
 const TONE: Record<PanelTone, string> = {
-  default: 'border-ink/10 bg-white/85',
+  default: 'border-ink/10 bg-page',
   danger: 'border-danger/30 bg-danger/5',
 };
 

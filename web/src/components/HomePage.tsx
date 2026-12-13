@@ -134,7 +134,7 @@ export function HomePage() {
       {/* The bar is full-bleed so the scrolled state reaches the viewport edge;
           the content inside it stays inside the 1440px frame. */}
       <header
-        className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${barSurface}`}
+        className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-300 ${barSurface}`}
       >
         <div className="relative mx-auto flex h-14 w-full max-w-[1440px] items-center justify-between px-4 sm:px-16">
           <a

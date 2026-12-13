@@ -26,6 +26,6 @@ if (legacyView && !onSimulatorPath) {
 }
 
 const isSimulator = onSimulatorPath || legacyView;
-if (isSimulator) document.title = 'Enolyze - Wine Chemistry Simulator';
+if (isSimulator) document.title = 'Enolyzer — Wine Chemistry What-If Simulator';
 
 createRoot(rootElement).render(<StrictMode>{isSimulator ? <App /> : <HomePage />}</StrictMode>);

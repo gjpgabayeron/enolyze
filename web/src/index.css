@@ -56,7 +56,6 @@
   --color-ink: #111111;
   --color-ink-soft: #6a655f;
   --color-bark: #17251e;
-  --color-track: #252c29;
 
   /* Identity. Burgundy is the wordmark rule, the focus ring, and the slider
      thumb's negative accent — not a generic primary. */
@@ -95,10 +94,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* The simulator is an app shell: the page itself never scrolls, only its panes. */
+.sandbox-page {
+  overscroll-behavior: none;
+}
+
 /* The simulator scrubber (Figma `Slider`, node 1747:34): a real range input
    laid over the 40px bar. The thumb is painted as a high-contrast grip with a
    dark ring, so its position reads against the green band, the amber tail and
-   the base track alike. Track colours are painted by the component, because
+   the light base alike. Track colours are painted by the component, because
    they encode the p05-p95 band (spec §8.2). */
 .scrubber {
   -webkit-appearance: none;
@@ -224,6 +228,25 @@ html.lenis body {
   }
 }
 
+/* A realism warning only exists once an input leaves the observed data, so it
+   earns one short burst of attention: three amber rings, then it holds still.
+   The colour carries the caution after that; motion is never the only signal. */
+@keyframes attention-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(245 158 11 / 0.45);
+    background-color: rgb(245 158 11 / 0.1);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgb(245 158 11 / 0.35);
+    background-color: rgb(245 158 11 / 0.4);
+  }
+}
+
+.attention-pulse {
+  animation: attention-pulse 1.1s ease-in-out 3;
+}
+
 /* One scene, one bottle: when the canvas lands, both authored fallbacks fade
    out. Without the attribute the page keeps the SVGs. */
 [data-bottle3d='ready'] .bottle-fallback {
@@ -260,6 +283,10 @@ html.lenis body {
   .home-page *,
   .sandbox-page * {
     transition-duration: 0ms !important;
+  }
+
+  .attention-pulse {
+    animation: none;
   }
 
   [data-reveal] [data-reveal-item],
@@ -312,6 +339,19 @@ html::-webkit-scrollbar-thumb:hover,
 .scroll-area::-webkit-scrollbar-thumb:hover,
 #mobile-menu::-webkit-scrollbar-thumb:hover {
   background-color: #66001a;
+}
+
+/* The simulator has two panes scrolling side by side, so the full-strength pill
+   would read as two burgundy rails around the sliders. Keep the hue, drop the
+   weight: the parameters and the score stay the loudest things on the page. */
+.sandbox-page,
+.sandbox-page .scroll-area {
+  scrollbar-color: rgb(128 0 32 / 0.45) transparent;
+}
+
+.sandbox-page main::-webkit-scrollbar-thumb,
+.sandbox-page .scroll-area::-webkit-scrollbar-thumb {
+  background-color: rgb(128 0 32 / 0.45);
 }
 
 html::-webkit-scrollbar-corner,

@@ -1,5 +1,6 @@
 import giantWordmark from '../assets/home/wordmark-giant.svg';
-import wordmark from '../assets/home/wordmark-enolyzer.svg';
+import { WORDMARK_FOCUS } from '../ui/styles';
+import { Wordmark } from './Wordmark';
 
 const SIMULATOR_URL = '/simulator';
 const REPOSITORY_URL = 'https://github.com/gjpgabayeron/enolyze';
@@ -28,27 +29,8 @@ export function SiteFooter() {
       <div className="mx-auto max-w-[1440px] px-6 pt-16 sm:px-16">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
-            <a
-              href="/"
-              aria-label="Enolyzer home"
-              className="inline-block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
-            >
-              {/* The wordmark is a solid black SVG, so the burgundy is painted
-                  through it as a mask rather than filtered towards a colour. */}
-              <span
-                aria-hidden
-                className="block h-7 w-[167px] bg-burgundy"
-                style={{
-                  maskImage: `url(${wordmark})`,
-                  maskSize: 'contain',
-                  maskRepeat: 'no-repeat',
-                  maskPosition: 'left center',
-                  WebkitMaskImage: `url(${wordmark})`,
-                  WebkitMaskSize: 'contain',
-                  WebkitMaskRepeat: 'no-repeat',
-                  WebkitMaskPosition: 'left center',
-                }}
-              />
+            <a href="/" aria-label="Enolyzer home" className={`inline-block ${WORDMARK_FOCUS}`}>
+              <Wordmark tone="burgundy" className="h-7 w-[167px]" />
               <span className="sr-only">Enolyzer</span>
             </a>
             <p className="mt-5 max-w-[36ch] text-sm leading-6 text-ink-soft">

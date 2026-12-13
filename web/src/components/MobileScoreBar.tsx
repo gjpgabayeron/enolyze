@@ -1,6 +1,7 @@
 import { formatScore, formatSigned } from '../lib/format';
 import type { SimulateResponse } from '../types';
 import { Chip, deltaTone } from '../ui/Chip';
+import { FOCUS_RING } from '../ui/styles';
 
 type Props = {
   result: SimulateResponse | null;
@@ -11,46 +12,52 @@ type Props = {
 /**
  * Phone-sized score summary.
  *
- * Below `lg` the layout is one column, so the full panel sits under the sliders
- * and the number the user is actually watching scrolls away mid-drag. This bar
- * pins just the headline to the top of the viewport instead.
- *
- * It is deliberately `aria-hidden`: `ScorePanel` is the `aria-live` region that
- * announces each update, and duplicating the same values here would make every
- * change speak twice. The bar is a visual echo, not a second source of truth.
+ * Below `lg` the full panel sits under the sliders, so the number the user is
+ * watching would otherwise scroll away mid-drag. This bar pins the headline and
+ * doubles as the way to the full result: the whole bar is a link to `#results`.
+ * The score announcement itself lives in `ScorePanel`'s status region, so this
+ * bar is never a second live source.
  */
 export function MobileScoreBar({ result, pending, error }: Props) {
   return (
-    <div
-      aria-hidden
-      className="sticky top-0 z-20 -mx-4 border-b border-ink/10 bg-paper/95 px-4 py-2 backdrop-blur sm:-mx-8 lg:hidden"
-    >
-      <div className="flex items-center justify-between gap-3">
-        <span className="label text-ink-soft">Expected score</span>
-        <span className={pending ? 'label text-ok' : 'label text-ink-soft'}>
-          {pending ? 'updating…' : 'settled'}
+    <div className="-mx-4 sticky top-0 z-20 border-b border-ink/10 bg-paper sm:-mx-16 lg:hidden">
+      <a
+        href="#results"
+        className={`mx-auto flex max-w-[1440px] flex-col gap-1 px-4 py-2 sm:px-16 ${FOCUS_RING}`}
+      >
+        <span className="flex items-center justify-between gap-3">
+          <span className="label text-ink-soft">Expected score</span>
+          <span className="label text-ink-soft">
+            {pending
+              ? 'updating…'
+              : error
+                ? 'unavailable'
+                : result
+                  ? 'view details ↓'
+                  : 'calculating…'}
+          </span>
         </span>
-      </div>
 
-      {error ? (
-        <p className="mt-1 text-sm font-medium text-danger-ink">
-          Unavailable — the API did not respond.
-        </p>
-      ) : result ? (
-        <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <span className="text-xl font-medium tabular-nums">
-            {formatScore(result.simulated_score)}
+        {error ? (
+          <p className="text-sm font-medium text-danger-ink">
+            Unavailable — the API did not respond.
+          </p>
+        ) : result ? (
+          <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span className="text-xl font-medium tabular-nums">
+              {formatScore(result.simulated_score)}
+            </span>
+            <Chip tone={deltaTone(result.delta)} size="xs">
+              {formatSigned(result.delta)}
+            </Chip>
+            <span className="text-xs text-ink-soft">
+              ±{formatScore(result.uncertainty.band_90)} (90%)
+            </span>
           </span>
-          <Chip tone={deltaTone(result.delta)} size="xs">
-            {formatSigned(result.delta)}
-          </Chip>
-          <span className="text-xs text-ink-soft">
-            ±{formatScore(result.uncertainty.band_90)} (90%)
-          </span>
-        </div>
-      ) : (
-        <p className="mt-1 text-sm text-ink-soft">Calculating…</p>
-      )}
+        ) : (
+          <p className="text-sm text-ink-soft">Calculating…</p>
+        )}
+      </a>
     </div>
   );
 }

@@ -20,6 +20,66 @@ submission produces fiction.
 
 ## Log
 
+### 2026-12-13 — the score card becomes an instrument panel
+
+- **Agent / model:** opencode / deepseek-v4.1-flash
+- **Task:** no ticket; owner-directed compaction of `/simulator`: model metadata moves
+  into a popover, score-card actions move to the top, warnings move behind an amber
+  icon, the page becomes a non-scrolling shell, and the slider controls get one-step
+  steppers plus a per-parameter reset.
+- **Prompt:** "Let's further improve the simulator page by: - Turning the about the model
+  into a popup when a user is hovering on cliked on an info icon. Place it on the
+  'Expected Score' Card. - On the 'Expected Score' Card, let's remove 'Expected quality
+  score (model estimate) — not a measurement.' and '↑ raises the estimate · ↓ lowers it'
+  then compacting the Typical model error indicator. Move the export button on top of the
+  Expected Score card as well as adding a new button for importing. ... - Remove the
+  'settled' status. - Let's add an warning icon where when user clicks or hovers to it it
+  displays Realism notes - The whole simulator page should not be vertical and
+  horizontally scrollable, it acts as an app shell. - Let's remove the enoloyzer word mark
+  on the footer part of the simulator page. These changes are mainly for the desktop
+  screen and to compact and make use of the space effiently." Then: "let's make the
+  warning icon pulse and yellow so that it catches the attension of the user once it pops
+  out. Let's also make the 'What moved the estimate' items scrollable so that it doesn't
+  extend the expected score card. When the - and + is clicked on slider, it only moves on
+  1s. Add a reset button on the slider to reset that particular slider back to baseline."
+- **Human check:** owner must judge whether the card now reads as a compact instrument,
+  whether the three amber pulses draw attention without nagging, and whether a
+  fixed-height contribution pane is the right trade. Agent checks: `pnpm --filter web
+  typecheck`, `lint`, and `build` pass; at 1440×900 the document is exactly 1440×900 (no
+  page scroll), header 57, footer 41, aside 802, panel 754; the footer renders no
+  wordmark link; the warning icon exists only when warnings do, is `caution-ink` on
+  `caution/15`, and runs `attention-pulse` three times; `−`/`+` on fixed acidity moved
+  20.00 → 20.10 and the reset icon returned it to 6.90 before disappearing; at 1440×760
+  an 11-row contribution list scrolls inside the card (297 client / 393 scroll) and the
+  aside reports no overflow; at 390×844 the list caps at 224px; Import is present and
+  disabled until the import format exists. `docs/project-spec.md` §8.2 and
+  `docs/design-system.md` updated for the popovers, the top actions, the one-step
+  steppers, the reset icon, and the pulse.
+
+### 2026-12-13 — the simulator wears the site's chrome
+
+- **Agent / model:** opencode / deepseek-v4.1-flash
+- **Task:** no ticket; owner-directed audit of the landing and the simulator, then a
+  consistency and UX pass on `/simulator`.
+- **Prompt:** "I want you to gather context around the simulator page and the homepage for
+  us to audit consistency and improvement. The targer is to make the simulator page
+  consistent with how the homepage is styled for consistent branding as well as improved
+  UX for the users." — the owner then chose the **branded instrument** direction,
+  **Enolyzer everywhere**, the **inline results panel with a sticky jump bar** (instead of
+  a bottom drawer), and **implement directly** rather than write a spec first.
+- **Human check:** owner must judge whether the tool now reads as the same brand without
+  losing the density of a working instrument, and whether the editorial intro earns its
+  vertical space. Agent checks: `pnpm typecheck`, `pnpm lint`, and `pnpm build` pass;
+  1440×900 and 390×844 reviewed in the browser; one `h1` ("Move a measurement."), one
+  banner landmark, the score announced through a dedicated status region instead of the
+  whole panel, warnings still `aria-live="polite"`; the mobile score bar sticks under the
+  always-visible baseline row and its link lands the results panel 11px below the bar;
+  every slider keeps its real range input, `aria-valuetext`, bands, and baseline tick;
+  contributions use a shared ±0.5 minimum scale so +0.02 is a dot, not a full bar; the
+  landing footer still renders after the shared `Wordmark` extraction; `docs/project-spec.md`
+  §8.2 and `docs/design-system.md` updated for the inline-results pattern, the opaque
+  `page` cards on `paper`, and the removed `track` token.
+
 ### 2026-12-13 — the landing's one 3D bottle
 
 - **Agent / model:** opencode / deepseek-v4.1-flash

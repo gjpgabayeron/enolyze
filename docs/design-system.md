@@ -24,7 +24,7 @@ colour, type size, radius and face in `web/` comes from the token block in
 | File                     | Owns                                                                       |
 | ------------------------ | -------------------------------------------------------------------------- |
 | `web/src/index.css`      | `@theme` tokens, the `label` utility, and the CSS Tailwind cannot express  |
-| `web/src/ui/`            | `cx`, `FOCUS_RING`, `Button`, `Panel`, `Chip`, `Note`                       |
+| `web/src/ui/`            | `cx`, `FOCUS_RING`, `Button`, `Panel`, `Chip`, `Note`, `Popover`            |
 | `web/eslint.config.js`   | the bans that keep tokens from being bypassed                              |
 | this file                | the rules the linter cannot check                                           |
 
@@ -68,9 +68,9 @@ that is not in this table does not compile.
 | `text-sm`      | 13 / 20            | body copy, control labels, notes, buttons              |
 | `text-base`    | 16 / 24            | slider values, small headings in Plex                  |
 | `text-lg`      | 20 / 28            | group summaries (the smallest Cal Sans in the app)     |
-| `text-xl`      | 24 / 32            | the mobile score, the load-error title, step headings  |
+| `text-xl`      | 24 / 32            | the mobile score, the load-error/loading title, step headings |
 | `text-2xl`     | 30 / 34            | step headings at `sm`, the landing's section headings  |
-| `text-display` | 36 / 40            | the simulator score, the landing's section titles      |
+| `text-display` | 36 / 40            | the simulator score and page title, the landing's section titles |
 | `text-poster`  | 48 / 52            | landing only: the process heading                      |
 | `text-hero`    | 60 / 64            | landing only: the process heading at `xl`              |
 
@@ -103,14 +103,13 @@ also carries a word.
 
 | Token        | Hex       | Role                                                       |
 | ------------ | --------- | ---------------------------------------------------------- |
-| `page`       | `#ffffff` | the surface everything sits on                              |
-| `paper`      | `#fffcf7` | the warm surface: header, mobile score bar, toggle shell    |
+| `page`       | `#ffffff` | the card surface: panels, the toggle shell                  |
+| `paper`      | `#fffcf7` | the warm shell: page background, header, score bar, footer  |
 | `ink`        | `#111111` | text, and borders at `/10` … `/25`                          |
 | `ink-soft`   | `#6a655f` | secondary text, labels, footer                              |
 | `bark`       | `#17251e` | the selected toggle segment                                 |
-| `track`      | `#252c29` | the slider's base track                                     |
 | `burgundy`   | `#800020` | identity: wordmark rule, focus ring, negative delta, closing block, hero field, label plate's printed livery |
-| `ok`         | `#15803d` | typical: the p05–p95 band, a positive delta, a pending score |
+| `ok`         | `#15803d` | typical: the p05–p95 band, a positive delta                 |
 | `caution`    | `#f59e0b` | unusual but observed: the extreme tail, a realism warning    |
 | `danger`     | `#dc2626` | wrong or unavailable: out-of-range zone, load failure        |
 
@@ -125,7 +124,7 @@ that tint. Pairing a fill with itself is a contrast bug.
 | `caution` | `caution` | `caution-ink` | `bg-caution/15`    | unusual, extreme tail, warning  |
 | `danger`  | `danger`  | `danger-ink`  | `bg-danger/5`      | out of range, failed, invalid   |
 
-`ok`, `caution` and `danger` are fills: bars, badges, the band. `*-ink` is text.
+`ok`, `caution` and `danger` are fills: the slider zones, badges, the band. `*-ink` is text.
 Burgundy is not a status — it is identity, and it doubles as the negative delta
 because a drop in score reads as the brand's own colour rather than as an error.
 
@@ -142,7 +141,7 @@ There is no fourth family and no `info` colour. Informational notes are
 | `rounded-none`    | 0        | the wordmark box                              |
 | `rounded-control` | 2px      | anything you press: buttons, chips, badges     |
 | `rounded-surface` | 8px      | anything that holds content: panels, the track |
-| `rounded-full`    | 9999px   | progress and contribution bars                |
+| `rounded-full`    | 9999px   | progress bars and legend dots                 |
 
 Radius is a function of the element, not of taste: if a person clicks it, 2px; if
 it contains a block of content, 8px. `rounded-[10px]` on the slider track is gone
@@ -155,7 +154,7 @@ arbitrary and stay on the landing, where they are geometry rather than rhythm.
 
 **No shadows.** The only shadow in the app is the scrubber thumb's grip
 (`0 0 0 2px` ring plus a 2px offset), and it exists so the thumb reads against
-green, amber and the dark track alike. Elevation is expressed by the border.
+green, amber and the light base alike. Elevation is expressed by the border.
 
 Borders are 1px, `border-ink/10` for a surface and `border-ink/20` … `/25` for a
 control. The landing's 2px and 4px burgundy CTA borders are artwork.
@@ -180,11 +179,13 @@ framework: a variant is a lookup table, a class string is a `cx()` call.
 | Export                                    | Contract                                                                                  |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `cx(...values)`                           | joins the truthy ones. No merging, no ordering.                                            |
-| `FOCUS_RING`                              | `focus-visible:outline-2 focus-visible:outline-offset-4…` — see below                      |
+| `FOCUS_RING`                              | `focus-visible:outline-2 focus-visible:outline-offset-2…` — see below                      |
+| `WORDMARK_FOCUS`                          | the same ring at offset 4, for the small wordmark links                                    |
 | `<Button>`                                | one variant (outline). `type` defaults to `button`. Accepts every button prop.             |
-| `<Panel tone="default" \| "danger">`       | the 8px card: `border-ink/10 bg-white/85`, or the failure surface. `panelClass()` for a non-div. |
+| `<Panel tone="default" \| "danger">`       | the 8px card: `border-ink/10 bg-page`, or the failure surface. `panelClass()` for a non-div. |
 | `<Chip tone={deltaTone(n)} size="xs" \| "sm">` | a delta badge. `deltaTone()` maps a number to `up` / `down` / `flat`.               |
 | `<Note tone="warn" \| "info" \| "ok" size>` | the advisory strip. Warnings never block, so this never carries an action.               |
+| `<Popover label trigger open?>`            | hover-to-read, click-to-pin info surface. The panel is a disclosure group, not a modal.    |
 
 **There is exactly one button variant.** No filled primary. The filled burgundy
 rectangle exists only as the landing CTA's hover, because burgundy is the
@@ -254,13 +255,20 @@ model credit, which was 10px type:
 Other load-bearing rules, unchanged by the tokens:
 
 - The slider is a real `<input type="range">` with a visible label and
-  `aria-valuetext` carrying the unit.
-- Warnings and the results panel are `aria-live="polite"`; the score is
-  announced at most once per settled request, never per keystroke.
+  `aria-valuetext` carrying the unit. Its value is also a text field: typing
+  commits as you type, Enter finishes, Escape restores the value from before the
+  edit, and the `−`/`+` steppers move by one model step (the feature's declared
+  increment). A reset icon appears beside the value once it differs from the
+  template and returns that one parameter to baseline.
+- The warnings container and a dedicated score status region are
+  `aria-live="polite"`; the results panel itself is not a live region. The score
+  is announced at most once per settled request, never per keystroke. Warnings
+  are read from the amber `WarningIcon` popover, which carries the caution
+  colour and pulses three times when it first appears.
 - The amber extreme tail is never the only signal — a warning strip says so in
   words.
 - `prefers-reduced-motion: reduce` zeroes every transition on `.home-page` and
-  `.sandbox-page`.
+  `.sandbox-page`, and keeps the warning icon still (the amber remains).
 
 ## Non-goals
 

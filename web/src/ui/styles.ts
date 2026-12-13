@@ -9,3 +9,7 @@
  */
 export const FOCUS_RING =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burgundy';
+
+/** Wordmark links sit in a small box, so the ring is pushed out one step. */
+export const WORDMARK_FOCUS =
+  'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy';
