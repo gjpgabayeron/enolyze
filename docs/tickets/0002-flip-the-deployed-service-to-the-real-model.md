@@ -24,5 +24,5 @@ real RMSE, dataset, and model version.
 `model_meta.json`.
 
 **Outcome (2026-12-13).** Railway serves the real artifacts; health reports
-`2026-12-10T08:06:29Z`, `mock: false`. The custom-domain certificate is waiting on
-Cloudflare DNS.
+`2026-12-10T08:06:29Z`, `mock: false`. `https://anolyze.gjpgabayeron.dev` is live
+through Cloudflare and its certificate is valid.

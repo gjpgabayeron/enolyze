@@ -24,6 +24,5 @@ public domain serving the SPA at `/` and the API under `/api`.
 **Verify.** `curl -s https://anolyze.gjpgabayeron.dev/api/health`
 
 **Outcome (2026-12-13).** Deployed directly with `MOCK_MODE=0`; see spec 0001's
-Outcome. Railway serves `https://enolyze-production.up.railway.app` now; the custom
-domain `https://anolyze.gjpgabayeron.dev` resolves once its CNAME and TXT records are
-added in Cloudflare.
+Outcome. `https://anolyze.gjpgabayeron.dev` is live through Cloudflare, with
+`https://enolyze-production.up.railway.app` as the fallback.
