@@ -119,7 +119,7 @@ frontend does not compile if the shape moves — which is the point.
 `MOCK_MODE=1` (the default locally) uses a deterministic linear surrogate:
 smooth, artifact-free, and shaped exactly like a real response. It is what the
 frontend is developed against and what the contract tests run on. It is **not** a
-model; the UI shows a `mock model` badge whenever it is active.
+model; "About the model" says so, and repeats that its numbers are placeholders.
 
 `MOCK_MODE=0` loads the real artifacts. The model owner has provided:
 

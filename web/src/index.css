@@ -1,57 +1,380 @@
 @import 'tailwindcss';
 
+/* Design tokens.
+   This block is the only place in the app where a colour, a type size, a radius
+   or a font family is declared. See docs/design-system.md, and ADR-0006 for why
+   the theme block is the source of truth rather than a tailwind.config file. */
+@theme {
+  /* Namespaces we own outright. Resetting a namespace deletes Tailwind's
+     defaults, so reaching for a step that is not in the system fails to
+     compile instead of silently rendering at the wrong size. */
+  --text-*: initial;
+  --radius-*: initial;
+
+  /* Faces. Cal Sans ships weight 400 only, so the display face is never bold:
+     `font-cal` is the whole display register. IBM Plex Sans carries every word
+     of body text and every number, including the score. */
+  --font-cal: 'Cal Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans:
+    'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Nine type steps, size paired with its own line height so `text-sm` is
+     never a size without a leading. The simulator uses xs, sm, base, lg and
+     display; `poster` and `hero` exist only for the landing page's headlines,
+     which are artwork and are allowed to be larger than any interface text. */
+  --text-xs: 11px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 20px;
+  --text-lg--line-height: 28px;
+  --text-xl: 24px;
+  --text-xl--line-height: 32px;
+  --text-2xl: 30px;
+  --text-2xl--line-height: 34px;
+  --text-display: 36px;
+  --text-display--line-height: 40px;
+  --text-poster: 48px;
+  --text-poster--line-height: 52px;
+  --text-hero: 60px;
+  --text-hero--line-height: 64px;
+
+  /* Two radii and a pill. `control` is everything you press; `surface` is
+     everything that holds content. */
+  --radius-none: 0px;
+  --radius-control: 2px;
+  --radius-surface: 8px;
+  --radius-full: 9999px;
+
+  /* Surfaces: the page, and the paper the product is printed on. Card and
+     header fills are derived from `paper` by the Panel and the shell, not
+     declared per call site. */
+  --color-page: #ffffff;
+  --color-paper: #fffcf7;
+  --color-ink: #111111;
+  --color-ink-soft: #6a655f;
+  --color-bark: #17251e;
+
+  /* Identity. Burgundy is the wordmark rule, the focus ring, and the slider
+     thumb's negative accent — not a generic primary. */
+  --color-burgundy: #800020;
+
+  /* Status. Three families only: `ok` is typical, `caution` is unusual but
+     observed (the extreme tail, a realism warning), `danger` is wrong or
+     unavailable. Each has a fill for tints and an ink for text on that tint. */
+  --color-ok: #15803d;
+  --color-ok-ink: #0f5c2c;
+  --color-caution: #f59e0b;
+  --color-caution-ink: #7c4a03;
+  --color-danger: #dc2626;
+  --color-danger-ink: #7f1d1d;
+}
+
+/* The uppercase micro-label: scale names, field group captions, status words.
+   A utility rather than a component because the element is the call site's
+   decision (`dt`, `h2`, `span`), and a component would have to re-invent it. */
+@utility label {
+  font-size: var(--text-xs, 11px);
+  line-height: var(--text-xs--line-height, 16px);
+  font-weight: 500;
+  letter-spacing: 0.88px;
+  text-transform: uppercase;
+}
+
 html {
-  font-family:
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    Roboto,
-    'Helvetica Neue',
-    sans-serif;
+  font-family: var(--font-sans);
 }
 
 body {
   margin: 0;
-  background-color: #fafaf9;
-  color: #1c1917;
+  background-color: var(--color-page);
+  color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
 }
 
-/* Real range inputs, styled only enough to carry the p05/p95 band (spec §8.2,
-   §8.6). The colour never carries meaning alone; the caption under each slider
-   states the baseline in text. */
-.slider {
+/* The simulator is an app shell: the page itself never scrolls, only its panes. */
+.sandbox-page {
+  overscroll-behavior: none;
+}
+
+/* The simulator scrubber (Figma `Slider`, node 1747:34): a real range input
+   laid over the 40px bar. The thumb is painted as a high-contrast grip with a
+   dark ring, so its position reads against the green band, the amber tail and
+   the light base alike. Track colours are painted by the component, because
+   they encode the p05-p95 band (spec §8.2). */
+.scrubber {
   -webkit-appearance: none;
   appearance: none;
-  height: 0.375rem;
-  border-radius: 9999px;
-  outline: none;
+  margin: 0;
+  background: transparent;
+  cursor: ew-resize;
 }
 
-.slider::-webkit-slider-thumb {
+.scrubber::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 1rem;
-  height: 1rem;
-  border-radius: 9999px;
-  background: #ffffff;
-  border: 2px solid #1c1917;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
-  cursor: pointer;
+  width: 10px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-page);
+  box-shadow:
+    0 0 0 2px rgb(16 24 21 / 0.7),
+    0 2px 6px rgb(0 0 0 / 0.4);
 }
 
-.slider::-moz-range-thumb {
-  width: 1rem;
-  height: 1rem;
-  border-radius: 9999px;
-  background: #ffffff;
-  border: 2px solid #1c1917;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
-  cursor: pointer;
+.scrubber::-moz-range-thumb {
+  width: 10px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-page);
+  box-shadow:
+    0 0 0 2px rgb(16 24 21 / 0.7),
+    0 2px 6px rgb(0 0 0 / 0.4);
 }
 
-.slider:focus-visible {
-  outline: 2px solid #0f766e;
-  outline-offset: 4px;
+/* Long panes (parameters, results) scroll inside the fixed shell rather than
+   pushing the page. The scrollbar itself is styled with the rest of the page
+   chrome at the foot of this file. */
+
+/* The landing hero scales the bottle with the viewport. The linear cap keeps the
+   rotated bounding box clear of the right-aligned CTA from 1024px up, and the
+   fixed 872px cap means the 1440px frame does not grow on wider screens. */
+.hero-bottle {
+  height: min(97vh, calc(97vw - 524px), 872px);
+}
+
+/* The 3D layer spans the whole sticky frame, not a square: the journey moves
+   the bottle from the hero poster to the process slot, the model slot and the
+   call to action, and every pose is measured against this rectangle. The camera
+   frames by height, so the bottle keeps its proportions at any width. */
+.hero-bottle-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* The upright SVG fallback in the hero and in the pinned frames. It shares the
+   canvas rectangle, so the artwork and the live bottle land at the same size. */
+.hero-bottle {
+  height: 100%;
+  width: auto;
+}
+
+/* A cast shadow under the live bottle, so the glass reads as standing on the
+   page rather than floating over it. It is one filter on one layer; the SVG
+   fallback carries the frame's own shadow instead. */
+[data-bottle3d='ready'] .hero-bottle-canvas {
+  filter: drop-shadow(22px 30px 16px rgb(0 0 0 / 0.32));
+}
+
+/* Lenis (the landing's inertial scroller) owns the scroll position, so the
+   document must not fight it with CSS smooth scrolling. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+[data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* The pinned frames show one beat at a time. Every beat lives in one grid cell,
+   so swapping which one is visible cannot change the height of the frame and
+   cannot move the bottle. */
+[data-process-step],
+[data-model-step] {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-process-step][data-active='true'],
+[data-model-step][data-active='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+/* The rail under the header. `--process-progress` is written by ScrollTrigger
+   as a unitless 0-1 value; the default keeps the bar empty before GSAP lands. */
+.process-progress-fill {
+  width: calc(var(--process-progress, 0) * 100%);
+}
+
+/* The miniature bands draw from the left when a group opens. The needle is a
+   sibling, so it stays at its true position instead of scaling with the paint. */
+@media (prefers-reduced-motion: no-preference) {
+  .label-track-band {
+    transform-origin: left center;
+    transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @starting-style {
+    .label-track-band {
+      transform: scaleX(0);
+    }
+  }
+}
+
+/* A realism warning only exists once an input leaves the observed data, so it
+   earns one short burst of attention: three amber rings, then it holds still.
+   The colour carries the caution after that; motion is never the only signal. */
+@keyframes attention-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(245 158 11 / 0.45);
+    background-color: rgb(245 158 11 / 0.1);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgb(245 158 11 / 0.35);
+    background-color: rgb(245 158 11 / 0.4);
+  }
+}
+
+.attention-pulse {
+  animation: attention-pulse 1.1s ease-in-out 3;
+}
+
+/* One scene, one bottle: when the canvas lands, both authored fallbacks fade
+   out. Without the attribute the page keeps the SVGs. */
+[data-bottle3d='ready'] .bottle-fallback {
+  opacity: 0;
+}
+
+/* The model sheet draws itself in the first time it is looked at: the blocks
+   rise into place and the importance bars grow from their origin. The bars are
+   that section's one authored motion; the rest is a quiet settle. */
+[data-reveal] [data-reveal-item] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-reveal][data-visible='true'] [data-reveal-item] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-reveal] [data-bar] {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-reveal][data-visible='true'] [data-bar] {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page *,
+  .sandbox-page * {
+    transition-duration: 0ms !important;
+  }
+
+  .attention-pulse {
+    animation: none;
+  }
+
+  [data-reveal] [data-reveal-item],
+  [data-reveal] [data-bar] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  /* No clipped scroll-play: the bottle simply arrives where it is meant to be. */
+}
+
+/* Scrollbar ----------------------------------------------------------------
+   Page chrome, drawn in the brand rather than the OS default: a transparent
+   gutter with a burgundy pill inset by a transparent border, so the thumb reads
+   thin without a shadow (the design system allows exactly one of those, and it
+   belongs to the scrubber). `scrollbar-color` is the Firefox spelling of the
+   same pair; Chrome and Safari take the pseudo-elements. Both the document and
+   the sandbox's inner panes wear it. */
+html,
+.scroll-area,
+#mobile-menu {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-burgundy) transparent;
+}
+
+html::-webkit-scrollbar,
+.scroll-area::-webkit-scrollbar,
+#mobile-menu::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html::-webkit-scrollbar-track,
+.scroll-area::-webkit-scrollbar-track,
+#mobile-menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb,
+.scroll-area::-webkit-scrollbar-thumb,
+#mobile-menu::-webkit-scrollbar-thumb {
+  background-color: var(--color-burgundy);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 9999px;
+}
+
+html::-webkit-scrollbar-thumb:hover,
+.scroll-area::-webkit-scrollbar-thumb:hover,
+#mobile-menu::-webkit-scrollbar-thumb:hover {
+  background-color: #66001a;
+}
+
+/* The simulator has two panes scrolling side by side, so the full-strength pill
+   would read as two burgundy rails around the sliders. Keep the hue, drop the
+   weight: the parameters and the score stay the loudest things on the page. */
+.sandbox-page,
+.sandbox-page .scroll-area {
+  scrollbar-color: rgb(128 0 32 / 0.45) transparent;
+}
+
+.sandbox-page main::-webkit-scrollbar-thumb,
+.sandbox-page .scroll-area::-webkit-scrollbar-thumb {
+  background-color: rgb(128 0 32 / 0.45);
+}
+
+html::-webkit-scrollbar-corner,
+.scroll-area::-webkit-scrollbar-corner,
+#mobile-menu::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* No horizontal chrome ------------------------------------------------------
+   The hero's bottle overhangs its frame on phones and the decorative vectors
+   bleed past the right edge by design; neither should turn into a second
+   scrollbar. `clip` rather than `hidden`: it trims the overhang without making
+   the root a scroll container, so the pinned sections keep sticking. The
+   pseudo-element is belt and braces for engines that draw the bar anyway. */
+html,
+body {
+  overflow-x: clip;
+}
+
+html::-webkit-scrollbar:horizontal,
+body::-webkit-scrollbar:horizontal,
+.scroll-area::-webkit-scrollbar:horizontal,
+#mobile-menu::-webkit-scrollbar:horizontal {
+  height: 0;
+  display: none;
 }

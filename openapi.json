@@ -362,6 +362,14 @@
           "max": {
             "type": "number",
             "title": "Max"
+          },
+          "physical_min": {
+            "type": "number",
+            "title": "Physical Min"
+          },
+          "physical_max": {
+            "type": "number",
+            "title": "Physical Max"
           }
         },
         "type": "object",
@@ -369,10 +377,12 @@
           "min",
           "p05",
           "p95",
-          "max"
+          "max",
+          "physical_min",
+          "physical_max"
         ],
         "title": "FeatureRange",
-        "description": "Observed bounds for one feature within one wine type."
+        "description": "Observed and physical bounds for one feature within one wine type.\n\n``min``/``max`` are the observed data bounds — leaving them is what\n``OUT_OF_TRAIN_RANGE`` reports. ``physical_min``/``physical_max`` are the\nwider, conceivable-for-a-wine bounds the slider travels over, so a what-if\ncan sit outside the training data but still inside the physical world\n(spec §8.2)."
       },
       "HTTPValidationError": {
         "properties": {

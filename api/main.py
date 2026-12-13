@@ -15,7 +15,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.routing import APIRoute
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -208,6 +208,15 @@ def _mount_frontend(app: FastAPI) -> None:
     """Serve the built SPA at ``/`` when it exists; explain itself otherwise."""
     dist = settings.web_dist_dir
     if dist.is_dir() and (dist / "index.html").exists():
+        index = dist / "index.html"
+
+        # The simulator is its own page, so a shared /simulator link must reach
+        # the SPA shell. StaticFiles only resolves real files, and a catch-all
+        # would turn genuine 404s into the app.
+        @app.get("/simulator", include_in_schema=False)
+        def simulator_page() -> FileResponse:
+            return FileResponse(index)
+
         app.mount("/", StaticFiles(directory=dist, html=True), name="web")
         return
 

@@ -1,7 +1,11 @@
+import '@fontsource/cal-sans/400.css';
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-500.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import App from './App';
+import { HomePage } from './components/HomePage';
 import './index.css';
 
 const rootElement = document.getElementById('root');
@@ -9,8 +13,19 @@ if (!rootElement) {
   throw new Error('index.html is missing <div id="root">');
 }
 
-createRoot(rootElement).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// One static build, two pages. The simulator owns /simulator; every other path
+// is the landing page. The query-string route predates it, so old links are
+// rewritten in place instead of rendering a second view.
+const SIMULATOR_PATH = '/simulator';
+const { pathname, search, hash } = window.location;
+const onSimulatorPath = pathname === SIMULATOR_PATH || pathname.startsWith(`${SIMULATOR_PATH}/`);
+const legacyView = new URLSearchParams(search).get('view') === 'simulator';
+
+if (legacyView && !onSimulatorPath) {
+  window.history.replaceState(null, '', `${SIMULATOR_PATH}${hash}`);
+}
+
+const isSimulator = onSimulatorPath || legacyView;
+if (isSimulator) document.title = 'Enolyzer — Wine Chemistry What-If Simulator';
+
+createRoot(rootElement).render(<StrictMode>{isSimulator ? <App /> : <HomePage />}</StrictMode>);

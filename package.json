@@ -9,6 +9,7 @@
     "dev:web": "pnpm --filter @enolyze/web dev",
     "build": "pnpm --filter @enolyze/web build",
     "typecheck": "pnpm --filter @enolyze/web typecheck",
+    "lint:web": "pnpm --filter @enolyze/web lint",
     "gen:api": "pnpm --filter @enolyze/web gen:api",
     "format": "prettier --write . && uv run ruff format .",
     "format:check": "prettier --check . && uv run ruff format --check .",

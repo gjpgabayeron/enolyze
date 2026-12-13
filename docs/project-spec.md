@@ -100,7 +100,7 @@ All JSON uses these `snake_case` keys. Only the model layer maps them to the ori
 **Notes:**
 
 - `is_red` is **derived from `wine_type`** inside the model layer. It is never a user key and never sent by the client as a feature.
-- Slider bounds are **not hardcoded in the frontend**. They come from `GET /api/baselines` (`p05`/`p95` = green zone, `min`/`max` = hard bounds).
+- Slider bounds are **not hardcoded in the frontend**. They come from `GET /api/baselines`: `p05`/`p95` = green zone, `min`/`max` = the observed data bounds, and `physical_min`/`physical_max` = the track the slider travels (red outside `min`/`max`).
 - Display formatting (decimals) comes from the API, not from frontend constants.
 
 ## 4. Repo layout
@@ -138,7 +138,7 @@ The contract is **versioned** (`schema_version`) and **model-agnostic**. Changin
 ```json
 {
   "schema_version": "1.1",
-  "model_version": "2026-12-06T16:38:07Z",
+  "model_version": "2026-12-10T08:06:29Z",
   "variant": "pooled_is_red",
   "target": "quality",
   "target_units": "UCI quality points",
@@ -163,7 +163,7 @@ The contract is **versioned** (`schema_version`) and **model-agnostic**. Changin
                        "residual_sugar", "chlorides", "free_sulfur_dioxide",
                        "total_sulfur_dioxide", "density", "ph", "sulphates", "alcohol"],
   "readonly_features": [],
-  "baselines_version": "sha256:4a98b4b72178bccd"
+  "baselines_version": "sha256:fa0b276b323d3c5b"
 }
 ```
 
@@ -181,7 +181,7 @@ decision needs no frontend change.
 ```json
 {
   "status": "ok",
-  "model_version": "2026-12-06T16:38:07Z",
+  "model_version": "2026-12-10T08:06:29Z",
   "variant": "pooled_is_red",
   "mock": false
 }
@@ -191,7 +191,7 @@ decision needs no frontend change.
 
 ```json
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "wine_types": ["red", "white"],
   "features": [
     {
@@ -203,8 +203,10 @@ decision needs no frontend change.
       "decimals": 1,
       "modeled": true,
       "ranges": {
-        "red":   { "min": 8.0, "p05": 9.1, "p95": 12.6, "max": 14.9 },
-        "white": { "min": 8.0, "p05": 8.9, "p95": 12.4, "max": 14.2 }
+        "red":   { "min": 8.4, "p05": 9.2, "p95": 12.5, "max": 14.9,
+                   "physical_min": 0.0, "physical_max": 25.0 },
+        "white": { "min": 8.0, "p05": 8.9, "p95": 12.8, "max": 14.2,
+                   "physical_min": 0.0, "physical_max": 25.0 }
       }
     }
   ],
@@ -212,25 +214,25 @@ decision needs no frontend change.
     "red": {
       "id": "typical_red",
       "name": "Typical Vinho Verde Red",
-      "source": "representative_row",
-      "values": { "fixed_acidity": 7.9, "volatile_acidity": 0.52, "citric_acid": 0.26,
-                  "residual_sugar": 2.2, "chlorides": 0.079, "free_sulfur_dioxide": 14.0,
-                  "total_sulfur_dioxide": 38.0, "density": 0.99675, "ph": 3.31,
-                  "sulphates": 0.62, "alcohol": 10.2 }
+      "source": "balance_centered_real_row",
+      "values": { "fixed_acidity": 6.9, "volatile_acidity": 0.51, "citric_acid": 0.23,
+                  "residual_sugar": 2.0, "chlorides": 0.072, "free_sulfur_dioxide": 13.0,
+                  "total_sulfur_dioxide": 22.0, "density": 0.99438, "ph": 3.4,
+                  "sulphates": 0.84, "alcohol": 11.2 }
     },
     "white": {
       "id": "typical_white",
       "name": "Typical Vinho Verde White",
-      "source": "representative_row",
-      "values": { "fixed_acidity": 6.8, "volatile_acidity": 0.26, "citric_acid": 0.32,
-                  "residual_sugar": 5.2, "chlorides": 0.043, "free_sulfur_dioxide": 34.0,
-                  "total_sulfur_dioxide": 134.0, "density": 0.99374, "ph": 3.18,
-                  "sulphates": 0.47, "alcohol": 10.4 }
+      "source": "balance_centered_real_row",
+      "values": { "fixed_acidity": 7.2, "volatile_acidity": 0.21, "citric_acid": 0.31,
+                  "residual_sugar": 10.5, "chlorides": 0.035, "free_sulfur_dioxide": 36.0,
+                  "total_sulfur_dioxide": 122.0, "density": 0.99478, "ph": 3.12,
+                  "sulphates": 0.4, "alcohol": 10.6 }
     }
   },
   "meta": {
     "variant": "pooled_is_red",
-    "model_version": "2026-12-06T16:38:07Z",
+    "model_version": "2026-12-10T08:06:29Z",
     "metrics": { "rmse": 0.6646, "mae": 0.5112, "spearman": 0.6618, "r2": 0.4151, "n_test": 1064 },
     "dataset": {
       "name": "Wine Quality (UCI)",
@@ -252,9 +254,11 @@ decision needs no frontend change.
 }
 ```
 
-The values above are illustrative. **The real ranges and baseline values are written into `artifacts/baselines.json` by the model**. The live `baselines_version` is `sha256:4a98b4b72178bccd`.
+The values above match the current shipped baselines. **`artifacts/baselines.json` is the source of truth.** The live `baselines_version` is `sha256:fa0b276b323d3c5b`. Baselines are real, deduplicated rows selected by the model layer so that one-feature slider changes are roughly balanced (about half below the baseline score); the rule and per-type results are recorded in `meta.baseline_selection`.
 
 `metrics` and `dataset` were added in **`schema_version` 1.1**: the course requires an "About the Model" page (algorithm, dataset source, test performance), and carrying it here keeps the API at three endpoints (ADR 0003). The model layer writes both blocks from the same `model_meta.json` it already produces.
+
+`physical_min`/`physical_max` were added in **`schema_version` 1.2**: `min`/`max` are the observed data bounds (leaving them is the `OUT_OF_TRAIN_RANGE` warning), and the physical pair is the wider range a wine can plausibly occupy, which is what the slider travels over (spec §8.2). The values come from `artifacts/baselines.json`, which carries them per feature and wine type.
 
 ### 5.4 `POST /api/simulate`
 
@@ -273,7 +277,7 @@ The values above are illustrative. **The real ranges and baseline values are wri
 ```json
 {
   "schema_version": "1.1",
-  "model_version": "2026-12-06T16:38:07Z",
+  "model_version": "2026-12-10T08:06:29Z",
   "variant": "pooled_is_red",
   "wine_type": "white",
   "baseline_score": 5.62,
@@ -520,14 +524,14 @@ type SimState = {
 
 ### 8.2 Layout
 
-- **Baseline loader:** wine type toggle, template name, always-visible "Reset to baseline".
-- **Left — sliders**, grouped and ordered exactly `acidity / protection / body / structure`. Track colours: green = `p05–p95`, amber = outside that but within `min–max`, and the hard stops at `min`/`max`. `readonly_features` render as static values with a tooltip: *"Reported, not modeled — does not affect the score."*
-- **Right — results**, sticky on desktop (≥1024px), bottom drawer below that:
+- **Baseline loader:** wine type toggle and template name in the shell; "Reset to baseline" sits with the parameter legend, fixed above the parameter scroll on desktop.
+- **Left — sliders**, grouped and ordered exactly `acidity / protection / body / structure`. Track colours, from the middle outwards: green = `p05–p95`, amber = outside that but within the observed `min–max`, red = outside `min–max` but still inside `physical_min–physical_max`. The slider travels the physical range, so a what-if can leave the training data; the red zone is the cue, and the API's `OUT_OF_TRAIN_RANGE` warning is the confirmation (warnings never block, §5.5). Each slider's `−`/`+` steppers move by one model step, and a reset icon appears beside the value once it differs from the baseline. `readonly_features` render as static values with a tooltip: *"Reported, not modeled — does not affect the score."*
+- **Right — results**, sticky on desktop (≥1024px). Below that the panel stays inline under the sliders, and a sticky score bar links to it. The bar is the compact readout, not a second live region:
   - baseline vs simulated score (2 decimals), delta chip,
+  - Import and Export Formulation Note at the top of the card,
   - uncertainty band as the band, not a point,
-  - contribution waterfall sorted by `|contribution|`, plus an "Other / interactions" bar shown when `|interaction_residual| > 0.05`,
-  - warning list, `warn` above `info`,
-  - "Export Formulation Note".
+  - contribution list sorted by `|contribution|`, each row a direction arrow and the signed score-point value, plus an "Other / interactions" row shown when `|interaction_residual| > 0.05`; the list scrolls inside the card rather than growing it,
+  - the warning list, `warn` above `info`, behind the amber warnings icon on the card's top row, which pulses three times when warnings appear.
 
 ### 8.3 Behaviour
 
@@ -545,7 +549,7 @@ Forbidden: "will improve", "causes", "recommended", "optimal", "best".
 
 **Mandatory strings:**
 
-- Adjacent to the score: *"Expected quality score (model estimate) — not a measurement."*
+- In the page intro: *"Every score is an estimate, not a measurement."* The score card itself does not repeat it.
 - Adjacent to the band: *"Typical model error, not a confidence interval for this wine."*
 - When `|delta| < residual_std`: *"This change is within typical model error — treat it as directional only."*
 - Footer: *"Patterns in observational lab data, not causal effects. Not a replacement for bench trials."*
@@ -625,6 +629,6 @@ Typical model error: ±1.09 (90%)
 
 **The contract is variant-agnostic.** The final model is one pooled ExtraTrees with `is_red` (`variant = "pooled_is_red"`). `variant` is a string the UI displays, not a branch the UI takes.
 
-**Precision is applied once, in the UI.** The API returns a raw continuous float; the frontend renders one decimal. Rounding server-side as well would let the waterfall drift from the delta.
+**Precision is applied once, in the UI.** The API returns a raw continuous float; the frontend renders one decimal. Rounding server-side as well would let the contribution list drift from the delta.
 
 **Known limitation to state in the README.** The 11 features omit colour, tannin, and phenolics — the main chemical differences between red and white — so "type" here is largely a distributional distinction, not a compositional one.
