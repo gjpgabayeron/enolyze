@@ -7,6 +7,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
+from api.simulation import quantize
 from tests.conftest import template
 
 
@@ -162,6 +163,17 @@ def test_schema_error_when_the_body_is_wrong(client: TestClient) -> None:
     assert response.json()["error"]["code"] == "SCHEMA"
 
 
+def test_malformed_json_is_a_bad_request(client: TestClient) -> None:
+    response = client.post(
+        "/api/simulate",
+        content='{"wine_type": "red",',
+        headers={"content-type": "application/json"},
+    )
+
+    assert response.status_code == 400
+    assert response.json()["error"]["code"] == "BAD_REQUEST"
+
+
 def test_band_surrounds_the_simulated_score(client: TestClient) -> None:
     baseline = template("white")
     features = dict(baseline)
@@ -170,6 +182,8 @@ def test_band_surrounds_the_simulated_score(client: TestClient) -> None:
     body = post(client, baseline, features, wine="white").json()
     band = body["uncertainty"]
 
-    assert band["low"] == pytest.approx(body["simulated_score"] - band["band_90"], abs=1e-9)
-    assert band["high"] == pytest.approx(body["simulated_score"] + band["band_90"], abs=1e-9)
+    # Band edges are contract values and are rounded to two decimals like the
+    # score, so the identity holds on the rounded result (spec §5.4).
+    assert band["low"] == quantize(body["simulated_score"] - band["band_90"], 2)
+    assert band["high"] == quantize(body["simulated_score"] + band["band_90"], 2)
     assert band["method"] == "global_residual_std"

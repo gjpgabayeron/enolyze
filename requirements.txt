@@ -22,23 +22,43 @@ httptools==0.9.0
 idna==3.20
     # via anyio
 joblib==1.6.0
-    # via enolyze
+    # via
+    #   enolyze
+    #   scikit-learn
+narwhals==2.30.0
+    # via scikit-learn
+numpy==2.5.5
+    # via
+    #   enolyze
+    #   pandas
+    #   scikit-learn
+    #   scipy
 opentelemetry-api==1.45.3
     # via fastapi
+pandas==3.1.2
+    # via enolyze
 pydantic==2.14.4
     # via
     #   enolyze
     #   fastapi
 pydantic-core==2.50.5
     # via pydantic
+python-dateutil==4.0.0
+    # via pandas
 python-dotenv==1.2.4
     # via
     #   enolyze
     #   uvicorn
 pyyaml==6.0.4
     # via uvicorn
+scikit-learn==1.9.1
+    # via enolyze
+scipy==1.18.1
+    # via scikit-learn
 starlette==1.10.0
     # via fastapi
+threadpoolctl==3.8.0
+    # via scikit-learn
 typing-extensions==4.16.0
     # via
     #   anyio
@@ -52,6 +72,10 @@ typing-inspection==0.4.5
     # via
     #   fastapi
     #   pydantic
+tzdata==2026.6
+    # via
+    #   pandas
+    #   python-dateutil
 uvicorn==0.55.0
     # via enolyze
 uvloop==0.23.0 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'

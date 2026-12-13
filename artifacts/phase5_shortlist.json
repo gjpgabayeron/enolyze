@@ -1,0 +1,42 @@
+{
+  "phase": 5,
+  "selection_plan": "A: one best per family",
+  "band": 0.01,
+  "n_folds": 25,
+  "split_hash": "sha256:ceb41cb47d02ffce",
+  "family_champions": [
+    {
+      "family": "Bagged trees",
+      "variant": "ET leaf=1 mf=0.5",
+      "rmse_5b": 0.6879707737,
+      "rmse_mean": 0.6879856605,
+      "rmse_std": 0.0100046775,
+      "mae_mean": 0.5251804534,
+      "r2_mean": 0.3919050882,
+      "delta_vs_best": 0.0,
+      "within_band": true
+    },
+    {
+      "family": "Boosting",
+      "variant": "XGB 300 lr=.05 d=3",
+      "rmse_5b": 0.7012218893,
+      "rmse_mean": 0.6999753976,
+      "rmse_std": 0.0103113791,
+      "mae_mean": 0.5394720864,
+      "r2_mean": 0.3704884744,
+      "delta_vs_best": 0.0119897371,
+      "within_band": false
+    },
+    {
+      "family": "Kernel SVM",
+      "variant": "SVR C=1 eps=.1",
+      "rmse_5b": 0.7007823073,
+      "rmse_mean": 0.701518935,
+      "rmse_std": 0.0114803769,
+      "mae_mean": 0.5316503762,
+      "r2_mean": 0.3677187748,
+      "delta_vs_best": 0.0135332745,
+      "within_band": false
+    }
+  ]
+}

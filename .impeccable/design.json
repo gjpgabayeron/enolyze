@@ -1,0 +1,407 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T00:00:00.000Z",
+  "title": "Design System: Enolyze",
+  "extensions": {
+    "colorMeta": {
+      "page": {
+        "role": "neutral",
+        "displayName": "Sheet White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(0.20 0 0)",
+          "oklch(0.32 0 0)",
+          "oklch(0.45 0 0)",
+          "oklch(0.58 0 0)",
+          "oklch(0.70 0 0)",
+          "oklch(0.82 0 0)",
+          "oklch(0.92 0 0)",
+          "oklch(0.99 0 0)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "#fffcf7",
+        "tonalRamp": [
+          "oklch(0.22 0.012 85)",
+          "oklch(0.34 0.014 85)",
+          "oklch(0.46 0.016 85)",
+          "oklch(0.58 0.016 85)",
+          "oklch(0.70 0.014 85)",
+          "oklch(0.82 0.011 85)",
+          "oklch(0.92 0.008 85)",
+          "oklch(0.99 0.006 85)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Press Ink",
+        "canonical": "#111111",
+        "tonalRamp": [
+          "oklch(0.15 0 0)",
+          "oklch(0.27 0 0)",
+          "oklch(0.39 0 0)",
+          "oklch(0.51 0 0)",
+          "oklch(0.63 0 0)",
+          "oklch(0.75 0 0)",
+          "oklch(0.87 0 0)",
+          "oklch(0.96 0 0)"
+        ]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Soft Graphite",
+        "canonical": "#6a655f",
+        "tonalRamp": [
+          "oklch(0.20 0.008 70)",
+          "oklch(0.30 0.008 70)",
+          "oklch(0.40 0.008 70)",
+          "oklch(0.50 0.008 70)",
+          "oklch(0.61 0.007 70)",
+          "oklch(0.73 0.006 70)",
+          "oklch(0.85 0.005 70)",
+          "oklch(0.95 0.004 70)"
+        ]
+      },
+      "bark": {
+        "role": "secondary",
+        "displayName": "Bottle-Glass Bark",
+        "canonical": "#17251e",
+        "tonalRamp": [
+          "oklch(0.16 0.018 155)",
+          "oklch(0.24 0.020 155)",
+          "oklch(0.34 0.022 155)",
+          "oklch(0.45 0.022 155)",
+          "oklch(0.57 0.020 155)",
+          "oklch(0.70 0.016 155)",
+          "oklch(0.83 0.012 155)",
+          "oklch(0.94 0.007 155)"
+        ]
+      },
+      "track": {
+        "role": "secondary",
+        "displayName": "Cellar Track",
+        "canonical": "#252c29",
+        "tonalRamp": [
+          "oklch(0.17 0.010 160)",
+          "oklch(0.29 0.010 160)",
+          "oklch(0.40 0.010 160)",
+          "oklch(0.51 0.009 160)",
+          "oklch(0.62 0.008 160)",
+          "oklch(0.74 0.006 160)",
+          "oklch(0.86 0.005 160)",
+          "oklch(0.95 0.004 160)"
+        ]
+      },
+      "burgundy": {
+        "role": "primary",
+        "displayName": "Oxblood Burgundy",
+        "canonical": "#800020",
+        "tonalRamp": [
+          "oklch(0.22 0.09 18)",
+          "oklch(0.30 0.12 18)",
+          "oklch(0.37 0.14 18)",
+          "oklch(0.46 0.15 18)",
+          "oklch(0.58 0.13 18)",
+          "oklch(0.72 0.10 18)",
+          "oklch(0.85 0.06 18)",
+          "oklch(0.95 0.02 18)"
+        ]
+      },
+      "ok": {
+        "role": "tertiary",
+        "displayName": "Vine Green",
+        "canonical": "#15803d",
+        "tonalRamp": [
+          "oklch(0.22 0.06 152)",
+          "oklch(0.32 0.09 152)",
+          "oklch(0.42 0.12 152)",
+          "oklch(0.52 0.14 152)",
+          "oklch(0.64 0.14 152)",
+          "oklch(0.76 0.12 152)",
+          "oklch(0.87 0.08 152)",
+          "oklch(0.96 0.03 152)"
+        ]
+      },
+      "ok-ink": {
+        "role": "tertiary",
+        "displayName": "Vine Ink",
+        "canonical": "#0f5c2c",
+        "tonalRamp": [
+          "oklch(0.19 0.05 152)",
+          "oklch(0.28 0.08 152)",
+          "oklch(0.36 0.10 152)",
+          "oklch(0.46 0.12 152)",
+          "oklch(0.58 0.12 152)",
+          "oklch(0.71 0.10 152)",
+          "oklch(0.84 0.07 152)",
+          "oklch(0.95 0.03 152)"
+        ]
+      },
+      "caution": {
+        "role": "tertiary",
+        "displayName": "Amber Tail",
+        "canonical": "#f59e0b",
+        "tonalRamp": [
+          "oklch(0.24 0.06 70)",
+          "oklch(0.35 0.09 70)",
+          "oklch(0.47 0.13 70)",
+          "oklch(0.60 0.16 70)",
+          "oklch(0.72 0.17 70)",
+          "oklch(0.83 0.14 70)",
+          "oklch(0.91 0.09 70)",
+          "oklch(0.97 0.04 70)"
+        ]
+      },
+      "caution-ink": {
+        "role": "tertiary",
+        "displayName": "Amber Ink",
+        "canonical": "#7c4a03",
+        "tonalRamp": [
+          "oklch(0.19 0.05 65)",
+          "oklch(0.28 0.07 65)",
+          "oklch(0.37 0.09 65)",
+          "oklch(0.47 0.10 65)",
+          "oklch(0.59 0.10 65)",
+          "oklch(0.72 0.09 65)",
+          "oklch(0.85 0.06 65)",
+          "oklch(0.95 0.03 65)"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Signal Red",
+        "canonical": "#dc2626",
+        "tonalRamp": [
+          "oklch(0.23 0.08 27)",
+          "oklch(0.33 0.13 27)",
+          "oklch(0.43 0.18 27)",
+          "oklch(0.53 0.21 27)",
+          "oklch(0.65 0.20 27)",
+          "oklch(0.77 0.15 27)",
+          "oklch(0.88 0.09 27)",
+          "oklch(0.96 0.03 27)"
+        ]
+      },
+      "danger-ink": {
+        "role": "tertiary",
+        "displayName": "Signal Ink",
+        "canonical": "#7f1d1d",
+        "tonalRamp": [
+          "oklch(0.19 0.05 25)",
+          "oklch(0.27 0.08 25)",
+          "oklch(0.36 0.11 25)",
+          "oklch(0.46 0.13 25)",
+          "oklch(0.58 0.13 25)",
+          "oklch(0.71 0.11 25)",
+          "oklch(0.84 0.07 25)",
+          "oklch(0.95 0.03 25)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The simulator's expected score and landing section titles. 36px is the ceiling inside the simulator."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Mobile score, load-error title, landing step headings at small widths."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Parameter-group summaries and step headings; the smallest Cal Sans allowed in the simulator."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All body copy, control labels, notes and buttons at 13/20; slider values at 16/24."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase micro-label: scale names, group captions, status words."
+      },
+      "poster": {
+        "displayName": "Poster",
+        "purpose": "Landing artwork only. Never interface text."
+      },
+      "hero": {
+        "displayName": "Hero",
+        "purpose": "Landing process heading at xl. Never interface text."
+      }
+    },
+    "shadows": [
+      {
+        "name": "scrubber-grip",
+        "value": "0 0 0 2px rgb(16 24 21 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4)",
+        "purpose": "The range thumb only, so its position reads against green, amber and the dark track. Not reusable as decoration."
+      }
+    ],
+    "motion": [
+      {
+        "name": "color-transition",
+        "value": "transition-colors",
+        "purpose": "The only interaction motion: hover and active colour changes on buttons, links and toggle segments."
+      },
+      {
+        "name": "paper-settle",
+        "value": "700ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The model sheet's one authored entrance: blocks rise 16px, importance bars grow from the left."
+      },
+      {
+        "name": "process-swap",
+        "value": "420ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Landing process steps cross-fade and lift 10px as the pinned scroll advances."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "2xl", "value": "1536px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "The only button variant: a quiet outline action, never a filled primary.",
+      "html": "<button class=\"ds-btn\">Reset to baseline</button>",
+      "css": ".ds-btn { font-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--color-ink, #111); background: transparent; border: 1px solid color-mix(in srgb, var(--color-ink, #111) 20%, transparent); border-radius: var(--radius-control, 2px); padding: 6px 12px; cursor: pointer; transition: background-color 150ms ease; } .ds-btn:hover { background: color-mix(in srgb, var(--color-ink, #111) 5%, transparent); } .ds-btn:focus-visible { outline: 2px solid var(--color-burgundy, #800020); outline-offset: 2px; } .ds-btn:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Default Panel",
+      "kind": "card",
+      "refersTo": "panel-default",
+      "description": "The result card: warm paper lifted by a hairline, never a shadow.",
+      "html": "<div class=\"ds-panel\"><p class=\"ds-panel-label\">Expected quality score</p><p class=\"ds-panel-value\">5.8</p></div>",
+      "css": ".ds-panel { background: color-mix(in srgb, var(--color-page, #fff) 85%, transparent); border: 1px solid color-mix(in srgb, var(--color-ink, #111) 10%, transparent); border-radius: var(--radius-surface, 8px); padding: 16px; } .ds-panel-label { font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0.88px; text-transform: uppercase; color: var(--color-ink-soft, #6a655f); margin: 0 0 4px; } .ds-panel-value { font-family: 'IBM Plex Sans', sans-serif; font-size: 36px; line-height: 40px; font-variant-numeric: tabular-nums; color: var(--color-ink, #111); margin: 0; }"
+    },
+    {
+      "name": "Danger Panel",
+      "kind": "card",
+      "refersTo": "panel-danger",
+      "description": "The failure surface: same geometry, status tint and a dark ink for readable copy.",
+      "html": "<div class=\"ds-panel-danger\"><p class=\"ds-danger-title\">The estimate is unavailable</p><p class=\"ds-danger-body\">The model did not return a score for this combination.</p></div>",
+      "css": ".ds-panel-danger { background: color-mix(in srgb, var(--color-danger, #dc2626) 5%, transparent); border: 1px solid color-mix(in srgb, var(--color-danger, #dc2626) 30%, transparent); border-radius: var(--radius-surface, 8px); padding: 16px; } .ds-danger-title { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--color-danger-ink, #7f1d1d); margin: 0 0 4px; } .ds-danger-body { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; line-height: 20px; color: var(--color-danger-ink, #7f1d1d); margin: 0; }"
+    },
+    {
+      "name": "Delta Chip",
+      "kind": "chip",
+      "refersTo": "chip-up",
+      "description": "The inline delta badge; the sign is always printed, colour is never the only signal.",
+      "html": "<span class=\"ds-chip ds-chip-up\">+0.3</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; border-radius: var(--radius-control, 2px); padding: 2px 8px; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; } .ds-chip-up { background: color-mix(in srgb, var(--color-ok, #15803d) 15%, transparent); color: var(--color-ok-ink, #0f5c2c); }"
+    },
+    {
+      "name": "Warning Note",
+      "kind": "custom",
+      "refersTo": "note-warn",
+      "description": "The advisory strip. It never carries an action, because warnings never block.",
+      "html": "<p class=\"ds-note\">This value is outside the range the model was trained on. The estimate is still shown.</p>",
+      "css": ".ds-note { margin: 0; border-radius: var(--radius-control, 2px); padding: 8px 12px; font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; line-height: 16px; background: color-mix(in srgb, var(--color-caution, #f59e0b) 15%, transparent); color: var(--color-caution-ink, #7c4a03); }"
+    },
+    {
+      "name": "Wine Type Toggle",
+      "kind": "custom",
+      "refersTo": "toggle-segment-active",
+      "description": "Red / white segmented control: paper shell, bark-filled selected segment, aria-pressed for state.",
+      "html": "<div class=\"ds-toggle\" role=\"group\" aria-label=\"Wine type\"><button class=\"ds-seg ds-seg-active\" aria-pressed=\"true\">Red</button><button class=\"ds-seg\" aria-pressed=\"false\">White</button></div>",
+      "css": ".ds-toggle { display: inline-flex; gap: 0; border: 1px solid color-mix(in srgb, var(--color-ink, #111) 15%, transparent); border-radius: var(--radius-surface, 8px); background: var(--color-page, #fff); padding: 4px; } .ds-seg { font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; line-height: 20px; font-weight: 500; border: 0; border-radius: var(--radius-control, 2px); padding: 4px 12px; background: transparent; color: var(--color-ink-soft, #6a655f); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; } .ds-seg:hover { background: color-mix(in srgb, var(--color-ink, #111) 5%, transparent); color: var(--color-ink, #111); } .ds-seg:focus-visible { outline: 2px solid var(--color-burgundy, #800020); outline-offset: 2px; } .ds-seg-active, .ds-seg-active:hover { background: var(--color-bark, #17251e); color: var(--color-paper, #fffcf7); }"
+    },
+    {
+      "name": "Range Scrubber",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "The signature control: a real range input over a 40px track whose paint encodes the p05-p95 band, the observed range and the training-data edge.",
+      "html": "<div class=\"ds-scrub-wrap\"><div class=\"ds-scrub-label\"><label for=\"ds-scrub\">Acidity</label><span>g/L</span></div><div class=\"ds-scrub-frame\"><span class=\"ds-band ds-band-green\"></span><span class=\"ds-band ds-band-amber ds-band-left\"></span><span class=\"ds-band ds-band-amber ds-band-right\"></span><span class=\"ds-band ds-band-red ds-band-left\"></span><span class=\"ds-band ds-band-red ds-band-right\"></span><span class=\"ds-fill\"></span><input id=\"ds-scrub\" class=\"ds-scrub\" type=\"range\" min=\"3\" max=\"16\" step=\"0.1\" value=\"7.4\" aria-valuetext=\"7.4 g/L\" /></div><div class=\"ds-scrub-scale\"><span>3</span><span>typical 5.5-9.5</span><span>16</span></div></div>",
+      "css": ".ds-scrub-wrap { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 560px; } .ds-scrub-label { display: flex; justify-content: space-between; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; line-height: 20px; color: var(--color-ink, #111); } .ds-scrub-label span { color: var(--color-ink-soft, #6a655f); } .ds-scrub-frame { position: relative; height: 40px; overflow: hidden; border-radius: var(--radius-surface, 8px); background: color-mix(in srgb, var(--color-track, #252c29) 90%, transparent); } .ds-band { position: absolute; inset-block: 0; } .ds-band-green { left: 26%; width: 34%; background: color-mix(in srgb, var(--color-ok, #15803d) 70%, transparent); } .ds-band-amber { background: color-mix(in srgb, var(--color-caution, #f59e0b) 32%, transparent); } .ds-band-left { left: 8%; width: 18%; } .ds-band-right { left: 60%; width: 26%; } .ds-band-red { background: color-mix(in srgb, var(--color-danger, #dc2626) 55%, transparent); } .ds-band-red.ds-band-left { left: 0; width: 8%; } .ds-band-red.ds-band-right { left: 86%; width: 14%; } .ds-fill { position: absolute; inset-block: 0; right: 0; left: 41%; background: color-mix(in srgb, var(--color-ink, #111) 35%, transparent); } .ds-scrub { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: transparent; cursor: ew-resize; -webkit-appearance: none; appearance: none; } .ds-scrub::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 10px; height: 30px; border: 0; border-radius: var(--radius-control, 2px); background: var(--color-page, #fff); box-shadow: 0 0 0 2px rgb(16 24 21 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4); } .ds-scrub::-moz-range-thumb { width: 10px; height: 30px; border: 0; border-radius: var(--radius-control, 2px); background: var(--color-page, #fff); box-shadow: 0 0 0 2px rgb(16 24 21 / 0.7), 0 2px 6px rgb(0 0 0 / 0.4); } .ds-scrub:focus-visible { outline: 2px solid var(--color-burgundy, #800020); outline-offset: 2px; } .ds-scrub-scale { display: flex; justify-content: space-between; gap: 8px; font-family: 'IBM Plex Sans', sans-serif; font-size: 11px; line-height: 16px; letter-spacing: 0.88px; text-transform: uppercase; color: var(--color-ink-soft, #6a655f); } .ds-scrub-scale span:nth-child(2) { text-transform: none; letter-spacing: normal; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Estate Notebook",
+    "overview": "Enolyze is an estate winery's bound lab notebook, printed on good stock. The page is warm paper; the type is press ink; the one luxury accent is oxblood foil on the spine. Numbers are entered in a working hand - tabular, one decimal, aligned in a column - because a notebook is judged by whether its figures can be compared, not by whether its margins are decorated. Premium here is weight of paper and exactness of figure, never shine: there is no gold, no gradient, no glow, and no shadow pretending that a card floats.\n\nTwo registers share one system. The landing page is the notebook's cover plate: poster-scale Cal Sans, full-bleed surfaces, a chapter rule between sections. The simulator is the ruled page inside: 13px body text, 11px uppercase labels, a 36px score, four parameter groups. They use the same stock, the same two faces, the same oxblood, and the same hairline. Only scale and density change, because a second palette would read as a second brand, and a dashboard would read as a different product.\n\nThe system refuses the console. There are no metric tiles, no badge walls, no shadowed panels, no sidebar chrome. Information earns its place by being set in a column, not by being boxed.",
+    "keyCharacteristics": [
+      "Warm paper (#fffcf7) over sheet white (#ffffff), never gray, with a 10% paper-grain overlay on the simulator shell.",
+      "Depth by hairline: 1px ink at 10-25% opacity. Exactly one shadow exists in the whole product, under the scrubber thumb.",
+      "One accent, used rarely: oxblood burgundy is the wordmark rule, the focus ring, the negative delta, and the closing block - never a filled action.",
+      "Two faces with fixed jobs: Cal Sans 400 for display only, IBM Plex Sans for every word of text and every figure.",
+      "A closed nine-step type scale; a size outside it fails to compile.",
+      "Status is always a fill-and-ink pair, and never the only signal.",
+      "Controls take a 2px radius, surfaces 8px, progress and contribution bars a full pill.",
+      "Dense in content, unhurried in space: Tailwind's 4px rhythm, no ornamental air."
+    ],
+    "rules": [
+      {
+        "name": "The One Oxblood Rule",
+        "body": "Burgundy appears at most once in any screen region: one rule, one ring, one block, one delta. Its rarity is what makes it read as a label on the bottle rather than as a button.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fill-and-Ink Rule",
+        "body": "A status colour is used as a fill with its *-ink partner as text. Setting text in ok, caution or danger at small sizes is a contrast bug, not a style choice.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Fourth Status Rule",
+        "body": "If something needs a colour that is not paper, ink, bark, burgundy, or one of the three status pairs, it does not need a colour. It needs a sentence.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Fake Weight Rule",
+        "body": "Cal Sans ships weight 400 only. font-bold, font-semibold, font-extrabold and font-black are banned outright: the browser would synthesize a smear, not a weight. Emphasis in the display face comes from size and space.",
+        "section": "typography"
+      },
+      {
+        "name": "The Numbers Are Not Display Rule",
+        "body": "Every figure - score, delta, slider value, table cell - is IBM Plex Sans with tabular-nums. A number that changes width while a slider moves cannot be compared.",
+        "section": "typography"
+      },
+      {
+        "name": "The Closed Scale Rule",
+        "body": "The nine steps are the entire vocabulary. text-[14px], text-3xl and a stock pairing are compile or lint failures, not near-misses.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Column Rule",
+        "body": "Every section's text, rules and figures align to the same content column. Full-bleed colour is allowed; full-bleed text is not.",
+        "section": "layout"
+      },
+      {
+        "name": "The Hairline Rule",
+        "body": "If an element needs separating, change one of three things: a 1px border's opacity, a background tint, or the space around it. There is no fourth option.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Shadow Rule",
+        "body": "A second box-shadow in the codebase is a design decision, and it needs a written reason as good as the thumb's.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Press-or-Hold Rule",
+        "body": "Two radii carry the whole interface: control for anything interactive, surface for anything containing. A third value for a single component is drift.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do set every figure in IBM Plex Sans with tabular-nums, and print the score to one decimal.",
+      "Do separate with a hairline, a tint, or space - in that order of preference.",
+      "Do pair every status fill with its *-ink for text, and repeat the meaning in words.",
+      "Do keep the oxblood to one appearance per screen region.",
+      "Do use text-xs through text-display in the simulator, and reserve poster/hero for landing artwork.",
+      "Do let the landing be a poster and the simulator be a ruled sheet; change scale and density, not palette.",
+      "Do wrap long class strings in cx() and put focus on FOCUS_RING, so drift has one place to happen."
+    ],
+    "donts": [
+      "Don't build a dashboard: no metric tiles, badge walls, shadowed cards, or sidebar chrome.",
+      "Don't add a filled primary button, a second accent, or a fourth status colour.",
+      "Don't add a shadow, a gradient, a glow, or a glass panel. The thumb is the exception, not a precedent.",
+      "Don't use font-bold or any weight above 500 in either face.",
+      "Don't use a type size or radius outside the token scale, or a stock Tailwind palette colour.",
+      "Don't copy the unmigrated landing's arbitrary sizes, white/black utilities, or oversized headings into new components.",
+      "Don't imply causation or certainty in copy: no \"will improve\", \"causes\", \"recommended\", \"optimal\" or \"best\"; the estimate is directional and its error is shown with it."
+    ]
+  }
+}

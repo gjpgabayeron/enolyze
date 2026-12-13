@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.1",
+  "model_version": "2026-12-10T08:06:29Z",
+  "variant": "pooled_is_red",
+  "target": "quality",
+  "target_units": "UCI quality points",
+  "feature_order": [
+    "fixed_acidity",
+    "volatile_acidity",
+    "citric_acid",
+    "residual_sugar",
+    "chlorides",
+    "free_sulfur_dioxide",
+    "total_sulfur_dioxide",
+    "density",
+    "ph",
+    "sulphates",
+    "alcohol"
+  ],
+  "metrics": {
+    "rmse": 0.6645503376053328,
+    "mae": 0.5111591478696742,
+    "spearman": 0.6617966560373627,
+    "r2": 0.41507399680633605,
+    "n_test": 1064
+  },
+  "dataset": {
+    "name": "Wine Quality (UCI)",
+    "source": "UCI Machine Learning Repository",
+    "url": "https://archive.ics.uci.edu/dataset/186/wine+quality",
+    "license": "CC BY 4.0",
+    "n_rows_raw": 6497,
+    "n_rows_clean": 5320,
+    "n_development": 4256,
+    "n_holdout": 1064,
+    "citation": "Cortez, P., Cerdeira, A., Almeida, F., Matos, T., & Reis, J. (2009). Modeling wine preferences by data mining from physicochemical properties. Decision Support Systems, 47(4), 547-553. https://doi.org/10.1016/j.dss.2009.05.016"
+  },
+  "uncertainty": {
+    "residual_std": 0.6645494122187839,
+    "band_90": 1.0931837830998996,
+    "method": "global_residual_std"
+  },
+  "monotonic_cst": {},
+  "modeled_features": [
+    "fixed_acidity",
+    "volatile_acidity",
+    "citric_acid",
+    "residual_sugar",
+    "chlorides",
+    "free_sulfur_dioxide",
+    "total_sulfur_dioxide",
+    "density",
+    "ph",
+    "sulphates",
+    "alcohol"
+  ],
+  "readonly_features": [],
+  "baselines_version": "sha256:fa0b276b323d3c5b"
+}

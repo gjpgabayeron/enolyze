@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+# Every job only reads the checkout; no workflow needs a write token.
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -12,10 +16,14 @@ concurrency:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          # adr_index.py reads `git log --diff-filter=A` for the Commit column.
+          fetch-depth: 0
 
-      - uses: astral-sh/setup-uv@v10.4.1
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
 
@@ -28,14 +36,30 @@ jobs:
       - name: Lint
         run: uv run ruff check .
 
-      - name: Contract tests
+      # The deployed image runs MOCK_MODE=0. Running the same suite in both
+      # modes is what keeps the real-artifact path from rotting.
+      - name: Tests (mock scorer)
+        env:
+          MOCK_MODE: '1'
+        run: uv run pytest
+
+      - name: Tests (real artifacts)
+        env:
+          MOCK_MODE: '0'
         run: uv run pytest
 
       - name: Committed schemas match the code
         run: uv run python scripts/export_contract.py --check
 
+      - name: ADR index is current and numbering is contiguous
+        run: uv run python scripts/adr_index.py --check
+
+      - name: Tickets resolve and stay acyclic
+        run: uv run python scripts/tickets_check.py
+
   frontend:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
@@ -56,16 +80,23 @@ jobs:
         working-directory: web
         run: pnpm gen:api && git diff --exit-code -- src/api/schema.d.ts
 
-      - name: Typecheck
-        working-directory: web
-        run: pnpm typecheck
+      - name: Format (Prettier)
+        run: pnpm exec prettier --check .
 
+      # The design system's only enforcement: every colour, type step and radius
+      # must resolve to a token in src/index.css. See docs/design-system.md.
+      - name: Lint (design tokens)
+        working-directory: web
+        run: pnpm lint
+
+      # `pnpm build` is `tsc --noEmit && vite build`, so it covers typechecking.
       - name: Build
         working-directory: web
         run: pnpm build
 
   image:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
@@ -74,9 +105,26 @@ jobs:
       - name: Build the deploy image
         run: docker build --tag enolyze:ci .
 
+      # Building is not enough: the image must load artifacts and serve the SPA.
+      - name: Smoke-test the deploy image
+        run: |
+          set -euo pipefail
+          trap 'docker rm -f enolyze-smoke >/dev/null 2>&1 || true' EXIT
+          docker run -d --name enolyze-smoke -p 18000:8000 enolyze:ci
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18000/api/health > /tmp/health.json; then
+              break
+            fi
+            sleep 1
+          done
+          cat /tmp/health.json
+          python -c "import json; b=json.load(open('/tmp/health.json')); assert b['status']=='ok'; assert b['mock'] is False, b"
+          curl -fsS -o /dev/null http://127.0.0.1:18000/
+
   commits:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -99,22 +147,3 @@ jobs:
           pnpm exec commitlint
           --from ${{ github.event.pull_request.base.sha }}
           --to ${{ github.event.pull_request.head.sha }}
-
-  docs:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - uses: astral-sh/setup-uv@v10.4.1
-        with:
-          enable-cache: true
-
-      - run: uv sync --frozen
-
-      - name: ADR index is current and numbering is contiguous
-        run: uv run python scripts/adr_index.py --check
-
-      - name: Tickets resolve and stay acyclic
-        run: uv run python scripts/tickets_check.py

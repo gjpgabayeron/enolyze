@@ -11,16 +11,25 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-SCHEMA_VERSION = "1.1"
+SCHEMA_VERSION = "1.2"
 
 
 class FeatureRange(BaseModel):
-    """Observed bounds for one feature within one wine type."""
+    """Observed and physical bounds for one feature within one wine type.
+
+    ``min``/``max`` are the observed data bounds — leaving them is what
+    ``OUT_OF_TRAIN_RANGE`` reports. ``physical_min``/``physical_max`` are the
+    wider, conceivable-for-a-wine bounds the slider travels over, so a what-if
+    can sit outside the training data but still inside the physical world
+    (spec §8.2).
+    """
 
     min: float
     p05: float
     p95: float
     max: float
+    physical_min: float
+    physical_max: float
 
 
 class FeatureOut(BaseModel):

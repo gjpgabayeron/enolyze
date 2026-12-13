@@ -1,0 +1,108 @@
+{
+  "phase": 6,
+  "selection_rule": "lowest 5x5 nested-CV RMSE; ET if within 0.01; retain 5C if gain < 0.01",
+  "band": 0.01,
+  "n_outer": 5,
+  "n_inner": 5,
+  "outer_split_hash": "sha256:353947bb8f0079fc",
+  "selected_model": "ET",
+  "selected_family": "Bagged trees",
+  "selection_source": "5C champion",
+  "tuned_rmse": 0.685133937691828,
+  "five_c_rmse": 0.687986,
+  "gain": 0.002852062308172032,
+  "use_tuned": false,
+  "feature_set": "base",
+  "log1p": "none",
+  "params": {
+    "model__n_estimators": 300,
+    "model__min_samples_leaf": 1,
+    "model__max_features": 0.5,
+    "model__max_depth": null,
+    "model__min_samples_split": 2
+  },
+  "tuned_feature_set": "all_four",
+  "tuned_log1p": "none",
+  "tuned_params": {
+    "features__feature_set": "all_four",
+    "model__max_depth": 30,
+    "model__max_features": 0.5,
+    "model__min_samples_leaf": 1,
+    "model__min_samples_split": 5,
+    "model__n_estimators": 300
+  },
+  "tuned_nested_cv": {
+    "model": "ET",
+    "family": "Bagged trees",
+    "rmse_mean": 0.685133937691828,
+    "rmse_std": 0.009787047450572968,
+    "mae_mean": 0.5261095121333254,
+    "mae_std": 0.00886028496265994,
+    "r2_mean": 0.39692774478450754,
+    "r2_std": 0.015637707280152985,
+    "n_folds": 5,
+    "feature_set_counts": {
+      "all_four": 2,
+      "both_ratios": 2,
+      "free_total_ratio": 1
+    },
+    "log1p_counts": {
+      "none": 5
+    }
+  },
+  "final_cv25": {
+    "rmse_mean": 0.6879856605236466,
+    "rmse_std": 0.010004677489142806,
+    "mae_mean": 0.5251804534479366,
+    "mae_std": 0.008518492822628745,
+    "r2_mean": 0.39190508819934855,
+    "r2_std": 0.015646702521874296
+  },
+  "comparison": [
+    {
+      "model": "ET",
+      "family": "Bagged trees",
+      "feature_set": "all_four",
+      "log1p": "none",
+      "rmse_mean": 0.6851339377,
+      "rmse_std": 0.0097870475,
+      "mae_mean": 0.5261095121,
+      "r2_mean": 0.3969277448,
+      "delta_vs_best": 0.0,
+      "within_band": true,
+      "selected": true,
+      "cv25_rmse": 0.6854,
+      "cv25_rmse_std": 0.0097
+    },
+    {
+      "model": "SVR",
+      "family": "Kernel SVM",
+      "feature_set": "base",
+      "log1p": "all_six",
+      "rmse_mean": 0.7000593057,
+      "rmse_std": 0.0117521503,
+      "mae_mean": 0.5353726885,
+      "r2_mean": 0.3702349513,
+      "delta_vs_best": 0.014925368,
+      "within_band": false,
+      "selected": false,
+      "cv25_rmse": 0.6981,
+      "cv25_rmse_std": 0.0123
+    },
+    {
+      "model": "XGB",
+      "family": "Boosting",
+      "feature_set": "free_total_ratio",
+      "log1p": "none",
+      "rmse_mean": 0.7008157963,
+      "rmse_std": 0.0094818944,
+      "mae_mean": 0.5399988122,
+      "r2_mean": 0.3689309528,
+      "delta_vs_best": 0.0156818586,
+      "within_band": false,
+      "selected": false,
+      "cv25_rmse": 0.6971,
+      "cv25_rmse_std": 0.0108
+    }
+  ]
+}

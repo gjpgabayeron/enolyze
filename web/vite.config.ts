@@ -23,4 +23,6 @@ export default defineConfig({
     outDir: 'dist',
     sourcemap: true,
   },
+  // .glb is not in Vite's default asset list; the bottle model is imported as a URL.
+  assetsInclude: ['**/*.glb'],
 });

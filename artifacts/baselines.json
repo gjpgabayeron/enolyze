@@ -1,0 +1,403 @@
+{
+  "schema_version": "1.0",
+  "baselines_version": "sha256:fa0b276b323d3c5b",
+  "wine_types": [
+    "red",
+    "white"
+  ],
+  "features": [
+    {
+      "key": "fixed_acidity",
+      "label": "Fixed acidity",
+      "unit": "g/L tartaric",
+      "group": "acidity",
+      "step": 0.1,
+      "decimals": 2,
+      "ranges": {
+        "red": {
+          "min": 4.6,
+          "p05": 6.1,
+          "p95": 11.71,
+          "max": 15.9,
+          "track_min": 3.47,
+          "track_max": 17.03,
+          "physical_min": 0.0,
+          "physical_max": 25.0
+        },
+        "white": {
+          "min": 3.8,
+          "p05": 5.6,
+          "p95": 8.3,
+          "max": 14.2,
+          "track_min": 2.76,
+          "track_max": 15.24,
+          "physical_min": 0.0,
+          "physical_max": 25.0
+        }
+      }
+    },
+    {
+      "key": "volatile_acidity",
+      "label": "Volatile acidity",
+      "unit": "g/L acetic",
+      "group": "acidity",
+      "step": 0.01,
+      "decimals": 2,
+      "ranges": {
+        "red": {
+          "min": 0.12,
+          "p05": 0.27,
+          "p95": 0.8505,
+          "max": 1.58,
+          "track_min": 0.0,
+          "track_max": 1.726,
+          "physical_min": 0.0,
+          "physical_max": 3.0
+        },
+        "white": {
+          "min": 0.08,
+          "p05": 0.15,
+          "p95": 0.46,
+          "max": 1.1,
+          "track_min": 0.0,
+          "track_max": 1.202,
+          "physical_min": 0.0,
+          "physical_max": 3.0
+        }
+      }
+    },
+    {
+      "key": "citric_acid",
+      "label": "Citric acid",
+      "unit": "g/L",
+      "group": "acidity",
+      "step": 0.01,
+      "decimals": 2,
+      "ranges": {
+        "red": {
+          "min": 0.0,
+          "p05": 0.0,
+          "p95": 0.6,
+          "max": 1.0,
+          "track_min": 0.0,
+          "track_max": 1.1,
+          "physical_min": 0.0,
+          "physical_max": 5.0
+        },
+        "white": {
+          "min": 0.0,
+          "p05": 0.17,
+          "p95": 0.53,
+          "max": 1.66,
+          "track_min": 0.0,
+          "track_max": 1.826,
+          "physical_min": 0.0,
+          "physical_max": 5.0
+        }
+      }
+    },
+    {
+      "key": "residual_sugar",
+      "label": "Residual sugar",
+      "unit": "g/L",
+      "group": "body",
+      "step": 0.1,
+      "decimals": 1,
+      "ranges": {
+        "red": {
+          "min": 0.9,
+          "p05": 1.6,
+          "p95": 4.8,
+          "max": 15.5,
+          "track_min": 0.0,
+          "track_max": 16.96,
+          "physical_min": 0.0,
+          "physical_max": 200.0
+        },
+        "white": {
+          "min": 0.6,
+          "p05": 1.1,
+          "p95": 15.2,
+          "max": 65.8,
+          "track_min": 0.0,
+          "track_max": 72.32,
+          "physical_min": 0.0,
+          "physical_max": 200.0
+        }
+      }
+    },
+    {
+      "key": "chlorides",
+      "label": "Chlorides",
+      "unit": "g/L",
+      "group": "structure",
+      "step": 0.001,
+      "decimals": 3,
+      "ranges": {
+        "red": {
+          "min": 0.012,
+          "p05": 0.053,
+          "p95": 0.1376,
+          "max": 0.611,
+          "track_min": 0.0,
+          "track_max": 0.6709,
+          "physical_min": 0.0,
+          "physical_max": 2.0
+        },
+        "white": {
+          "min": 0.009,
+          "p05": 0.027,
+          "p95": 0.069,
+          "max": 0.346,
+          "track_min": 0.0,
+          "track_max": 0.3797,
+          "physical_min": 0.0,
+          "physical_max": 2.0
+        }
+      }
+    },
+    {
+      "key": "free_sulfur_dioxide",
+      "label": "Free SO\u2082",
+      "unit": "mg/L",
+      "group": "protection",
+      "step": 1.0,
+      "decimals": 1,
+      "ranges": {
+        "red": {
+          "min": 1.0,
+          "p05": 4.0,
+          "p95": 35.0,
+          "max": 72.0,
+          "track_min": 0.0,
+          "track_max": 79.1,
+          "physical_min": 0.0,
+          "physical_max": 600.0
+        },
+        "white": {
+          "min": 2.0,
+          "p05": 11.0,
+          "p95": 63.0,
+          "max": 289.0,
+          "track_min": 0.0,
+          "track_max": 317.7,
+          "physical_min": 0.0,
+          "physical_max": 600.0
+        }
+      }
+    },
+    {
+      "key": "total_sulfur_dioxide",
+      "label": "Total SO\u2082",
+      "unit": "mg/L",
+      "group": "protection",
+      "step": 1.0,
+      "decimals": 1,
+      "ranges": {
+        "red": {
+          "min": 6.0,
+          "p05": 11.0,
+          "p95": 113.0,
+          "max": 289.0,
+          "track_min": 0.0,
+          "track_max": 317.3,
+          "physical_min": 0.0,
+          "physical_max": 600.0
+        },
+        "white": {
+          "min": 9.0,
+          "p05": 73.0,
+          "p95": 212.0,
+          "max": 440.0,
+          "track_min": 0.0,
+          "track_max": 483.1,
+          "physical_min": 0.0,
+          "physical_max": 600.0
+        }
+      }
+    },
+    {
+      "key": "density",
+      "label": "Density",
+      "unit": "g/cm\u00b3",
+      "group": "structure",
+      "step": 0.0001,
+      "decimals": 5,
+      "ranges": {
+        "red": {
+          "min": 0.99007,
+          "p05": 0.993569,
+          "p95": 0.9998,
+          "max": 1.00369,
+          "track_min": 0.988708,
+          "track_max": 1.005052,
+          "physical_min": 0.95,
+          "physical_max": 1.15
+        },
+        "white": {
+          "min": 0.98711,
+          "p05": 0.98961,
+          "p95": 0.9986,
+          "max": 1.03898,
+          "track_min": 0.981923,
+          "track_max": 1.044167,
+          "physical_min": 0.95,
+          "physical_max": 1.15
+        }
+      }
+    },
+    {
+      "key": "ph",
+      "label": "pH",
+      "unit": "\u2014",
+      "group": "acidity",
+      "step": 0.01,
+      "decimals": 2,
+      "ranges": {
+        "red": {
+          "min": 2.74,
+          "p05": 3.06,
+          "p95": 3.57,
+          "max": 4.01,
+          "track_min": 2.613,
+          "track_max": 4.137,
+          "physical_min": 2.0,
+          "physical_max": 5.0
+        },
+        "white": {
+          "min": 2.72,
+          "p05": 2.96,
+          "p95": 3.46,
+          "max": 3.82,
+          "track_min": 2.61,
+          "track_max": 3.93,
+          "physical_min": 2.0,
+          "physical_max": 5.0
+        }
+      }
+    },
+    {
+      "key": "sulphates",
+      "label": "Sulphates",
+      "unit": "g/L",
+      "group": "protection",
+      "step": 0.01,
+      "decimals": 2,
+      "ranges": {
+        "red": {
+          "min": 0.33,
+          "p05": 0.47,
+          "p95": 0.94,
+          "max": 2.0,
+          "track_min": 0.163,
+          "track_max": 2.167,
+          "physical_min": 0.0,
+          "physical_max": 5.0
+        },
+        "white": {
+          "min": 0.22,
+          "p05": 0.34,
+          "p95": 0.7,
+          "max": 1.08,
+          "track_min": 0.134,
+          "track_max": 1.166,
+          "physical_min": 0.0,
+          "physical_max": 5.0
+        }
+      }
+    },
+    {
+      "key": "alcohol",
+      "label": "Alcohol",
+      "unit": "% vol",
+      "group": "body",
+      "step": 0.1,
+      "decimals": 1,
+      "ranges": {
+        "red": {
+          "min": 8.4,
+          "p05": 9.2,
+          "p95": 12.5,
+          "max": 14.9,
+          "track_min": 7.75,
+          "track_max": 15.55,
+          "physical_min": 0.0,
+          "physical_max": 25.0
+        },
+        "white": {
+          "min": 8.0,
+          "p05": 8.9,
+          "p95": 12.8,
+          "max": 14.2,
+          "track_min": 7.38,
+          "track_max": 14.82,
+          "physical_min": 0.0,
+          "physical_max": 25.0
+        }
+      }
+    }
+  ],
+  "baselines": {
+    "red": {
+      "id": "typical_red",
+      "name": "Typical Vinho Verde Red",
+      "source": "balance_centered_real_row",
+      "values": {
+        "fixed_acidity": 6.9,
+        "volatile_acidity": 0.51,
+        "citric_acid": 0.23,
+        "residual_sugar": 2.0,
+        "chlorides": 0.072,
+        "free_sulfur_dioxide": 13.0,
+        "total_sulfur_dioxide": 22.0,
+        "density": 0.99438,
+        "ph": 3.4,
+        "sulphates": 0.84,
+        "alcohol": 11.2
+      },
+      "reference_quality": 6
+    },
+    "white": {
+      "id": "typical_white",
+      "name": "Typical Vinho Verde White",
+      "source": "balance_centered_real_row",
+      "values": {
+        "fixed_acidity": 7.2,
+        "volatile_acidity": 0.21,
+        "citric_acid": 0.31,
+        "residual_sugar": 10.5,
+        "chlorides": 0.035,
+        "free_sulfur_dioxide": 36.0,
+        "total_sulfur_dioxide": 122.0,
+        "density": 0.99478,
+        "ph": 3.12,
+        "sulphates": 0.4,
+        "alcohol": 10.6
+      },
+      "reference_quality": 6
+    }
+  },
+  "meta": {
+    "stage": "phase7_final",
+    "baselines_version": "sha256:fa0b276b323d3c5b",
+    "range_source": "deduplicated data",
+    "review_basis": "dataset-derived high-tail ranges",
+    "margin_fraction": 0.1,
+    "baseline_selection": {
+      "rule": "real rows with predicted score in [5.8, 6.2] and all features within p05-p95; minimize |below_p05p95 - 0.5| + 0.3*|below_minmax - 0.5|",
+      "red": {
+        "predicted_quality": 6.0,
+        "below_baseline_p05p95": 0.487603,
+        "below_baseline_minmax": 0.479339,
+        "n_eligible": 277
+      },
+      "white": {
+        "predicted_quality": 6.0,
+        "below_baseline_p05p95": 0.495868,
+        "below_baseline_minmax": 0.561983,
+        "n_eligible": 830
+      }
+    },
+    "note": "Ranges and baselines only. modeled/readonly and model metrics are merged from model_meta.json by the API."
+  }
+}
