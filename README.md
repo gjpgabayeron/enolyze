@@ -1,5 +1,10 @@
 # Enolyze
 
+[![Service](https://img.shields.io/website?url=https%3A%2F%2Fenolyze-production.up.railway.app&label=service)](https://anolyze.gjpgabayeron.dev)
+![Python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
+![Node](https://img.shields.io/badge/node-24-5FA04E?logo=nodedotjs&logoColor=white)
+![pnpm](https://img.shields.io/badge/pnpm-12.14-F69220?logo=pnpm&logoColor=white)
+
 A wine-chemistry "what-if" score simulator. Pick a typical red or white, move one
 parameter, and see how far the expected quality score moves — with an honest error
 band, per-parameter contributions, and no causal claims anywhere in the UI.
@@ -148,16 +153,21 @@ serve numbers it cannot attribute.
 
 ## Deployment (Railway)
 
-One service, built from the `Dockerfile`, deployed on push to `main`.
+**Live:** https://anolyze.gjpgabayeron.dev
+
+One service, built from the `Dockerfile`, deployed on push to `main`. The Railway
+service is connected to `gjpgabayeron/enolyze` on `main` and runs with `MOCK_MODE=0`.
 
 1. New project → Deploy from GitHub repo → `enolyze`.
 2. Railway picks up `railway.json`: Dockerfile builder, healthcheck `/api/health`.
 3. Environment variables:
-   - `MOCK_MODE` — `0` after the model artifacts are installed.
+   - `MOCK_MODE` — `0`; the model artifacts are committed.
    - `ARTIFACT_DIR` — `artifacts`.
    - `ALLOWED_ORIGINS` — leave empty in production; the SPA is same-origin.
    - `PORT` is injected by Railway; the container already reads it.
-4. Generate a public domain and use **that** as the submission link.
+4. Add the custom domain `anolyze.gjpgabayeron.dev` and point its CNAME at the
+   Railway-provided target. The generated `*.up.railway.app` domain remains as a
+   fallback.
 
 The build needs no secrets and no database. `MOCK_MODE=0` with missing artifacts
 fails the healthcheck, which is deliberate: a half-deployed model is worse than a

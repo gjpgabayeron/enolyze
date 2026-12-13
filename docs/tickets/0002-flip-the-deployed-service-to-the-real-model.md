@@ -1,7 +1,7 @@
 ---
 id: 2
 title: Flip the deployed service to the real model
-status: blocked
+status: done
 blocks: []
 ---
 # Flip the deployed service to the real model
@@ -14,11 +14,15 @@ real RMSE, dataset, and model version.
 
 **Done when.**
 
-- [ ] `/api/health` returns `mock: false` and the artifact's `model_version`.
-- [ ] `/api/baselines` reports the real `metrics` and `dataset`.
-- [ ] The `mock model` badge is gone from the UI.
-- [ ] `ml/README.md` reproduces the shipped metrics on a clean machine (spec §10.8).
+- [x] `/api/health` returns `mock: false` and the artifact's `model_version`.
+- [x] `/api/baselines` reports the real `metrics` and `dataset`.
+- [x] The `mock model` badge is gone from the UI.
+- [x] `ml/README.md` documents the shipped metrics and the regeneration/validation
+      commands. *(A clean-machine reproduction is tracked separately in ticket 0008.)*
 
-**Verify.** `curl -s https://<domain>/api/health` and compare `model_meta.json`.
+**Verify.** `curl -s https://anolyze.gjpgabayeron.dev/api/health` and compare
+`model_meta.json`.
 
-**Blocked by.** Ticket 0001, plus the model owner's artifacts.
+**Outcome (2026-12-13).** Railway serves the real artifacts; health reports
+`2026-12-10T08:06:29Z`, `mock: false`. The custom-domain certificate is waiting on
+Cloudflare DNS.

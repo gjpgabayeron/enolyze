@@ -20,6 +20,28 @@ submission produces fiction.
 
 ## Log
 
+### 2026-12-13 — deploy the real model to Railway
+
+- **Agent / model:** opencode / deepseek-v4.1-flash
+- **Task:** tickets 0001, 0002, 0008; spec 0001. Created the Railway project,
+  connected `gjpgabayeron/enolyze` on `main`, set `MOCK_MODE=0`, added the custom
+  domain `anolyze.gjpgabayeron.dev`, and recorded the deployment in the README,
+  spec, and tickets. Added README status badges; the GitHub Actions badge is
+  omitted because the repository is private and the badge endpoint returns 404
+  to unauthenticated readers.
+- **Prompt:** "Deploy the project in a subdomain: anolyze.gjpgabayeron.dev. I can
+  setup the Cloudflare side of things for the DNS" — then "Let's also add status
+  badges on the README file if possible."
+- **Human check (pending):** owner adds the Cloudflare CNAME
+  (`anolyze` → `pprzooja.up.railway.app`) and TXT
+  (`_railway-verify.anolyze` → the Railway token), then opens
+  `https://anolyze.gjpgabayeron.dev` and confirms the SPA and the About panel.
+  Agent checks: deployment `720f7dfe` from `main` succeeded;
+  `https://enolyze-production.up.railway.app/api/health` returns `mock:false` at
+  `2026-12-10T08:06:29Z`; `/` returns 200; `/api/baselines` reports RMSE
+  `0.66455`, MAE `0.51116`, R² `0.41507`, `n_test` 1064; `/api/simulate` returns
+  `6.43` with band `5.34–7.52`; `pnpm docs:check` and Prettier pass.
+
 ### 2026-12-13 — CI audit: one duplicate removed, two gaps closed
 
 - **Agent / model:** opencode / deepseek-v4.1-flash
