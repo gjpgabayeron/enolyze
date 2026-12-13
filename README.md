@@ -1,5 +1,9 @@
 # Enolyze
 
+<p align="center">
+  <img src="docs/assets/github-readme-banner.png" alt="Enolyzer — a wine-chemistry what-if simulator" width="100%" />
+</p>
+
 [![Service](https://img.shields.io/website?url=https%3A%2F%2Fenolyze-production.up.railway.app&label=service)](https://anolyze.gjpgabayeron.dev)
 ![Python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
 ![Node](https://img.shields.io/badge/node-24-5FA04E?logo=nodedotjs&logoColor=white)

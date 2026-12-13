@@ -20,6 +20,22 @@ submission produces fiction.
 
 ## Log
 
+### 2026-12-13 — marketing assets and SEO metadata
+
+- **Agent / model:** opencode / deepseek-v4.1-flash
+- **Task:** ticket 0009. Exported the Figma **Assets** section
+  (`hmTCK3xzMoj0cZNcMCmymi`, node `1846:330`): OG banner 1200×630, GitHub
+  README banner 1600×400, GitHub social preview 1280×640, and the light/dark
+  app icons. Added the OG/Twitter/canonical/JSON-LD tags, a web app manifest,
+  the 32/180/192/512 icon set, `robots.txt`, and `sitemap.xml`.
+- **Prompt:** "Assets are made, use
+  https://www.figma.com/design/hmTCK3xzMoj0cZNcMCmymi/Untitled?node-id=1846-330&t=..."
+- **Human check:** open the exported files and confirm the wordmark and
+  spelling; after deploy, open the live URL and run the social preview
+  debugger. Agent checks: `pnpm build` passes; `prettier --check .` and
+  `pnpm docs:check` pass; `web/dist` contains `og-image.jpg`,
+  `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, and the icon set.
+
 ### 2026-12-13 — deploy the real model to Railway
 
 - **Agent / model:** opencode / deepseek-v4.1-flash

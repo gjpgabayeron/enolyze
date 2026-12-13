@@ -28,4 +28,14 @@ if (legacyView && !onSimulatorPath) {
 const isSimulator = onSimulatorPath || legacyView;
 if (isSimulator) document.title = 'Enolyzer — Wine Chemistry What-If Simulator';
 
+// Both routes share one HTML document, so point the canonical and share URL at
+// the route that is actually open instead of leaving every page as the landing
+// page. The origin stays whatever the document was served from.
+const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+const ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+const pageUrl = new URL(canonical?.href ?? window.location.origin);
+pageUrl.pathname = isSimulator ? SIMULATOR_PATH : '/';
+if (canonical) canonical.href = pageUrl.toString();
+if (ogUrl) ogUrl.content = pageUrl.toString();
+
 createRoot(rootElement).render(<StrictMode>{isSimulator ? <App /> : <HomePage />}</StrictMode>);
