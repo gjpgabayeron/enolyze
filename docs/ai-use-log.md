@@ -26,15 +26,19 @@ submission produces fiction.
 - **Task:** no ticket; owner-directed audit of `.github/workflows/ci.yml`. Removed the
   separate `tsc` step (already inside `pnpm build`), folded the two-script `docs` job
   into `backend`, added a `prettier --check` gate, ran pytest in both `MOCK_MODE=1` and
-  `MOCK_MODE=0`, and made the image job smoke-test the container it builds.
+  `MOCK_MODE=0`, and made the image job smoke-test the container it builds. The follow-up
+  opened draft PR #6 (`dev` -> `main`) and grandfathered the five pre-convention commits
+  in `commitlint.config.mjs`.
 - **Prompt:** "How about we remove any redundant CI that is technically not needed or
   update it to meet the latest codebase standard?"
 - **Human check:** owner should read the workflow diff and confirm the removed `docs`
   job and added real-mode run are wanted. Agent checks: both modes `uv run pytest` 0
   failures; `ruff check` and `ruff format --check` pass; `prettier --check .` passes
   after ignoring `artifacts/` and `ml/`; contract, ADR index and ticket graph checks
-  pass; `pnpm typecheck` and `pnpm build` pass. The container smoke test was written but
-  not executed locally because the Docker daemon is off; the first CI run is its check.
+  pass; `pnpm typecheck` and `pnpm build` pass. PR #6's backend, frontend and image jobs
+  all passed; the image job built the container and returned `mock:false` from
+  `/api/health`. Its `commits` job failed only on the five legacy messages now listed in
+  the config, and `commitlint --from origin/main --to dev` passes with them ignored.
 
 ### 2026-12-13 — the score card becomes an instrument panel
 
