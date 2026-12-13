@@ -167,8 +167,13 @@ red deploy.
 
 `.github/workflows/ci.yml` runs on every PR:
 
-- backend: `ruff format --check`, `ruff check`, `pytest`, contract-drift check
-- frontend: frozen `pnpm install`, type regeneration diff, `tsc`, `vite build`
+- backend: `ruff format --check`, `ruff check`, `pytest` in **both** mock and
+  real-artifact modes, contract-drift check, ADR index, ticket graph
+- frontend: frozen `pnpm install`, type regeneration diff, Prettier, design-token
+  lint, `vite build` (which runs `tsc --noEmit` first)
+- image: the deploy Dockerfile builds, then runs and answers `/api/health` with
+  `mock: false` and serves `/`
+- commits: every commit matches `type(scope): subject`
 
 Branch protection on `main` is a team convention — open a PR for every milestone in
 spec §9 so `main` always runs.
@@ -190,15 +195,18 @@ an ADR.
 Enforced twice: `.husky/commit-msg` on every local commit, and a CI job that lints every
 commit on a pull request.
 
-Formatting is enforced twice as well:
+Formatting is enforced three times:
 
 - **On save** — `.vscode/settings.json` maps TypeScript/JSON/Markdown to Prettier and
   Python to Ruff, with `editor.formatOnSave`. Open the repo in VS Code and accept the
   recommended extensions.
 - **On commit** — `lint-staged` runs Prettier and `ruff format` over what you staged, so
   a teammate without format-on-save still lands clean commits.
+- **In CI** — the frontend job runs `prettier --check .`; the backend job runs
+  `ruff format --check .`.
 
-`pnpm format` rewrites the whole repo; `pnpm format:check` is what CI would fail on.
+`pnpm format` rewrites the whole repo; `pnpm format:check` is the local equivalent of
+the CI check (it still checks every file, not just staged ones).
 
 ## Decisions
 

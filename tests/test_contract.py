@@ -11,6 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api.main as main_module
+from api.config import settings
 from api.main import app
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,7 +24,9 @@ def committed_schema(name: str) -> dict:
 def test_health(client: TestClient) -> None:
     body = client.get("/api/health").json()
     assert body["status"] == "ok"
-    assert body["mock"] is True
+    # The suite runs in both modes; health must report the mode the app loaded,
+    # not a hardcoded mock flag (CI exercises MOCK_MODE=0 as well).
+    assert body["mock"] is settings.mock_mode
     assert body["variant"]
     jsonschema.validate(body, committed_schema("health"))
 

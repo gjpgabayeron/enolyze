@@ -7,6 +7,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
+from api.simulation import quantize
 from tests.conftest import template
 
 
@@ -181,6 +182,8 @@ def test_band_surrounds_the_simulated_score(client: TestClient) -> None:
     body = post(client, baseline, features, wine="white").json()
     band = body["uncertainty"]
 
-    assert band["low"] == pytest.approx(body["simulated_score"] - band["band_90"], abs=1e-9)
-    assert band["high"] == pytest.approx(body["simulated_score"] + band["band_90"], abs=1e-9)
+    # Band edges are contract values and are rounded to two decimals like the
+    # score, so the identity holds on the rounded result (spec §5.4).
+    assert band["low"] == quantize(body["simulated_score"] - band["band_90"], 2)
+    assert band["high"] == quantize(body["simulated_score"] + band["band_90"], 2)
     assert band["method"] == "global_residual_std"
