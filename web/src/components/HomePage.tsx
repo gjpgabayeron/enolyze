@@ -165,12 +165,12 @@ export function HomePage() {
                 HOW IT WORKS
               </a>
               <a
-                href={`${SIMULATOR_URL}#about`}
+                href="#model"
                 className={`transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 ${
                   onPaper ? 'focus-visible:outline-paper' : 'focus-visible:outline-burgundy'
                 }`}
               >
-                ABOUT
+                THE MODEL
               </a>
               <a
                 href={REPOSITORY_URL}
@@ -245,7 +245,7 @@ export function HomePage() {
           <nav aria-label="Menu" className="mt-20 flex flex-col px-6">
             {[
               { label: 'How it works', href: '#how-it-works', external: false },
-              { label: 'About', href: `${SIMULATOR_URL}#about`, external: false },
+              { label: 'The model', href: '#model', external: false },
               { label: 'GitHub', href: REPOSITORY_URL, external: true },
             ].map((item, index) => (
               <a
