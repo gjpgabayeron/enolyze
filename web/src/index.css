@@ -133,24 +133,8 @@ body {
 }
 
 /* Long panes (parameters, results) scroll inside the fixed shell rather than
-   pushing the page. Thin, muted scrollbar so it does not read as chrome. */
-.scroll-area {
-  scrollbar-width: thin;
-  scrollbar-color: rgb(17 17 17 / 0.25) transparent;
-}
-
-.scroll-area::-webkit-scrollbar {
-  width: 8px;
-}
-
-.scroll-area::-webkit-scrollbar-thumb {
-  border-radius: var(--radius-full);
-  background-color: rgb(17 17 17 / 0.2);
-}
-
-.scroll-area::-webkit-scrollbar-track {
-  background: transparent;
-}
+   pushing the page. The scrollbar itself is styled with the rest of the page
+   chrome at the foot of this file. */
 
 /* The landing hero scales the bottle with the viewport. The linear cap keeps the
    rotated bounding box clear of the right-aligned CTA from 1024px up, and the
@@ -159,29 +143,53 @@ body {
   height: min(97vh, calc(97vw - 524px), 872px);
 }
 
-/* The 3D hero (ADR-0005) reuses the SVG's height so the swap cannot move the
-   page. The canvas spans the frame instead of staying square: the process
-   handoff shifts the bottle into the right column, and a square canvas clipped
-   its right edge. The camera still frames by height, so the bottle keeps its
-   size. `bottle.ts` scales the scene down for the process instead of resizing
-   the canvas every frame. */
+/* The 3D layer spans the whole sticky frame, not a square: the journey moves
+   the bottle from the hero poster to the process slot, the model slot and the
+   call to action, and every pose is measured against this rectangle. The camera
+   frames by height, so the bottle keeps its proportions at any width. */
 .hero-bottle-canvas {
   width: 100%;
-  height: min(97vh, calc(97vw - 524px), 872px);
+  height: 100%;
 }
 
-/* The upright SVG fallback in the pinned process slot. It uses the same 0.72
-   scale as the 3D scene, so the artwork and the canvas land at the same size. */
-.process-bottle {
-  height: min(69.84vh, calc(69.84vw - 377.28px), 628px);
+/* The upright SVG fallback in the hero and in the pinned frames. It shares the
+   canvas rectangle, so the artwork and the live bottle land at the same size. */
+.hero-bottle {
+  height: 100%;
   width: auto;
 }
 
-/* The pinned frame shows one step at a time. Copy and annotation both live in
-   one grid cell (or one stack), so swapping which one is visible cannot change
-   the height of the frame and cannot move the bottle. */
+/* A cast shadow under the live bottle, so the glass reads as standing on the
+   page rather than floating over it. It is one filter on one layer; the SVG
+   fallback carries the frame's own shadow instead. */
+[data-bottle3d='ready'] .hero-bottle-canvas {
+  filter: drop-shadow(22px 30px 16px rgb(0 0 0 / 0.32));
+}
+
+/* Lenis (the landing's inertial scroller) owns the scroll position, so the
+   document must not fight it with CSS smooth scrolling. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+[data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* The pinned frames show one beat at a time. Every beat lives in one grid cell,
+   so swapping which one is visible cannot change the height of the frame and
+   cannot move the bottle. */
 [data-process-step],
-[data-process-visual] {
+[data-model-step] {
   opacity: 0;
   transform: translateY(10px);
   transition:
@@ -190,7 +198,7 @@ body {
 }
 
 [data-process-step][data-active='true'],
-[data-process-visual][data-active='true'] {
+[data-model-step][data-active='true'] {
   opacity: 1;
   transform: none;
 }
@@ -199,47 +207,6 @@ body {
    as a unitless 0-1 value; the default keeps the bar empty before GSAP lands. */
 .process-progress-fill {
   width: calc(var(--process-progress, 0) * 100%);
-}
-
-/* The label plate (spec 0003): the bottle's label unfolded at the last beat.
-   On a narrow screen it rises and settles; a wide desktop instead clips it open
-   along `--label-unroll` (0-1, written by the pin's scroll) with a burgundy
-   leading rule riding the fold, so the sheet is pulled from the glass by the
-   reader's own gesture rather than delivered as an animation. While a step
-   earlier than that is showing, the wrapper around it is `inert`, so the hidden
-   plate is not in the tab order. */
-.label-plate {
-  position: relative;
-  opacity: 0;
-  transform: translateY(18px) scale(0.97);
-  transform-origin: 50% 85%;
-  transition:
-    opacity 500ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.label-plate[data-active='true'] {
-  opacity: 1;
-  transform: none;
-}
-
-.label-plate-scrub,
-.label-plate-scrub[data-active='true'] {
-  transform: perspective(1200px) rotateX(calc((1 - var(--label-unroll, 0)) * 12deg));
-  transform-origin: 50% 0;
-  clip-path: inset(0 0 calc((1 - var(--label-unroll, 0)) * 100%) 0);
-  transition: opacity 180ms linear;
-}
-
-.label-plate-scrub::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  top: calc(var(--label-unroll, 0) * 100% - 2px);
-  height: 2px;
-  background: var(--color-burgundy);
-  opacity: calc(1 - var(--label-unroll, 0));
-  pointer-events: none;
 }
 
 /* The miniature bands draw from the left when a group opens. The needle is a
@@ -255,19 +222,6 @@ body {
       transform: scaleX(0);
     }
   }
-}
-
-/* The plate lands where annotation 04 sits. The plate is the fuller version of
-   that card, so the card steps aside rather than stacking two diagrams. The
-   section gains a stacking level only at that beat: the pinned section carries a
-   transform, so the plate could not otherwise paint over the 3D layer. Nothing
-   else is visible at this beat, so the glass loses nothing. */
-#how-it-works-pinned[data-label-active='true'] {
-  z-index: 20;
-}
-
-[data-label-ready='true'] [data-process-visual][data-index='3'] {
-  opacity: 0;
 }
 
 /* One scene, one bottle: when the canvas lands, both authored fallbacks fade
@@ -315,14 +269,72 @@ body {
     transition: none;
   }
 
-  /* No clipped scroll-play: the sheet is simply there when its beat arrives. */
-  .label-plate-scrub,
-  .label-plate-scrub[data-active='true'] {
-    clip-path: none;
-    transform: none;
-  }
+  /* No clipped scroll-play: the bottle simply arrives where it is meant to be. */
+}
 
-  .label-plate-scrub::after {
-    content: none;
-  }
+/* Scrollbar ----------------------------------------------------------------
+   Page chrome, drawn in the brand rather than the OS default: a transparent
+   gutter with a burgundy pill inset by a transparent border, so the thumb reads
+   thin without a shadow (the design system allows exactly one of those, and it
+   belongs to the scrubber). `scrollbar-color` is the Firefox spelling of the
+   same pair; Chrome and Safari take the pseudo-elements. Both the document and
+   the sandbox's inner panes wear it. */
+html,
+.scroll-area,
+#mobile-menu {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-burgundy) transparent;
+}
+
+html::-webkit-scrollbar,
+.scroll-area::-webkit-scrollbar,
+#mobile-menu::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html::-webkit-scrollbar-track,
+.scroll-area::-webkit-scrollbar-track,
+#mobile-menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb,
+.scroll-area::-webkit-scrollbar-thumb,
+#mobile-menu::-webkit-scrollbar-thumb {
+  background-color: var(--color-burgundy);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 9999px;
+}
+
+html::-webkit-scrollbar-thumb:hover,
+.scroll-area::-webkit-scrollbar-thumb:hover,
+#mobile-menu::-webkit-scrollbar-thumb:hover {
+  background-color: #66001a;
+}
+
+html::-webkit-scrollbar-corner,
+.scroll-area::-webkit-scrollbar-corner,
+#mobile-menu::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* No horizontal chrome ------------------------------------------------------
+   The hero's bottle overhangs its frame on phones and the decorative vectors
+   bleed past the right edge by design; neither should turn into a second
+   scrollbar. `clip` rather than `hidden`: it trims the overhang without making
+   the root a scroll container, so the pinned sections keep sticking. The
+   pseudo-element is belt and braces for engines that draw the bar anyway. */
+html,
+body {
+  overflow-x: clip;
+}
+
+html::-webkit-scrollbar:horizontal,
+body::-webkit-scrollbar:horizontal,
+.scroll-area::-webkit-scrollbar:horizontal,
+#mobile-menu::-webkit-scrollbar:horizontal {
+  height: 0;
+  display: none;
 }

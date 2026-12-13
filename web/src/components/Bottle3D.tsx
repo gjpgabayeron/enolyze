@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { subscribeLabelUnroll } from '../lib/label-unroll';
 import { shouldMountBottle } from '../three/gate';
 
 /** How long the page waits after first paint before asking for the 3D chunk. */
@@ -21,16 +20,15 @@ const cancelSchedule: (handle: number) => void =
 /**
  * The one 3D bottle on the landing page.
  *
- * It lives in a sticky 100dvh layer that spans the hero and the pinned process
- * section, so the same scene is carried from the 45 degree hero composition to
- * the upright process composition. `bottle.ts` owns the two ScrollTriggers:
- * one tilts and scales the hero into the process slot, the other turns the
- * bottle once while the process section is pinned.
+ * It lives in a sticky 100dvh layer that spans the hero through the closing call
+ * to action, so one scene carries the whole narrative: the 45 degree hero
+ * poster, the same lean on the process and model sheets, and upright as it lands
+ * on the last band. `bottle.ts` owns the journey and its single ScrollTrigger.
  *
- * The SVG fallbacks stay in the hero and process layouts. When the first 3D
- * frame lands, `data-bottle3d` on `<html>` fades them out; if the chunk, the
- * gate or the context fails, the attribute never appears and the authored
- * artwork remains. No layout depends on the canvas existing.
+ * The SVG fallbacks stay in every section. When the first 3D frame lands,
+ * `data-bottle3d` on `<html>` fades them out; if the chunk, the gate or the
+ * context fails, the attribute never appears and the authored artwork remains.
+ * No layout depends on the canvas existing.
  */
 export function Bottle3D() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -43,7 +41,6 @@ export function Bottle3D() {
 
     let cancelled = false;
     let dispose: (() => void) | undefined;
-    let unsubscribeFocus: (() => void) | undefined;
 
     const setFallback = (active: boolean) => {
       if (active) {
@@ -62,6 +59,8 @@ export function Bottle3D() {
           const handle = mountBottle(canvas, {
             hero: document.getElementById('hero'),
             process: document.getElementById('how-it-works-pinned'),
+            model: document.getElementById('model'),
+            cta: document.getElementById('start'),
             onFirstFrame: () => {
               if (!cancelled) setFallback(true);
             },
@@ -72,7 +71,6 @@ export function Bottle3D() {
             },
           });
           dispose = handle.dispose;
-          unsubscribeFocus = subscribeLabelUnroll(handle.setLabelUnroll);
         })
         .catch((cause: unknown) => {
           console.warn('[bottle] 3D bottle unavailable; keeping the SVG.', cause);
@@ -84,7 +82,6 @@ export function Bottle3D() {
     return () => {
       cancelled = true;
       cancelSchedule(idleHandle);
-      unsubscribeFocus?.();
       dispose?.();
       setFallback(false);
     };

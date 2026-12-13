@@ -25,7 +25,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 import bottleUrl from '../assets/home/wine-bottle.glb?url';
 import { clamp01 } from '../lib/clamp';
-
+import { MODEL_PIN, PROCESS_PIN } from '../lib/scroll';
 gsap.registerPlugin(ScrollTrigger);
 
 /**
@@ -55,27 +55,47 @@ export interface BottleCallbacks {
 export interface BottleOptions extends BottleCallbacks {
   /** The hero section; its last half viewport tilts the bottle upright. */
   hero?: HTMLElement | null;
-  /** The pinned process section; its `[data-process-bottle]` slot is the landing point. */
+  /** The pinned process section; its `[data-process-bottle]` slot is the first landing point. */
   process?: HTMLElement | null;
+  /** The pinned model section; its `[data-model-bottle]` slot is the second landing point. */
+  model?: HTMLElement | null;
+  /** The closing call to action; the bottle comes to rest on its lower edge. */
+  cta?: HTMLElement | null;
 }
 
 export interface BottleHandle {
   dispose: () => void;
-  /** How far the label plate has unrolled, 0–1: calms the sway, fades the
-   *  pointer pull and steps the glass back behind the sheet. */
-  setLabelUnroll: (amount: number) => void;
 }
 
 /** The bottle is normalised to 1 unit tall; the frame is a touch tighter so the
  *  rotated silhouette matches the SVG's footprint (spec 0002 §2). */
 const FRAME_HEIGHT = 1.02;
 const TILT = -Math.PI / 4;
-const PROCESS_SCALE = 0.72;
 const YAW_LIMIT = 0.09;
 const PITCH_LIMIT = 0.06;
 const FOCUS_SHIFT = 0.014;
 const FIELD_OF_VIEW = 30;
 const MAX_PIXEL_RATIO = 2;
+
+/** Where the bottle stands at a given moment, in the pivot's own terms. */
+interface Pose {
+  x: number;
+  y: number;
+  scale: number;
+  tilt: number;
+}
+
+/** The scroll positions the journey is built from, in document pixels. */
+interface Journey {
+  /** Where the hero's last frame ends and the process sheet takes the stage. */
+  heroBottom: number;
+  /** Where the process pin releases; the model sheet starts rising. */
+  processEnd: number;
+  /** Where the model sheet reaches the top and pins. */
+  modelStart: number;
+  /** Where the model pin releases; the call to action starts rising. */
+  modelEnd: number;
+}
 
 export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = {}): BottleHandle {
   const callbacks: BottleCallbacks = options;
@@ -109,14 +129,10 @@ export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = 
 
   const pivot = new Group();
   pivot.rotation.z = TILT;
-  // The label beat's own transform: the hero handoff owns `pivot`, so the
-  // presentation lives one level down and the two never write the same fields.
-  const present = new Group();
   const sway = new Group();
   const focus = new Group();
   const bottle = new Group();
-  pivot.add(present);
-  present.add(sway);
+  pivot.add(sway);
   sway.add(focus);
   focus.add(bottle);
   scene.add(pivot);
@@ -131,30 +147,167 @@ export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = 
   let interactive = false;
   let inView = true;
   let disposed = false;
-  let processShiftX = 0;
-  /** 0 = the idle hero/process motion; 1 = squared up for the label plate. */
-  const focusState = { amount: 0 };
-  let wasUnrolled = false;
+  let journey: Journey | null = null;
 
   /**
-   * The canvas stays centred; the bottle moves inside it by shifting the scene
-   * pivot. Measuring the real DOM slot keeps the handoff aligned at 1024 and
-   * 1440 without hardcoding a percentage of the viewport.
+   * The journey is written in document space once per refresh: where the hero
+   * ends, where each pin releases. The poses themselves are measured from the
+   * live slots, because the pinned sections hold the bottle at a fixed place on
+   * screen while the page scrolls underneath them.
    */
-  function measureProcessShift(): void {
-    const slot = options.process?.querySelector<HTMLElement>('[data-process-bottle]');
-    if (!slot) return;
+  function documentTop(element: HTMLElement): number {
+    // A pinned section sits inside ScrollTrigger's spacer, and the spacer is the
+    // element that owns the document position: it stays put while the section
+    // itself is fixed to the viewport.
+    const flow = element.parentElement?.classList.contains('pin-spacer')
+      ? element.parentElement
+      : element;
+    return flow.getBoundingClientRect().top + window.scrollY;
+  }
 
+  function measureJourney(): void {
+    const { hero, process, model, cta } = options;
+    if (!hero || !process || !model || !cta) return;
+
+    const viewport = canvas.getBoundingClientRect().height || window.innerHeight;
+    // A pin lasts `PROCESS_PIN` viewports *from the section's own top*, and it
+    // releases exactly as the next sheet finishes rising into the viewport —
+    // which is one viewport before that sheet reaches the top and pins. So the
+    // travel between two landings is one viewport long, and the bottle arrives
+    // on the slot at the same frame the section starts holding it.
+    journey = {
+      heroBottom: documentTop(hero) + hero.offsetHeight,
+      processEnd: documentTop(process) + PROCESS_PIN * viewport,
+      modelStart: documentTop(model),
+      modelEnd: documentTop(model) + MODEL_PIN * viewport,
+    };
+  }
+
+  /** The pivot transform that lands the 1-unit bottle exactly on `rect`. The
+   *  camera is framed by height, so world units per pixel come from the canvas
+   *  height. */
+  function poseFor(rect: DOMRect, view: DOMRect, tilt: number): Pose {
+    const unitsPerPixel = FRAME_HEIGHT / view.height;
+    return {
+      x: (rect.left + rect.width / 2 - (view.left + view.width / 2)) * unitsPerPixel,
+      y: -(rect.top + rect.height / 2 - (view.top + view.height / 2)) * unitsPerPixel,
+      scale: (rect.height / view.height) * FRAME_HEIGHT,
+      tilt,
+    };
+  }
+
+  function pinnedPoseOf(section: HTMLElement, slot: HTMLElement, view: DOMRect): Pose | null {
     const slotRect = slot.getBoundingClientRect();
-    const canvasRect = canvas.getBoundingClientRect();
-    if (!slotRect.width || !canvasRect.width) return;
+    const sectionRect = section.getBoundingClientRect();
+    if (!slotRect.height) return null;
 
-    const slotCentre = slotRect.left + slotRect.width / 2;
-    const canvasCentre = canvasRect.left + canvasRect.width / 2;
-    // The camera is framed by height, so world units per pixel come from the
-    // canvas height. Using the width here clipped the bottle on the right once
-    // the canvas was widened for the two-column process layout.
-    processShiftX = ((slotCentre - canvasCentre) / canvasRect.height) * FRAME_HEIGHT;
+    return poseFor(
+      new DOMRect(
+        slotRect.left,
+        slotRect.top - sectionRect.top + view.top,
+        slotRect.width,
+        slotRect.height,
+      ),
+      view,
+      Number(slot.dataset.tilt ?? 0),
+    );
+  }
+
+  /** Walks a list of keyframe poses across the pin: beat `k` is showing while
+   *  progress sits between `k/n` and `(k+1)/n`, and the bottle is on frame `k`
+   *  exactly when the copy flips to it. */
+  function poseAcross(poses: Pose[], progress: number): Pose {
+    if (!poses.length) return { x: 0, y: 0, scale: 1, tilt: TILT };
+    if (poses.length === 1) return poses[0];
+
+    const travelled = Math.min(poses.length - 1, clamp01(progress) * poses.length);
+    const index = Math.min(poses.length - 2, Math.floor(travelled));
+    return blend(poses[index], poses[index + 1], travelled - index);
+  }
+
+  const mix = (from: number, to: number, amount: number) => from + (to - from) * amount;
+
+  function blend(from: Pose, to: Pose, amount: number): Pose {
+    return {
+      x: mix(from.x, to.x, amount),
+      y: mix(from.y, to.y, amount),
+      scale: mix(from.scale, to.scale, amount),
+      tilt: mix(from.tilt, to.tilt, amount),
+    };
+  }
+
+  /**
+   * One bottle, four landings. It leans at 45 degrees through the hero, the
+   * process sheet and the model sheet — the reference keeps that lean on both
+   * sheets — and comes upright only when it lands on the closing call to action,
+   * which is also the one place the pose is read live so it stays planted as the
+   * section leaves.
+   */
+  function applyPose(): void {
+    const { process, model, cta } = options;
+    if (!journey || !process || !model || !cta) return;
+
+    const view = canvas.getBoundingClientRect();
+    if (!view.height) return;
+
+    const processSlot = process.querySelector<HTMLElement>('[data-process-bottle]');
+    const modelSlots = Array.from(model.querySelectorAll<HTMLElement>('[data-model-bottle]'));
+    const ctaSlot = cta.querySelector<HTMLElement>('[data-cta-bottle]');
+    if (!processSlot || !modelSlots.length || !ctaSlot) return;
+
+    const processPose = pinnedPoseOf(process, processSlot, view);
+    const modelPoses = modelSlots
+      .map((slot) => pinnedPoseOf(model, slot, view))
+      .filter((pose): pose is Pose => pose !== null);
+    // The call to action is measured live, never as a remembered pose: the
+    // bottle has to be standing on the band from the moment the band is on
+    // screen, so it rides the section up instead of hovering over the white
+    // above it.
+    const ctaPose = poseFor(ctaSlot.getBoundingClientRect(), view, 0);
+    if (!processPose || !modelPoses.length) return;
+
+    const scroll = window.scrollY;
+    const viewport = view.height;
+    const hero: Pose = { x: 0, y: 0, scale: 1, tilt: TILT };
+    const modelProgress = clamp01(
+      (scroll - journey.modelStart) / Math.max(1, journey.modelEnd - journey.modelStart),
+    );
+    const modelPose = poseAcross(modelPoses, modelProgress);
+
+    let pose = hero;
+    const handoff = journey.heroBottom - viewport * 0.5;
+    if (scroll > handoff) {
+      pose = blend(hero, processPose, clamp01((scroll - handoff) / (viewport * 0.5)));
+    }
+    if (scroll > journey.processEnd) {
+      pose = blend(
+        processPose,
+        modelPose,
+        clamp01(
+          (scroll - journey.processEnd) / Math.max(1, journey.modelStart - journey.processEnd),
+        ),
+      );
+    }
+    if (scroll > journey.modelEnd) {
+      // The window is the band's own height: the bottle is on the band by the
+      // time the band is *fully* on screen (its bottom meets the viewport
+      // bottom), and after that it is simply carried with the section. A longer
+      // window kept the bottle descending over a section the reader could
+      // already see whole.
+      pose = blend(
+        modelPose,
+        ctaPose,
+        clamp01((scroll - journey.modelEnd) / Math.max(1, cta.offsetHeight)),
+      );
+    }
+    // Past the settle point the clamped blend already equals `ctaPose`, and that
+    // pose is measured fresh every frame, so the bottle stays planted as the
+    // section leaves.
+
+    pivot.rotation.z = pose.tilt;
+    pivot.scale.setScalar(pose.scale);
+    pivot.position.x = pose.x;
+    pivot.position.y = pose.y;
   }
 
   function resize(): void {
@@ -175,15 +328,8 @@ export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = 
     resize();
 
     const elapsed = clock.getElapsedTime();
-    const swayScale = 1 - focusState.amount;
-    sway.rotation.y = Math.sin(elapsed * 0.45) * 0.012 * swayScale;
-    sway.rotation.x = Math.sin(elapsed * 0.31 + 1.2) * 0.006 * swayScale;
-    // Present the bottle above the plate: a small lift, a step back and a shift
-    // toward the paper's centre, so the glass reads behind the sheet instead of
-    // centred under it.
-    present.position.y = focusState.amount * 0.1;
-    present.position.x = focusState.amount * 0.05;
-    present.scale.setScalar(1 - focusState.amount * 0.06);
+    sway.rotation.y = Math.sin(elapsed * 0.45) * 0.012;
+    sway.rotation.x = Math.sin(elapsed * 0.31 + 1.2) * 0.006;
 
     renderer.render(scene, camera);
 
@@ -219,11 +365,8 @@ export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = 
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
 
-    // The pointer's pull fades with the unroll, so the bottle settles as the
-    // sheet covers it rather than switching off under the cursor.
-    const weight = 1 - focusState.amount;
-    const x = clamp(((event.clientX - rect.left) / rect.width) * 2 - 1) * weight;
-    const y = clamp(((event.clientY - rect.top) / rect.height) * 2 - 1) * weight;
+    const x = clamp(((event.clientX - rect.left) / rect.width) * 2 - 1);
+    const y = clamp(((event.clientY - rect.top) / rect.height) * 2 - 1);
     yawTo(x * YAW_LIMIT);
     pitchTo(y * PITCH_LIMIT);
     shiftXTo(x * FOCUS_SHIFT);
@@ -263,31 +406,27 @@ export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = 
   intersection.observe(canvas);
 
   /**
-   * The hero handoff. For the first half of the hero scroll the bottle keeps the
-   * 45 degree poster composition; over the second half it stands upright and
-   * scales to the process size, arriving exactly when the pinned section hits
-   * the top of the viewport.
+   * One master trigger owns the whole journey. It has no pin of its own: the
+   * sections pin themselves, and this only asks "where should the bottle be at
+   * this scroll position?" — the hero's last half viewport hands the bottle to
+   * the process slot, the end of the process pin hands it to the model slot, and
+   * the end of the model pin lands it on the call to action.
    */
-  let heroScroll: ScrollTrigger | undefined;
-  if (options.hero) {
-    measureProcessShift();
-    heroScroll = ScrollTrigger.create({
-      trigger: options.hero,
-      start: 'bottom 50%',
-      end: 'bottom top',
-      invalidateOnRefresh: true,
-      onRefresh: (self) => {
-        measureProcessShift();
-        pivot.position.x = processShiftX * self.progress;
-      },
-      onUpdate: (self) => {
-        const progress = self.progress;
-        pivot.rotation.z = TILT * (1 - progress);
-        pivot.scale.setScalar(1 - (1 - PROCESS_SCALE) * progress);
-        pivot.position.x = processShiftX * progress;
-      },
-    });
-  }
+  const onRefresh = () => {
+    measureJourney();
+    applyPose();
+  };
+  ScrollTrigger.addEventListener('refresh', onRefresh);
+
+  const journeyTrigger = ScrollTrigger.create({
+    start: 0,
+    end: 'max',
+    invalidateOnRefresh: true,
+    onUpdate: applyPose,
+  });
+
+  measureJourney();
+  applyPose();
 
   /** The bottle now stands still in the process slot; only the pointer moves it. */
   const loader = new GLTFLoader();
@@ -330,14 +469,6 @@ export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = 
   );
 
   return {
-    setLabelUnroll(next) {
-      // Scroll-scrubbed: the caller writes the amount every frame of the pin,
-      // so the bottle's retreat tracks the sheet instead of easing behind it.
-      const clamped = clamp01(next);
-      if (clamped > 0.01 && !wasUnrolled) resetPointer();
-      wasUnrolled = clamped > 0.01;
-      focusState.amount = clamped;
-    },
     dispose() {
       if (disposed) return;
       disposed = true;
@@ -346,8 +477,8 @@ export function mountBottle(canvas: HTMLCanvasElement, options: BottleOptions = 
       gsap.killTweensOf(bottle.rotation);
       gsap.killTweensOf(focus.rotation);
       gsap.killTweensOf(focus.position);
-      gsap.killTweensOf(focusState);
-      heroScroll?.kill();
+      journeyTrigger.kill();
+      ScrollTrigger.removeEventListener('refresh', onRefresh);
 
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointerMove);

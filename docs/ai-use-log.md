@@ -1,4 +1,4 @@
-# AI use log
+﻿# AI use log
 
 The course requires an AI Use Statement in the technical report, including the prompts
 used and confirmation that every member can explain the code
@@ -19,6 +19,28 @@ submission produces fiction.
 | Human check | what a person read, ran, or re-derived. "Reviewed" is not a check |
 
 ## Log
+
+### 2026-12-13 — the landing's one 3D bottle
+
+- **Agent / model:** opencode / deepseek-v4.1-flash
+- **Task:** the landing's 3D bottle: the single GLB, its journey across the page, and the
+  SVG artwork it leaves behind.
+- **Prompt:** "Let's overhaul the website by using
+  https://www.figma.com/design/hmTCK3xzMoj0cZNcMCmymi/Untitled?node-id=1786-14159 as the main
+  reference. Use the appropriate tools like MCP and skills." — with the owner's constraints
+  that "the whole site is using a single 3d Wine Bottle", that most decorative assets are SVG,
+  and that "for reduced motion, we will use the Vector Wine Bottle instead".
+- **Human check:** owner must judge whether the bottle's poses across the four sheets read as
+  one object travelling rather than four drawings. Agent checks: one `WebGLRenderer`, one
+  scene and one GLB (44 KB, meshopt) mounted into a sticky `100dvh` layer that spans hero →
+  How It Works → model → call to action; the journey is a single ScrollTrigger comparing
+  `scrollY` against spacers measured on refresh, so the bottle lands on each section's slot
+  (`[data-process-bottle]`, `[data-model-bottle]`, `[data-cta-bottle]`) on the same frame the
+  pin starts holding it; a client-side gate keeps the canvas off under
+  `prefers-reduced-motion` and on weak GPUs, and every section carries the authored SVG that
+  fades out only once the first painted frame lands, so no layout depends on WebGL; the label
+  is drawn into a canvas texture at the model's own aspect, so the wordmark runs down the
+  glass; `pnpm typecheck` and `pnpm build` pass.
 
 ### 2026-12-12 — the hero takes the bottle's burgundy field
 

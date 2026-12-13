@@ -1,12 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef } from 'react';
 
+import splatLeft from '../assets/home/splat-hiw-a.svg';
+import splatRight from '../assets/home/splat-hiw-b.svg';
+import glassLine from '../assets/home/splat-hiw-c.svg';
 import wineBottle from '../assets/home/wine-bottle.svg';
-import { useBaselines } from '../hooks/useBaselines';
-import { clamp01 } from '../lib/clamp';
-import { setLabelUnroll } from '../lib/label-unroll';
-import { LabelPlate } from './LabelPlate';
-import { ProcessVisuals } from './ProcessVisuals';
-import { SectionRule } from './SectionRule';
+import { PROCESS_PIN } from '../lib/scroll';
+import { setProcessStep } from '../lib/process-step';
 
 const STEPS = [
   {
@@ -32,61 +31,73 @@ const STEPS = [
 ];
 
 const COUNT = STEPS.length;
-const WIDE_QUERY = '(min-width: 1360px)';
 
 type StepData = (typeof STEPS)[number];
 
-/** One step's copy. The number is set in Plex, not Cal Sans: figures never use
- *  the display face (docs/design-system.md, Faces). */
-function Step({ step }: { step: StepData }) {
+/** One step's copy, with the frame's dash row underneath it: one dash per step,
+ *  the current one in burgundy. The number is set in Plex, not Cal Sans: figures
+ *  never use the display face (docs/design-system.md, Faces). */
+function Step({ step, index }: { step: StepData; index: number }) {
   return (
     <div>
-      <p className="font-sans text-sm font-medium tabular-nums tracking-[0.18em] text-burgundy">
+      <p className="font-sans text-base font-medium tabular-nums tracking-[0.18em] text-burgundy">
         {step.number}
       </p>
-      <h3 className="mt-3 font-cal text-xl leading-[1.05] tracking-[-0.03em] sm:text-2xl xl:text-display xl:leading-none">
+      <h3 className="mt-3 font-cal text-2xl leading-none tracking-[-0.03em] sm:text-display lg:text-display">
         {step.title}
       </h3>
-      <p className="mt-3 text-base leading-6 text-ink-soft xl:mt-4 xl:text-lg xl:leading-7">
+      <p className="mt-4 max-w-[39ch] text-base leading-6 text-ink-soft lg:text-lg lg:leading-8">
         {step.body}
       </p>
+      {/* The dash row reports position inside the pinned frame; below `lg` there
+          is no frame, so the tablet and phone layouts drop it. */}
+      <div aria-hidden className="mt-8 hidden items-center gap-2 lg:flex">
+        {STEPS.map((item, dash) => (
+          <span
+            key={item.number}
+            className={`block h-1 w-[100px] transition-colors duration-300 ${
+              dash === index ? 'bg-burgundy' : 'bg-ink/15'
+            }`}
+          />
+        ))}
+      </div>
     </div>
   );
 }
 
-/** The section header runs the full width of the frame, not the left column:
- *  one line at the poster size, with the rail directly beneath it. */
+/** The section header: kicker and the one line that names the section's job. */
 function ProcessHeading() {
   return (
     <>
-      <p className="font-cal text-sm uppercase tracking-[0.18em] text-burgundy">How it works</p>
-      <h2 className="mt-3 font-cal text-2xl leading-[0.95] tracking-[-0.035em] sm:text-display lg:text-poster xl:mt-4 xl:text-hero">
+      <p className="font-cal text-base uppercase tracking-[0.18em] text-burgundy">How it works</p>
+      <h2 className="mt-4 max-w-[820px] font-cal text-2xl leading-[0.95] tracking-[-0.035em] sm:text-display lg:text-hero">
         From a lab value to an estimate.
       </h2>
     </>
   );
 }
 
-/** The rail under the header: one continuous fill, driven by the pin's
- *  progress. There is no counter beside it; the step number already sits on
- *  the active step, and the rail is long enough to read at a glance. */
-function ProcessProgress() {
+/** The grey ink field behind the copy. Decorative, and only where the pinned
+ *  frame has room for it: a large splatter bleeding off the top-left corner, a
+ *  second on the right, and a faint wine-glass line drawing between them. */
+function ProcessArt() {
   return (
-    <div className="mt-7 xl:mt-9">
-      <div className="relative h-0.5 w-full max-w-[360px] rounded-full bg-ink/15 xl:max-w-[560px]">
-        <span
-          aria-hidden
-          className="process-progress-fill absolute inset-y-0 left-0 rounded-full bg-burgundy"
-        />
-        {STEPS.slice(0, -1).map((step, index) => (
-          <span
-            key={step.number}
-            aria-hidden
-            className="absolute top-1/2 size-[5px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink/30 bg-page"
-            style={{ left: `${((index + 1) / COUNT) * 100}%` }}
-          />
-        ))}
-      </div>
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      <img
+        src={splatLeft}
+        alt=""
+        className="absolute top-[-13%] left-[-14%] w-[46%] max-w-[706px]"
+      />
+      <img
+        src={splatRight}
+        alt=""
+        className="absolute top-[36%] left-[66%] w-[33%] max-w-[512px]"
+      />
+      <img
+        src={glassLine}
+        alt=""
+        className="absolute top-[42%] left-[54%] h-[26%] w-auto -rotate-[20deg]"
+      />
     </div>
   );
 }
@@ -96,50 +107,21 @@ function ProcessProgress() {
  *
  * At `lg` the frame is pinned for 160dvh and the scroll does not move anything
  * up the screen. Instead the pin's progress swaps which step is visible: one
- * step of copy on the left, one annotation around the shared 3D bottle on the
- * right, and a full-width rail under the header reporting where in the sequence
- * the reader is. The bottle itself does not turn; it is the object the copy is
- * about, not a second progress bar.
+ * step of copy on the left, the shared 3D bottle leaning on the right exactly
+ * where the reference draws it, and one dash per step under the copy reporting
+ * where in the sequence the reader is. The bottle itself does not turn; it is
+ * the object the copy is about, not a second progress bar.
  *
  * Below `lg` the section is a normal reading column with the SVG bottle.
  */
 export function ProcessSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const meta = useBaselines();
-  // The plate needs the room of a wide desktop frame: below this the headline
-  // and the sheet share the same band of the screen. Narrower desktops keep the
-  // annotation card they have always had.
-  const [wide, setWide] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia(WIDE_QUERY).matches,
-  );
-  const wideRef = useRef(wide);
-  const metaRef = useRef(false);
-  metaRef.current = meta !== null;
-  // Two thresholds, because the sheet has two jobs. `labelUnrolling` starts the
-  // unroll, steps the annotation card aside and raises the section's stacking
-  // level; `labelReady` eventually lets the sheet take focus, once enough of it
-  // has unrolled to read. The plate only exists once the API has answered: with
-  // the API down the section behaves exactly as it did before the plate.
-  const [labelUnrolling, setLabelUnrolling] = useState(false);
-  const [labelReady, setLabelReady] = useState(false);
-  const labelActive = meta !== null && wide && labelUnrolling;
-
-  useEffect(() => {
-    const query = window.matchMedia(WIDE_QUERY);
-    const onChange = () => {
-      wideRef.current = query.matches;
-      setWide(query.matches);
-    };
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
 
     let cancelled = false;
-    let observer: IntersectionObserver | undefined;
     let revert: (() => void) | undefined;
 
     const setup = async () => {
@@ -152,9 +134,7 @@ export function ProcessSection() {
 
       const mm = gsap.matchMedia();
       mm.add('(min-width: 1024px)', () => {
-        const items = Array.from(
-          section.querySelectorAll<HTMLElement>('[data-process-step], [data-process-visual]'),
-        );
+        const items = Array.from(section.querySelectorAll<HTMLElement>('[data-process-step]'));
         if (!items.length) return;
 
         let active = -1;
@@ -164,13 +144,14 @@ export function ProcessSection() {
           for (const item of items) {
             item.dataset.active = String(Number(item.dataset.index) === index);
           }
+          setProcessStep({ step: index });
         };
         setActive(0);
 
         const trigger = ScrollTrigger.create({
           trigger: section,
           start: 'top top',
-          end: '+=160%',
+          end: `+=${PROCESS_PIN * 100}%`,
           pin: true,
           // Explicit: ScrollTrigger turns pin spacing off by default when the
           // pinned element's parent is a flex container.
@@ -179,48 +160,34 @@ export function ProcessSection() {
           onUpdate: (self) => {
             section.style.setProperty('--process-progress', self.progress.toFixed(4));
             setActive(Math.min(COUNT - 1, Math.floor(self.progress * COUNT)));
-
-            // The sheet is not a reward at the end of the pin; it is unrolled by
-            // the reader's own scroll through the last quarter of it, and the
-            // bottle recedes by the same amount. One gesture, one number.
-            const unroll = wideRef.current ? clamp01((self.progress - 0.75) / 0.25) : 0;
-            section.style.setProperty('--label-unroll', unroll.toFixed(4));
-            // With no baselines there is no sheet, so the bottle must not recede
-            // for one: the section keeps its pre-plate behaviour.
-            const hasPlate = metaRef.current;
-            setLabelUnroll(hasPlate ? unroll : 0);
-            setLabelUnrolling(hasPlate && unroll > 0);
-            setLabelReady(hasPlate && unroll > 0.5);
           },
+          // The support cards are drawn outside this section, so they need to
+          // know when the pin owns the viewport, not just which beat is up.
+          onToggle: (self) => setProcessStep({ active: self.isActive }),
         });
 
         return () => {
           trigger.kill();
-          setLabelUnroll(0);
-          section.style.removeProperty('--label-unroll');
-          setLabelUnrolling(false);
-          setLabelReady(false);
+          setProcessStep({ active: false });
         };
       });
 
       revert = () => mm.revert();
       ScrollTrigger.refresh();
+      // Both pinned sections import GSAP asynchronously, so whichever finishes
+      // first computes the other one's start from a layout that is still missing
+      // a pin spacer. One refresh on the next frame puts the whole stack right,
+      // whichever order the imports resolved in.
+      requestAnimationFrame(() => ScrollTrigger.refresh());
     };
 
-    observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer?.disconnect();
-        observer = undefined;
-        void setup();
-      },
-      { rootMargin: '400px' },
-    );
-    observer.observe(section);
+    // The pin has to exist before the first paint of the journey: the shared
+    // bottle measures the section's spacer to know where to stand, and a pin
+    // added later would move every section below it under the reader.
+    void setup();
 
     return () => {
       cancelled = true;
-      observer?.disconnect();
       revert?.();
     };
   }, []);
@@ -229,62 +196,55 @@ export function ProcessSection() {
     <section
       ref={sectionRef}
       id="how-it-works-pinned"
-      className="relative"
+      className="relative bg-page"
       aria-label="How it works"
-      data-label-active={labelActive ? 'true' : 'false'}
-      data-label-ready={labelReady ? 'true' : 'false'}
     >
-      <SectionRule />
       {/* Below `lg`: the same steps in reading order, no pinned scene. */}
-      <div className="mx-auto max-w-[1440px] px-6 py-20 sm:px-16 lg:hidden">
-        <ProcessHeading />
-
+      <div className="relative mx-auto max-w-[1440px] overflow-hidden px-6 py-20 sm:px-16 lg:hidden">
         <img
-          src={wineBottle}
+          src={splatLeft}
           alt=""
           aria-hidden
-          className="mx-auto mt-12 h-[38vh] max-h-[420px] w-auto"
+          className="pointer-events-none absolute -top-10 -left-24 w-[70%] max-w-[420px]"
         />
+        <div className="relative">
+          <ProcessHeading />
 
-        <ol className="mt-12 grid gap-12 sm:grid-cols-2">
-          {STEPS.map((step) => (
-            <li key={step.number}>
-              <Step step={step} />
-            </li>
-          ))}
-        </ol>
-
-        {meta && (
-          <div className="mt-16 max-w-[440px]">
-            <LabelPlate meta={meta} />
-          </div>
-        )}
+          <ol className="mt-10 grid gap-10 sm:grid-cols-2 sm:gap-x-12 lg:mt-12 lg:gap-12">
+            {STEPS.map((step, index) => (
+              <li key={step.number}>
+                <Step step={step} index={index} />
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
 
-      {/* `lg` and up: pinned frame. The bottle slot is a full-height overlay so
-          the shared scene keeps landing on the frame's centre; the reading
-          cluster sits on top of it and is centred as one block, which splits the
-          whitespace evenly instead of stacking everything against the top. */}
-      <div className="relative hidden h-dvh lg:block">
-        <div className="absolute inset-0 mx-auto grid max-w-[1440px] grid-cols-2 gap-16 px-6 sm:px-16">
-          <div aria-hidden />
-          <div data-process-bottle className="relative flex h-full items-center justify-center">
-            <img
-              src={wineBottle}
-              alt=""
-              aria-hidden
-              className="bottle-fallback process-bottle w-auto transition-opacity duration-200"
-            />
-            <ProcessVisuals />
-          </div>
+      {/* `lg` and up: pinned frame. The bottle slot is the reference's own bottle
+          rectangle (a 702Ã—704 box at x 770, y 96 of 1536Ã—900), so the shared scene
+          lands the bottle where the frame draws it â€” leaning at 45 degrees, its
+          neck to the upper right. The reading cluster sits on top of it. */}
+      <div className="relative hidden h-dvh overflow-hidden bg-page lg:block">
+        <ProcessArt />
+
+        <div
+          data-process-bottle
+          data-tilt={-Math.PI / 4}
+          className="absolute top-[6.1%] left-[50%] flex h-[87.3%] w-[46%] items-center justify-center"
+        >
+          <img
+            src={wineBottle}
+            alt=""
+            aria-hidden
+            className="bottle-fallback h-full w-auto transition-opacity duration-200"
+          />
         </div>
 
         <div className="relative z-20 mx-auto flex h-full max-w-[1440px] flex-col justify-center px-6 sm:px-16">
-          <ProcessHeading />
-          <ProcessProgress />
+          <div className="max-w-[800px]">
+            <ProcessHeading />
 
-          <div className="mt-12 grid grid-cols-2 gap-16 xl:mt-14">
-            <div className="grid min-w-0">
+            <div className="mt-12 grid xl:mt-16">
               {STEPS.map((step, index) => (
                 <div
                   key={step.number}
@@ -293,30 +253,11 @@ export function ProcessSection() {
                   data-active={index === 0 ? 'true' : 'false'}
                   className="col-start-1 row-start-1"
                 >
-                  <Step step={step} />
+                  <Step step={step} index={index} />
                 </div>
               ))}
             </div>
-            <div aria-hidden />
           </div>
-
-          {/* The plate lands under the bottle at the last beat, in the same
-              right column the bottle occupies. It unrolls from its top edge as
-              the pin's last quarter is scrolled, and is inert until enough of
-              it has opened to read. */}
-          {meta && (
-            <div className="pointer-events-none absolute inset-0 hidden grid-cols-2 gap-16 px-6 sm:px-16 min-[1360px]:grid">
-              <div aria-hidden />
-              <div className="relative flex items-end justify-end">
-                <div
-                  className="pointer-events-auto mb-[6vh] w-[440px] min-[1440px]:w-[490px]"
-                  inert={!labelReady}
-                >
-                  <LabelPlate meta={meta} active={labelActive} scrubbed />
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </section>

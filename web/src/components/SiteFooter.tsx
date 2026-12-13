@@ -1,4 +1,5 @@
-import wordmark from '../assets/home/wordmark.svg';
+import giantWordmark from '../assets/home/wordmark-giant.svg';
+import wordmark from '../assets/home/wordmark-enolyzer.svg';
 
 const SIMULATOR_URL = '/simulator';
 const REPOSITORY_URL = 'https://github.com/gjpgabayeron/enolyze';
@@ -17,12 +18,14 @@ const LINKS = [
 
 /**
  * The page ends here: no 3D, no CTA banner, just the provenance and the one
- * disclaimer the contract requires (docs/landing-content-brief.md §1.1).
+ * disclaimer the contract requires (docs/landing-content-brief.md §1.1), then
+ * the wordmark printed huge and cropped by the bottom of the page — the label
+ * the bottle carried, at the scale the page can afford.
  */
 export function SiteFooter() {
   return (
-    <footer className="relative bg-paper">
-      <div className="mx-auto max-w-[1440px] px-6 pt-16 pb-10 sm:px-16">
+    <footer className="relative overflow-hidden bg-page">
+      <div className="mx-auto max-w-[1440px] px-6 pt-16 sm:px-16">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
             <a
@@ -30,7 +33,23 @@ export function SiteFooter() {
               aria-label="Enolyzer home"
               className="inline-block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-burgundy"
             >
-              <img src={wordmark} alt="" aria-hidden className="h-7 w-auto" />
+              {/* The wordmark is a solid black SVG, so the burgundy is painted
+                  through it as a mask rather than filtered towards a colour. */}
+              <span
+                aria-hidden
+                className="block h-7 w-[167px] bg-burgundy"
+                style={{
+                  maskImage: `url(${wordmark})`,
+                  maskSize: 'contain',
+                  maskRepeat: 'no-repeat',
+                  maskPosition: 'left center',
+                  WebkitMaskImage: `url(${wordmark})`,
+                  WebkitMaskSize: 'contain',
+                  WebkitMaskRepeat: 'no-repeat',
+                  WebkitMaskPosition: 'left center',
+                }}
+              />
+              <span className="sr-only">Enolyzer</span>
             </a>
             <p className="mt-5 max-w-[36ch] text-sm leading-6 text-ink-soft">
               A wine-chemistry what-if simulator. Every score is a model estimate, not a
@@ -84,9 +103,17 @@ export function SiteFooter() {
             Patterns in observational lab data, not causal effects. Not a replacement for bench
             trials.
           </p>
-          <p className="mt-5 text-xs leading-5 text-ink-soft">Enolyze, a CS105 project.</p>
         </div>
       </div>
+
+      {/* Cropped by the page edge on purpose: the wordmark is the last thing the
+          reader sees, and it does not fit. */}
+      <img
+        src={giantWordmark}
+        alt=""
+        aria-hidden
+        className="mt-8 -mb-10 block w-full max-w-none select-none"
+      />
     </footer>
   );
 }
