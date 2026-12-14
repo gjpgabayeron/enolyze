@@ -45,6 +45,6 @@ Then push an empty commit and confirm Railway redeploys from `main`.
 Deployed directly against the real artifacts rather than staging a mock first: the
 model landed before the first deploy, so `MOCK_MODE=1` would have been a throwaway
 step. The service is connected to `gjpgabayeron/enolyze` on `main`, healthchecks
-green, and the SPA is live at `https://anolyze.gjpgabayeron.dev` through Cloudflare.
+green, and the SPA is live at `https://enolyzer.gjpgabayeron.dev` through Cloudflare.
 Railway's certificate is valid and the `*.up.railway.app` domain remains available
 as a fallback.

@@ -4,7 +4,7 @@
   <img src="docs/assets/github-readme-banner.png" alt="Enolyzer — a wine-chemistry what-if simulator" width="100%" />
 </p>
 
-[![Service](https://img.shields.io/website?url=https%3A%2F%2Fenolyze-production.up.railway.app&label=service)](https://anolyze.gjpgabayeron.dev)
+[![Service](https://img.shields.io/website?url=https%3A%2F%2Fenolyze-production.up.railway.app&label=service)](https://enolyzer.gjpgabayeron.dev)
 ![Python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
 ![Node](https://img.shields.io/badge/node-24-5FA04E?logo=nodedotjs&logoColor=white)
 ![pnpm](https://img.shields.io/badge/pnpm-12.14-F69220?logo=pnpm&logoColor=white)
@@ -157,7 +157,7 @@ serve numbers it cannot attribute.
 
 ## Deployment (Railway)
 
-**Live:** https://anolyze.gjpgabayeron.dev
+**Live:** https://enolyzer.gjpgabayeron.dev
 
 One service, built from the `Dockerfile`, deployed on push to `main`. The Railway
 service is connected to `gjpgabayeron/enolyze` on `main` and runs with `MOCK_MODE=0`.
@@ -169,7 +169,7 @@ service is connected to `gjpgabayeron/enolyze` on `main` and runs with `MOCK_MOD
    - `ARTIFACT_DIR` — `artifacts`.
    - `ALLOWED_ORIGINS` — leave empty in production; the SPA is same-origin.
    - `PORT` is injected by Railway; the container already reads it.
-4. Add the custom domain `anolyze.gjpgabayeron.dev` and point its CNAME at the
+4. Add the custom domain `enolyzer.gjpgabayeron.dev` and point its CNAME at the
    Railway-provided target. The generated `*.up.railway.app` domain remains as a
    fallback.
 

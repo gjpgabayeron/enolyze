@@ -21,8 +21,8 @@ public domain serving the SPA at `/` and the API under `/api`.
 - [x] Pushing to `main` triggers a redeploy that passes the healthcheck.
 - [x] The URL is in the README and in the submission notes.
 
-**Verify.** `curl -s https://anolyze.gjpgabayeron.dev/api/health`
+**Verify.** `curl -s https://enolyzer.gjpgabayeron.dev/api/health`
 
 **Outcome (2026-12-13).** Deployed directly with `MOCK_MODE=0`; see spec 0001's
-Outcome. `https://anolyze.gjpgabayeron.dev` is live through Cloudflare, with
+Outcome. `https://enolyzer.gjpgabayeron.dev` is live through Cloudflare, with
 `https://enolyze-production.up.railway.app` as the fallback.

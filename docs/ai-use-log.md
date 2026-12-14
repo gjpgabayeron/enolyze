@@ -20,6 +20,23 @@ submission produces fiction.
 
 ## Log
 
+### 2026-12-15 — correct the public hostname
+
+- **Agent / model:** opencode / deepseek-v4.1-flash
+- **Task:** owner correction: the public hostname is `enolyzer.gjpgabayeron.dev`,
+  not `anolyze.gjpgabayeron.dev`. Added the new Railway custom domain
+  (`rk0hjfs9.up.railway.app`), updated README, spec 0001, tickets 0001/0002, the
+  canonical/OG/JSON-LD URLs in `web/index.html`, `robots.txt`, and `sitemap.xml`.
+  The old host is retired once the new one verifies.
+- **Prompt:** "We have an issue wherein the subdomain set to this project is
+  wrong. It should be enolyzer not anolyze."
+- **Human check:** owner adds the Cloudflare CNAME (`enolyzer` →
+  `rk0hjfs9.up.railway.app`, DNS only until verified) and TXT
+  (`_railway-verify.enolyzer` →
+  `railway-verify=c68b61c390d634c3010a737b153fe0cd67e597336686e79cce40af373490014f`).
+  Agent verifies health, `/`, OG image, canonical, certificate, then removes the
+  old Railway domain.
+
 ### 2026-12-13 — marketing assets and SEO metadata
 
 - **Agent / model:** opencode / deepseek-v4.1-flash

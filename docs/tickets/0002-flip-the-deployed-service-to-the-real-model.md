@@ -20,9 +20,9 @@ real RMSE, dataset, and model version.
 - [x] `ml/README.md` documents the shipped metrics and the regeneration/validation
       commands. *(A clean-machine reproduction is tracked separately in ticket 0008.)*
 
-**Verify.** `curl -s https://anolyze.gjpgabayeron.dev/api/health` and compare
+**Verify.** `curl -s https://enolyzer.gjpgabayeron.dev/api/health` and compare
 `model_meta.json`.
 
 **Outcome (2026-12-13).** Railway serves the real artifacts; health reports
-`2026-12-10T08:06:29Z`, `mock: false`. `https://anolyze.gjpgabayeron.dev` is live
+`2026-12-10T08:06:29Z`, `mock: false`. `https://enolyzer.gjpgabayeron.dev` is live
 through Cloudflare and its certificate is valid.
